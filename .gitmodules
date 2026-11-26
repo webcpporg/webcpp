@@ -99,3 +99,6 @@
 [submodule "libs/secure"]
 	path = libs/secure
 	url = ../secure.git
+[submodule "libs/codecs"]
+	path = libs/codecs
+	url = ../codecs.git
