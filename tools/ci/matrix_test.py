@@ -1338,13 +1338,16 @@ def test_an_own_lane_installs_its_packages(root):
     # its entry, by library, lane and target: crypto's, secure's and codecs' constant-time lanes
     # natively have Valgrind, llvm-18 (llvm-symbolizer-18, which reads MemorySanitizer's frames) and
     # libclang-rt-18-dev (clang-18's MemorySanitizer runtime and its sanitizer/ headers);
-    # crypto's on wasip2, where it runs dudect alone, none; every other own lane none. The
-    # own-lanes job installs them with apt on Linux, only where the list is not empty, before the
-    # lane runs.
+    # crypto's on wasip2, where it runs dudect alone, none; codecs' fuzz lane natively llvm-18 and
+    # libclang-rt-18-dev (libFuzzer's and the sanitizers' runtimes, and the sanitizer/ header of
+    # the malloc hooks), and no Valgrind; every other own lane none. The own-lanes job installs
+    # them with apt on Linux, only where the list is not empty, before the lane runs.
     packages = ('valgrind', 'llvm-18', 'libclang-rt-18-dev')
+    fuzz_packages = ('llvm-18', 'libclang-rt-18-dev')
     assert matrix.OWN_LANE_PACKAGES == {('crypto', 'constant-time', 'native'): packages,
                                         ('secure', 'constant-time', 'native'): packages,
-                                        ('codecs', 'constant-time', 'native'): packages}
+                                        ('codecs', 'constant-time', 'native'): packages,
+                                        ('codecs', 'fuzz', 'native'): fuzz_packages}
     boost_only(root)
     oracle_library(root, 'beta')
     harness.add_library(root, 'crypto',
@@ -1353,17 +1356,25 @@ def test_an_own_lane_installs_its_packages(root):
                         'webcpp.run plain : plain.cpp ;\n'
                         'webcpp.lane constant-time : plain : native wasip2 ;\n',
                         {'plain.cpp': 'int main() {}\n'})
-    for library in ('secure', 'codecs'):
-        harness.add_library(root, library,
-                            'import webcpp ;\n'
-                            'webcpp.targets native ;\n'
-                            'webcpp.run plain : plain.cpp ;\n'
-                            'webcpp.lane constant-time : plain : native ;\n',
-                            {'plain.cpp': 'int main() {}\n'})
+    harness.add_library(root, 'secure',
+                        'import webcpp ;\n'
+                        'webcpp.targets native ;\n'
+                        'webcpp.run plain : plain.cpp ;\n'
+                        'webcpp.lane constant-time : plain : native ;\n',
+                        {'plain.cpp': 'int main() {}\n'})
+    harness.add_library(root, 'codecs',
+                        'import webcpp ;\n'
+                        'webcpp.targets native ;\n'
+                        'webcpp.run plain : plain.cpp ;\n'
+                        'webcpp.run fuzzed : fuzzed.cpp ;\n'
+                        'webcpp.lane constant-time : plain : native ;\n'
+                        'webcpp.lane fuzz : fuzzed : native ;\n',
+                        {'plain.cpp': 'int main() {}\n', 'fuzzed.cpp': 'int main() {}\n'})
     assert {entry.get('id', entry['lane']): entry['apt'] for entry in own_lanes(root)} == {
         'oracle': [], 'native.crypto.constant-time': list(packages),
         'wasip2.crypto.constant-time': [], 'native.secure.constant-time': list(packages),
-        'native.codecs.constant-time': list(packages)}, own_lanes(root)
+        'native.codecs.constant-time': list(packages),
+        'native.codecs.fuzz': list(fuzz_packages)}, own_lanes(root)
     steps = job_steps(workflow_jobs()['own-lanes'])
     installs = [step for step in steps if 'matrix.apt' in step]
     assert len(installs) == 1, installs
@@ -1377,8 +1388,8 @@ def test_an_own_lane_installs_its_packages(root):
 def test_the_lint_installs_the_own_lanes_packages(root):
     # The lint analyses every own lane's programs, natively with clang-18 on Linux, so it needs
     # their headers: lint-packages prints every package of OWN_LANE_PACKAGES once, sorted, the
-    # one source (crypto's, secure's and codecs' constant-time lanes list the same three), and the
-    # lint job installs them before the lint runs.
+    # one source (crypto's, secure's and codecs' constant-time lanes list the same three, and
+    # codecs' fuzz lane two of them), and the lint job installs them before the lint runs.
     result = run(root, 'lint-packages')
     assert result.returncode == 0, (result.returncode, result.stderr)
     assert result.stdout == 'libclang-rt-18-dev llvm-18 valgrind\n', result.stdout
