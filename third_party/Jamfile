@@ -360,6 +360,18 @@ lib ctaes : libs/bitcoin/src/crypto/ctaes/ctaes.c $(CRYPTO)/src/canary_ctaes.c
   : : <include>libs/bitcoin/src/crypto/ctaes <define>WEBCPP_CRYPTO_HAS_CTAES=1 $(.gc) ;
 explicit ctaes ;
 
+# Bitcoin Core's base58 vectors (MIT), src/test/data/base58_encode_decode.json
+# of the same submodule at the tag, read at run time by codecs' tests from the
+# directory WEBCPP_TEST_BITCOIN_BASE58_VECTORS gives, on every target, as test
+# data that nothing compiles. Quoted as blake3_vectors' define is, with
+# forward slashes, so that a path with a space or a backslash survives.
+.bitcoin-base58-vectors = [ regex.replace $(BITCOIN)/src/test/data "\\\\" "/" ] ;
+alias bitcoin_base58_vectors : : <conditional>@bitcoin-checked-out : :
+    <define>"\"WEBCPP_TEST_BITCOIN_BASE58_VECTORS=\\\"$(.bitcoin-base58-vectors)\\\"\""
+    [ webcpp.data $(BITCOIN)/src/test/data ]
+    <dependency>libs/bitcoin/src/test/data/base58_encode_decode.json ;
+explicit bitcoin_base58_vectors ;
+
 # The precomputed tables of libsecp256k1 (spec section 3.5): auto (the
 # default) is small on Emscripten, the web's target, and large natively and on
 # WASI, the servers' (a ruling, spec section 10); small is window 2 and comb

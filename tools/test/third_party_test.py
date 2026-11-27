@@ -14,11 +14,13 @@ with the fixture library demo, whose path holds a space. It also checks that Bea
 built from its real sources with the canary of libs/crypto, compiles file by file with the flags a C
 library needs and holds the canary's symbol; that a BearSSL or a libs/crypto that is not checked out
 stops the build that needs it, naming the command; and that loading third_party/Jamfile prints
-nothing b2 warns of. libsecp256k1, pinned, is built file by file with every module and
-webcpp::crypto's canary, with the large tables natively and the small ones on request and on
-emscripten. XKCP, pinned, is built from its file of Keccak-p[1600] and its high-level files with
-webcpp::hash's adapter and canary, and an XKCP or a libs/hash that is not checked out stops it,
-naming the command.
+nothing b2 warns of. Bitcoin Core's base58 vectors reach a test that names
+/webcpp/third_party//bitcoin_base58_vectors at the directory its define gives, natively and on
+wasip2, and a Bitcoin Core that is not checked out stops a build that needs them.
+libsecp256k1, pinned, is built file by file with every module and webcpp::crypto's canary, with
+the large tables natively and the small ones on request and on emscripten. XKCP, pinned, is built
+from its file of Keccak-p[1600] and its high-level files with webcpp::hash's adapter and canary,
+and an XKCP or a libs/hash that is not checked out stops it, naming the command.
 libsodium, pinned, is built file by file with the defines its own configure finds on each target and
 webcpp::hash's canary, and webcpp::crypto's when libs/crypto is checked out, its version.h copied
 into the build directory and its checkout left as it was. BLAKE3's C implementation, pinned, is
@@ -513,6 +515,39 @@ def test_ctaes_not_checked_out_is_refused(root: Path) -> None:
     result = harness.run_b2(root, 'third_party//ctaes')
     harness.expect(result, False, 'third_party/libs/bitcoin is not checked out',
                    'git submodule update --init --depth 1 third_party/libs/bitcoin')
+
+
+def test_bitcoin_base58_vectors_reach_a_test(root: Path) -> None:
+    # /third_party//bitcoin_base58_vectors gives a program Bitcoin Core's src/test/data at the pin,
+    # by its define, and the file webcpp::codecs reads is there, natively and on wasip2, where
+    # wasmtime is given the directory.
+    harness.add_library(root, 'base58_data', (
+        'import webcpp ;\n\n'
+        'webcpp.targets native wasip2 ;\n\n'
+        'webcpp.run reads : reads.cpp : <library>/third_party//bitcoin_base58_vectors ;\n'),
+        {'reads.cpp': '#include <fstream>\n\nint main() {\n'
+                      '    std::ifstream in(WEBCPP_TEST_BITCOIN_BASE58_VECTORS\n'
+                      '                     "/base58_encode_decode.json");\n'
+                      '    return in ? 0 : 1;\n}\n'})
+    result = harness.run_b2(root, '-a', 'libs/base58_data/test')
+    harness.expect(result, True)
+    assert '**passed**' in result.stdout, result.stdout[-4000:]
+    result = harness.run_b2(root, '-a', *WASIP2, 'libs/base58_data/test')
+    harness.expect(result, True)
+    assert '**passed**' in result.stdout, result.stdout[-4000:]
+
+
+def test_bitcoin_base58_vectors_not_checked_out_are_refused(root: Path) -> None:
+    harness.third_party_of_its_own(root, 'bitcoin', checked_out=False)
+    harness.add_library(root, 'base58_reader', (
+        'import webcpp ;\n\nwebcpp.run reads : reads.cpp\n'
+        '  : <library>/webcpp/third_party//bitcoin_base58_vectors ;\n'),
+        {'reads.cpp': 'int main() { return 0; }\n'})
+    result = harness.run_b2(root, 'libs/base58_reader/test')
+    harness.expect(result, False, 'third_party/libs/bitcoin is not checked out',
+                   'git submodule update --init --depth 1 third_party/libs/bitcoin')
+    # A build that needs no vectors never looks for them.
+    harness.expect(harness.run_b2(root, 'libs/demo/test//pass'), True)
 
 
 def build_secp256k1(root: Path, *request: str) -> tuple[list[str], bytes]:
@@ -1161,6 +1196,8 @@ CASES = [
     test_ctaes_is_pinned,
     test_ctaes_is_built_from_one_file_and_the_canary,
     test_ctaes_not_checked_out_is_refused,
+    test_bitcoin_base58_vectors_reach_a_test,
+    test_bitcoin_base58_vectors_not_checked_out_are_refused,
     test_secp256k1_is_pinned,
     test_secp256k1_natively_has_the_large_tables,
     test_secp256k1_small_tables_on_request,
