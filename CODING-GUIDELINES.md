@@ -105,6 +105,7 @@ Not in the design yet:
     `tools/test/hash_jamfiles_test.py`, `tools/test/hash_jamfiles_format_test.py`,
     `tools/test/secure_jamfiles_test.py`, `tools/test/secure_collect_test.py`,
     `tools/test/secure_dudect_judge_test.py`,
+    `tools/test/codecs_jamfiles_test.py`, `tools/test/codecs_dudect_judge_test.py`,
     `tools/test/external_test.py`,
     `tools/test/doc_test.py`,
     `tools/test/harness_test.py`, `tools/test/third_party_test.py`,
@@ -633,7 +634,8 @@ aliases, concepts, variables, data members and macros.
   a line that starts with `#`, `[` or such a word,
   and `contains: <text>` (after `build: fails`) a text that one line of b2's
   output contains, for a line that starts with a path of the machine;
-  `not-contains: <text>` (after `build: fails`) states that no line of b2's
+  `not-contains: <text>` (after `build: fails`, or `build: succeeds`, where it
+  shows a library is not built) states that no line of b2's
   output contains the text, and `not-contains: <text> unless <allowed>` that
   every line containing it also contains the allowed text;
   `run: <program>`, after `build: succeeds`, runs the program as its lane runs
@@ -8839,8 +8841,8 @@ What webcpp does not have yet, and the chapters that mention it:
 The proposals the owner accepted whose decisions are not yet in chapter 14 or
 15, each with its decisions as decided and its heading saying how much of it
 the superproject's `main` holds: wasi's redesign and the site's increments 4
-and 5 are not built, crypto's foundation is merged in part, and hash and secure
-are merged whole. While a proposal is open, its own `design.md` and
+and 5 are not built, codecs is built and not merged, crypto's foundation is
+merged in part, and hash and secure are merged whole. While a proposal is open, its own `design.md` and
 specification hold it in full and rule over this summary; the change that
 builds it moves its decisions into chapter 14 or 15. Their conflicts with
 chapters 1 to 13 are in chapter 19.
@@ -9969,6 +9971,482 @@ delivery.
   Source: `libraries/secure/openspec/changes/genesis/design.md` Migration Plan
   (proposals); `tools/test/secure_jamfiles_test.py`,
   `tools/test/crypto_jamfiles_test.py`, `tools/test/hash_jamfiles_test.py`
+  (webcpp).
+
+### codecs (bytes and values to text and back, and the conversion contract; own; accepted 2026-11-26, built, not merged)
+
+webcpp::codecs is webcpp's one contract for converting bytes and typed values to
+text and back, and any data through one-shot and stream transformers, with seven
+formats over it, webcpp's own (`"port-of": null`, categories String and
+Cryptography). It is implemented in `webcpporg/codecs`, the submodule
+`libs/codecs`, built on the branch `codecs/genesis` of its repository and of the
+superproject and not merged: the owner's CI runs once, at the end, and the
+merge follows it. Its headers are `<webcpp/codecs.hpp>`, the core, which
+registers no format and includes none, and `<webcpp/codecs/{config,hex,base32,base58,base64,bech32,percent,armor}.hpp>`,
+each format reachable only through its own header, with `detail/core/` and
+`detail/formats/` behind them; its targets are `/webcpp/codecs//codecs`,
+header-only, depending on Boost's headers, config and secure, and
+`/webcpp/codecs//percent`, `codecs` and `/webcpp//boost_url`; every name is in
+`webcpp::codecs` (`formats`, `tokens`, `pmr`, `detail`, and `test` for test
+support) and the error category is `webcpp.codecs`. The proposal, with the
+specification, the design and the plan, is in
+`libraries/codecs/openspec/changes/genesis/` (proposals); the page is
+`libs/codecs/doc/`. The owner's decisions 1 to 27 (2026-11-24 to 2026-11-26) are
+binding, the design's D1 to D22 and builder's calls B1 to B47 follow them, and
+the plan's rulings and the pre-flight's findings, adopted, are below with the
+owner's rulings of 2026-11-26. While the change is open, its `design.md` and
+specification hold it in full and rule over this summary.
+
+The owner's decisions:
+
+- **Owner decisions 1 and 15: one vocabulary for every conversion of webcpp,
+  widened to any data.** The core is webcpp's conversion contract, generic enough
+  that a later, separate library (webcpp::media, a non-goal here) implements it
+  unchanged: an input or output type may be any type, the concepts assume
+  neither constant time nor secrecy, one input may give zero or many outputs and
+  a transformer may hold state. trystero's `text.hpp` and document's byte
+  policies migrate later, each a change of its own library.
+  Source: `libraries/codecs/openspec/changes/genesis/design.md` owner decisions 1
+  and 15 (proposals); `test/toy_media_test.cpp` (libs/codecs).
+- **Owner decision 2: the core header has no dependencies and registers no
+  format.** `codec<Format>`, `value_codec<Format, Value>`, the concepts
+  `format`, `encodable` and `decodable`, `encoded_size`, `max_decoded_size`, the
+  buffer, token and typed forms of `encode` and `decode`, the tokens, the
+  `codecs::error` enumeration and `over<Outer, Inner>`; decisions 15 to 18 add
+  the transformer concepts, `flow`, `pipe`, `drain`, `buffered`, `encoder` and
+  `decoder`. A program that names a format without its header meets an
+  undeclared name: the recorded departure from chapter 3's convenience header.
+  Source: design.md owner decision 2 and D1 (proposals); `include/webcpp/codecs.hpp`,
+  `test/messages/forgotten_header` (libs/codecs).
+- **Owner decision 3: the default result.** A fixed-capacity, no-heap
+  `codecs::text<N>` or `codecs::bytes<N>` when the input's size is known at
+  compile time (`std::array`, `std::span<T, N>`, `secure::secret<N>`, fixed-size
+  typed values), otherwise `std::string` or `std::vector<std::uint8_t>`.
+  Source: design.md owner decision 3 and D9 (proposals);
+  `test/default_result_test.cpp` (libs/codecs).
+- **Owner decision 4: secrecy by type.** An output is secret when
+  `codecs::is_secret_v<Value>` is true or `value_codec<F, V>::secret` is; the
+  secret outputs are `secret_text<N>` and `secret_bytes<N>` (in place, wiped) and
+  the heap `secret_string`, and decoding follows the requested type.
+  Source: design.md owner decision 4 and D10 (proposals);
+  `test/secret_fixed_test.cpp`, `test/secret_heap_test.cpp` (libs/codecs).
+- **Owner decision 5: the formats, one header each, in `codecs::formats`.**
+  hex (lower or upper), base32 and base32hex, base58, base64 and base64url,
+  bech32 and bech32m, percent (an adapter over Boost.URL's `encoded_size`,
+  `encode` and `decode` taking any `CharSet`; only this header depends on
+  Boost.URL), and, by decision 13, RFC 7468's armor. base58 becomes a template by
+  decisions 25 and 26 and bech32 by decision 27; `formats::base58`,
+  `formats::bech32` and `formats::bech32m` stay.
+  Source: design.md owner decision 5 and D13 (proposals); `include/webcpp/codecs/*.hpp`
+  (libs/codecs).
+- **Owner decisions 6 and 11: constant time.** hex, base32, base64 and bech32 (and
+  the armor) are constant time on every call, with no table indexed by a secret;
+  base58 is constant time when the operation is secret (a secret input or
+  destination). Tested on the own lane `constant-time` (ctgrind and dudect, and
+  MemorySanitizer where crypto runs it).
+  Source: design.md owner decisions 6 and 11 and D12 (proposals);
+  `test/constant_time/` (libs/codecs).
+- **Owner decisions 7 and 26: what is not in codecs.** base58check is
+  webcpp::hash's, `hash::formats::base58_with_checksum`, which is
+  `basic_base58<100, bitcoin_alphabet, hash::checksums::double_sha256>` (decision
+  26 renames decision 7's `base58check`); crypto registers its key formats through
+  `value_codec` in a change of its own, and `crypto::encode` and `crypto::decode`
+  no longer exist. Both are follow-ups, and hash will depend on codecs, never the
+  reverse.
+  Source: design.md owner decisions 7 and 26 (proposals);
+  `test/messages/base58_with_checksum_unseen` (libs/codecs).
+- **Owner decision 8: the tests.** RFC 4648 section 10, BIP-173's and BIP-350's
+  vectors, Bitcoin Core's base58 vectors (read from `third_party/libs/bitcoin`
+  through `bitcoin_base58_vectors`, chapter 10), Boost.URL's own behaviour for
+  percent, a counting `operator new` that proves the no-heap forms, the constant-time
+  lane and a fuzz target per decoder.
+  Source: design.md owner decision 8 and D15 (proposals); `test/`, `test/fuzz/`
+  (libs/codecs); `third_party/Jamfile` (webcpp).
+- **Owner decision 9: the repository's conventions** (the Boost Software
+  License, b2, the lanes, the documentation page, this document, public names
+  spelled out except an algorithm's proper name).
+  Source: design.md owner decision 9 (proposals).
+- **Owner decision 10: order.** codecs comes before crypto's `formats` change,
+  which is revised onto codecs when its work starts.
+  Source: design.md owner decision 10 (proposals).
+- **Owner decisions 12 and 14: one guard, in webcpp::secure.** The DIT guard,
+  `erase_secret`, `secret<N>`, `declassify` and the constant-time blocks are
+  secure's; codecs depends on config and secure alone, uses
+  `secure::timing_guard` (engaged for secret operations only), `secure::erase_secret`
+  for every wipe, `secure::secret<N>` as the fixed secret value (`is_secret` and
+  `fixed_byte_storage` are specialized for it), `secure::declassify` before a
+  verdict it branches on, and the blocks of `secure::constant_time`, and keeps no
+  guard, wipe, secret type or primitive of its own. Decision 12's placement in
+  config is superseded.
+  Source: design.md owner decisions 12 and 14 (proposals); `include/webcpp/codecs/detail/core/secrecy.hpp`
+  (libs/codecs).
+- **Owner decision 13: the armor is a format.** `formats::armor(label)`, RFC
+  7468's textual encoding, in `armor.hpp`, composable: crypto's `pem(spki)` becomes
+  `over{formats::armor("PUBLIC KEY"), crypto::formats::spki}`.
+  Source: design.md owner decision 13 (proposals); `include/webcpp/codecs/armor.hpp`
+  (libs/codecs).
+- **Owner decisions 16 and 17: two concepts, no category tags.**
+  `one_shot_transformer<T>` (`input_type`, `output_type`, `transform(input, output)`)
+  and `stream_transformer<T>` (`send`, `receive`, `flush`, `reset`), FFmpeg's
+  `send_packet` and `receive_frame` model, with the flow state reported apart from
+  `codecs::error`; no encoder or decoder tag, composition made safe by types:
+  `pipe(a, b)` compiles only when `a`'s output is compatible with `b`'s input.
+  Source: design.md owner decisions 16 and 17, D17 to D19 (proposals);
+  `include/webcpp/codecs/detail/core/transformer.hpp`, `test/transformer_test.cpp`,
+  `test/pipe_test.cpp` (libs/codecs).
+- **Owner decisions 18 and 19: streams of the text formats.**
+  `codecs::encoder(format)` and `codecs::decoder(format)` build stream
+  transformers; hex, base32 and base32hex, base64 and base64url, percent and the
+  armor stream natively, bech32 encodes as a stream and its decoder holds its
+  output until `flush`, and base58 streams through `buffered`.
+  Source: design.md owner decisions 18 and 19 and D20 (proposals);
+  `test/*_stream_test.cpp` (libs/codecs).
+- **Owner decisions 20, 21 and 22: no heap in the processing loop, no async in the
+  core, conventions.** A stream transformer keeps its minimal pending state, wipes
+  it in a secret operation on `reset`, on destruction and on move, and writes into
+  the caller's buffers; asynchrony comes from sources and sinks and
+  `async_transcode` is a possible later change; names spelled out, errors through
+  `result`, no virtual call and no `std::function` in the hot path.
+  Source: design.md owner decisions 20 to 22 and D21 (proposals);
+  `test/allocation_test.cpp`, `test/secret_stream_test.cpp` (libs/codecs).
+- **Owner decision 23: allocator-aware, in the standard library's style, with
+  `pmr` aliases.** Only what allocates takes an allocator: the heap results, the
+  heap secret types (`basic_secret_string<Allocator>`,
+  `basic_secret_byte_vector<Allocator>`, with `codecs::pmr::` aliases), `buffered`,
+  `each` and `over`'s heap intermediate; `append_to` and `assign_to` accept any
+  `std::basic_string` and `std::vector<std::uint8_t>`; the returning tokens take
+  an optional allocator; every byte is wiped before the allocator gets the memory
+  back, with any allocator; no allocator given, `std::allocator`.
+  Source: design.md owner decision 23 and D22 (proposals); `test/allocator_test.cpp`
+  (libs/codecs).
+- **Owner decision 24: exceptions follow chapter 6 as written.** Data and
+  configuration errors are values in both builds and codecs throws nothing of its
+  own; with exceptions an allocator's exception propagates unchanged out of the
+  functions that allocate, which are not `noexcept`, while every other function is;
+  a token is untouched by a failed operation and a secret buffer is wiped on the
+  way out; without exceptions the build's handler decides, and no throwing
+  convenience API is added.
+  Source: design.md owner decision 24 and D22 (proposals);
+  `test/allocator_throw_test.cpp`, `test/noexcept_test.cpp` (libs/codecs).
+- **Owner decision 25: base58 is a template over its bound and its alphabet.**
+  `basic_base58<MaximumBytes, Alphabet, Checksum = no_checksum>`; an alphabet is a
+  type with `static constexpr std::string_view characters` of 58 distinct
+  characters (`bitcoin_alphabet`, `ripple_alphabet`, `flickr_alphabet`, or a
+  program's own); `maximum_characters` is derived, never a second parameter;
+  `base58_bitcoin`, `base58_ripple` and `base58_flickr` are the instances of 100
+  bytes, `formats::base58` is `base58_bitcoin`, and a caller who needs more names an
+  instance; every instance keeps its scratch in place and past either bound every
+  operation is `input_too_long`, checked before any read.
+  Source: design.md owner decision 25 and D13 (proposals);
+  `include/webcpp/codecs/base58.hpp`, `test/base58_test.cpp` (libs/codecs).
+- **Owner decision 26: base58's checksum is its third template parameter.** The
+  concept `base58_checksum` is satisfied by `no_checksum` or by a type with
+  `static constexpr std::size_t size` and a `noexcept`, constant-time
+  `static void compute(std::span<std::uint8_t const>, std::span<std::uint8_t, size>)`;
+  encode appends the checksum, decode splits it off, recomputes it and compares with
+  `secure::constant_time_equal` (`checksum_mismatch`, or `invalid_length` for too
+  few bytes). codecs knows no checksum algorithm and its tests use their own.
+  Source: design.md owner decision 26 and D13 (proposals); `test/base58_test.cpp`,
+  `test/fuzz/base58_with_checksum_fuzz.cpp` (libs/codecs).
+- **Owner decision 27: bech32 is a template over its variant, its maximum length
+  and its data.** `basic_bech32<Variant, MaximumLength = 90, Data = bech32_bytes>`
+  with `bech32_variant { bech32 = 1, bech32m = 2 }` and the data tags
+  `bech32_bytes` (8 to 5 bits with strict padding, `invalid_padding`) and
+  `bech32_words` (5-bit values, above 31 `invalid_character`); the human-readable
+  part stays a run-time value held in place (`text<83>`); `bech32_parts` for the
+  typed decode; `append_words_from_bytes` and `bytes_from_words`; the segwit rules
+  and Lightning's fields are a future webcpp::bitcoin's.
+  Source: design.md owner decision 27 and D13 (proposals);
+  `include/webcpp/codecs/bech32.hpp`, `test/bech32_test.cpp` (libs/codecs).
+- **The owner's rulings of 2026-11-26: no two-word naming rule, and `assign_to`
+  leaves its target untouched on failure.** Locals and parameters need not be
+  named with two words (the rule of hash's `user_globals` is not applied; codecs has
+  no `user_globals` test and the renames already made stay); a parameter that hides
+  a member still fails the library's own MSVC `/W4 /WX` build (C4458), so a call
+  operator's parameters are `chosen_*`. `tokens::assign_to` encodes into a scratch
+  first (in place when the static bound is at most 4096 bytes, from the token's
+  allocator above), assigns only on success and wipes the scratch in a secret
+  operation, so a value codec that fails after `prepare` leaves the string or
+  vector as it was; a foreign token keeps the documented limit.
+  Source: `reference/plan.md` rulings and `.superpowers/sdd/plan/progress.md`
+  (proposals, webcpp); `test/tokens_test.cpp` (libs/codecs).
+
+The design's decisions:
+
+- **D1: the library, its targets and its headers.** `config.hpp`, included first
+  by every public header, includes `<webcpp/config.hpp>` first and defines
+  `WEBCPP_CODECS_NO_EXCEPTIONS` by chapter 6's rule; include guards are
+  `WEBCPP_CODECS_<PATH>_HPP`; no header includes another webcpp library's header
+  but config's and secure's, no header of `detail/core/` includes a format's, and
+  only `percent.hpp` includes a Boost.URL header; there is no `formats.hpp` (B1).
+  Every test runs with exceptions on and off (`codecs-run`, `codecs-compile`).
+  Source: design.md D1 (proposals); `build.jam`, `meta/include-boundaries.json`
+  (libs/codecs).
+- **D2: formats are values.** A copyable type with a `static constexpr
+  std::string_view name`, passed first, an `inline constexpr` object each, a format
+  with options configured by a call (`formats::hex(formats::letter_case::upper)`).
+  Source: design.md D2 (proposals); `include/webcpp/codecs/detail/formats/options.hpp`
+  (libs/codecs).
+- **D3: `codec<Format>`.** Declared by the core, never defined, specialized by a
+  format's header: `constant_time`, `max_encoded_size`, `max_decoded_size`,
+  `encoded_size`, `decoded_size`, `encode` and `decode`, each `noexcept` and exact;
+  a format writes these six and every public function of the core is written once
+  over them. A second point, `stream_codec<Format>`, is the format's stream (D20).
+  Source: design.md D3 (proposals); `include/webcpp/codecs/detail/core/contract.hpp`
+  (libs/codecs).
+- **D4: `value_codec<Format, Value>`.** A library specializes it for a format and
+  a type it owns, with `output` (`output_kind::bytes` or `text`), an optional
+  `secret` and `max_encoded_size`, and an encode and a decode, either of which may
+  be absent; its errors are any `error_code`.
+  Source: design.md D4 (proposals); `test/value_codec_test.cpp` (libs/codecs).
+- **D5: the concepts and the refusal.** `format<F>`, `encodable<V, F>` and
+  `decodable<V, F>`; a pair that is neither stops the build in a `static_assert`
+  in the core whose message says that the format does not convert this type.
+  Source: design.md D5 (proposals); `test/messages/refused_*` (libs/codecs).
+- **D6 and D7: sizes and inputs.** `encoded_size` is exact, `max_decoded_size` a
+  bound that needs no pass over the text; a byte input is anything
+  `std::span<std::uint8_t const>` is made from, a text input anything
+  `std::string_view` is made from, a static extent read by
+  `codecs::static_input_size_v`.
+  Source: design.md D6 and D7 (proposals); `test/sizes_test.cpp` (libs/codecs).
+- **D8: tokens.** Boost.URL's contract (`result_type`, `prepare(n)` called at
+  most once with the exact size, `result()`), so that `boost::urls::string_token`
+  works as given; every check of the input is done before `prepare`, so a failure
+  leaves the token untouched; codecs' own tokens, `automatic`, `return_string`,
+  `append_to`, `assign_to`, `fixed<N>` and `secret`, are tags the core turns into
+  the direction's concrete token (B6, B7).
+  Source: design.md D8 (proposals); `test/tokens_test.cpp`,
+  `test/tokens_boost_url_test.cpp` (libs/codecs).
+- **D9: the default result and the fixed results.** `text<N>` and `bytes<N>`
+  hold their elements in place, convert implicitly to a view on an lvalue and
+  delete the rvalue conversion, as `secure::secret`'s is (B8); a typed decode into
+  `std::array` needs exactly its size, into `bytes<N>` up to it, and a library's
+  fixed type joins by `fixed_byte_storage<T>` (B9).
+  Source: design.md D9 (proposals); `test/default_result_test.cpp`,
+  `test/typed_decode_test.cpp` (libs/codecs).
+- **D10: secrecy.** A secret operation returns a secret type, wipes every buffer
+  of the library's that held its bytes with `secure::erase_secret` and holds the
+  timing guard; the heap secret types never go through `std::basic_string`, whose
+  small buffer an allocator cannot wipe (B10).
+  Source: design.md D10 (proposals); `test/secret_operation_test.cpp` (libs/codecs).
+- **D11: composition, `over<Outer, Inner, Allocator>`.** Encoding encodes with
+  `Inner` and then `Outer`, decoding the reverse; the name is `Outer::name`,
+  `" over "`, `Inner::name`; constant time when every link is, secret when any
+  is; the intermediate is in place when its bound is static and from `over`'s
+  allocator otherwise (B41). `over` stays one-shot and its stream counterpart is
+  `pipe`.
+  Source: design.md D11 (proposals); `include/webcpp/codecs/detail/core/over.hpp`,
+  `test/over_test.cpp` (libs/codecs).
+- **D12: constant time.** The formats compute their alphabet by arithmetic on
+  masks, never index a table with a data byte and never branch on one; decoding
+  accumulates an error mask over the whole input and passes it to
+  `secure::declassify` before the one branch that reports it; public are the
+  input's length, the options, bech32's human-readable part, the armor's structure
+  and the success. base58 secret runs the whole conversion with no early exit and
+  states `constant_time_when_secret` beside `constant_time` (B24); percent is not
+  constant time. The stream forms keep every property, chunk sizes being public.
+  Source: design.md D12 (proposals); `test/constant_time/`, `test/timing_test.cpp`
+  (libs/codecs).
+- **D13: the formats.** hex decodes either case (B12) and refuses an odd length;
+  base32 writes upper case, decodes either (B13), pads by default and is
+  canonical (RFC 4648 section 3.5); base58 as decisions 25 and 26 say, its public
+  path Bitcoin Core's algorithm (its notice is `LICENSE-BITCOIN.txt`) and its
+  secret path the constant-time one, leading zero bytes being leading
+  first-alphabet characters; base64 pads and base64url does not (B16), both
+  canonical; bech32 as decision 27 says, lower case out, `mixed_case` refused,
+  `invalid_prefix` for another human-readable part; percent is Boost.URL's byte
+  for byte (B20); the armor writes the strict form of RFC 7468 section 3 in lines of
+  64 and reads line feeds or carriage return and line feed (B26), with a label of
+  up to 64 characters held in place (B25) and `armor_parts` for the typed decode.
+  Source: design.md D13 (proposals); `test/hex_test.cpp`, `test/base32_test.cpp`,
+  `test/base58_test.cpp`, `test/base64_test.cpp`, `test/bech32_test.cpp`,
+  `test/percent_test.cpp`, `test/armor_test.cpp` (libs/codecs).
+- **D14: errors.** `codecs::error` has fixed values, never reused:
+  `invalid_character = 1`, `invalid_length`, `invalid_padding`,
+  `checksum_mismatch`, `invalid_prefix`, `mixed_case`, `output_too_small` and
+  `input_too_long = 8` (B21); an input with several faults of its data reports the
+  lowest value and a fault of the format's configuration wins over them all (B23);
+  the buffer forms write nothing on any error; a stream's flow state is never an
+  error code.
+  Source: design.md D14 (proposals); `include/webcpp/codecs/detail/core/error.hpp`,
+  `test/error_test.cpp` (libs/codecs).
+- **D15: the tests.** Vectors, the contract (every token and default result, the
+  concepts' answers and the refusals' messages as compile-fail tests), allocators
+  (an arena that records each allocation, the global `operator new` counting none),
+  streams (every chunking of every vector, the protocol's states, `pipe`, `drain`,
+  `each`, `buffered`), the guard in a secret pipe, a toy non-byte transformer
+  that proves media can implement the contract unchanged, allocation, wiping,
+  constant time and fuzzing.
+  Source: design.md D15 (proposals); `test/` (libs/codecs).
+- **D16: lanes, documentation, measurements.** native (clang and gcc 15), wasip2,
+  wasip3 and Emscripten, MSVC 14.3 and 14.5, the own lanes `constant-time` and
+  `fuzz` and the lint; the page teaches each format with an example, the tokens,
+  secrecy, composition, streams, allocators, and how to write a format and a
+  transformer of other data. No measurement in the genesis (B22), and a later table
+  is built from release builds only.
+  Source: design.md D16 (proposals); `doc/`, `example/` (libs/codecs);
+  `tools/ci/matrix.py`, `tools/test/codecs_dudect_judge_test.py` (webcpp).
+- **D17: the two transformer concepts.** Every transfer is a contiguous span of
+  elements with a count (B27); `transform` converts the whole input or writes
+  nothing; `max_output_size`, `output_size`, `constant_time` and the secrecy trait
+  are optional and read when present.
+  Source: design.md D17 (proposals); `test/transformer_test.cpp` (libs/codecs).
+- **D18: the flow state and the stream protocol.** `flow` (`needs_input`,
+  `output_pending`, `finished`) and `step` (`count`, `flow`) (B30); FFmpeg's
+  protocol without naming it, so that a media wrapper maps `send_packet` and
+  `receive_frame` onto it; `send` borrows its input until the transformer reports
+  `needs_input` (B28); a fault of the data is reported once, after `flush`, and
+  is the one-shot form's error (B29), the call that reports it writing nothing
+  (B44); `reset` returns to `needs_input`, and a moved-from transformer is in that
+  state.
+  Source: design.md D18 (proposals); `test/transformer_test.cpp`,
+  `test/pipe_test.cpp` (libs/codecs).
+- **D19: `pipe`, `drain`, `each`, `buffered`.** Two element types are compatible
+  when they are the same or both are one-byte character or byte types; `pipe`
+  takes stream transformers only (B31), `drain` calls its sink as a template
+  parameter, `buffered` accumulates (in place with `capacity<N>`, or from an
+  allocator) and `each` transforms per item (B42, B46); the in-place capacity
+  defaults to 512 bytes of elements (B32) and one tag, `capacity<N>`, sets every
+  in-place size (B33).
+  Source: design.md D19 (proposals); `test/pipe_test.cpp`, `test/drain_test.cpp`,
+  `test/buffered_test.cpp`, `test/each_test.cpp` (libs/codecs).
+- **D20: the formats as transformers.** `format_encoder` and `format_decoder`
+  are a one-shot transformer always and a stream transformer when the format
+  specializes `stream_codec<Format>` (B35, B37); a secret stream is made by
+  `codecs::secret_operation` (B36); bech32's decoder holds raw characters and its
+  `capacity<N>` counts characters (B47), and its decoder and the armor's give
+  the human-readable part and the label by a member after `flush` (B39);
+  `encoder(over{...})` streams through an inner `pipe` when both links stream
+  natively (B43).
+  Source: design.md D20 (proposals); `include/webcpp/codecs/detail/core/format_transformer.hpp`,
+  `test/format_transformer_test.cpp` (libs/codecs).
+- **D21: streams: memory, secrecy and constant time.** No heap in any call after
+  construction, no virtual call and no `std::function`; a secret transformer is
+  move-only, holds an engaged guard in each call, nesting with its parts', and
+  wipes its pending state; a stream form is constant time exactly when its
+  format's one-shot form is.
+  Source: design.md D21 (proposals); `test/secret_stream_test.cpp` (libs/codecs).
+- **D22: allocators.** The standard library's rules through
+  `std::allocator_traits`; the allocating functions are not `noexcept`; a heap
+  secret type's growth keeps the old buffer whole until the new one exists and
+  wipes it before it goes; a failed `send` to `buffered` or `each` accepts
+  nothing; every secret buffer a failed operation held is wiped by a scope guard.
+  Source: design.md D22 (proposals); `test/allocator_test.cpp`,
+  `test/allocator_throw_test.cpp` (libs/codecs).
+- **B1 to B26: the builder's calls of the genesis,** among them: no `formats.hpp`
+  (B1); formats configured by a call (B2); `output_kind` (B3); `decoded_size` the
+  format author's (B4); a string literal is a `std::string_view` (B5); the tokens
+  are tags (B6, B7); `text<N>` and `bytes<N>`'s members (B8); `fixed_byte_storage`
+  (B9); `secret_byte_vector` (B10); the guard engaged for secret operations only
+  (B11); hex and base32 decode either case (B12, B13); base58's alphabets are
+  Bitcoin's, Ripple's and Flickr's (B14); base58's bound is its template's (B15,
+  changed by decision 25); base64 pads and base64url does not (B16); bech32's
+  human-readable part held in place and spelled out (B17, B19); bech32's maximum
+  length a template parameter (B18, changed by decision 27); percent's errors map
+  to `invalid_character` and `invalid_length` (B20); the eighth error value
+  (B21); no measurement (B22); the lowest value among data errors, a fault of the
+  configuration first (B23); base58's `constant_time_when_secret` (B24); the
+  armor's label and line endings (B25, B26).
+  Source: design.md Builder's calls (proposals).
+- **B27 to B47: the builder's calls of the streaming decisions,** among them:
+  spans of elements for both concepts (B27); the borrowed input (B28); a fault of
+  the data reported once after `flush` (B29); `flow` and `step` (B30); `pipe` takes
+  stream transformers only (B31); the default capacity and the tag (B32, B33);
+  `buffered`'s heap form (B34); one type for a format's encoder (B35);
+  `secret_operation` (B36); `stream_codec` (B37, B38); the member that gives
+  bech32's part and the armor's label (B39); `return_string` and `secret` callable
+  with an allocator (B40); `over`'s allocator (B41); two adapters rather than one
+  with a policy (B42); `encoder(over{...})` (B43); a call that reports a data
+  error writes nothing (B44); the armor's structure and label are public and only
+  its base64 payload is constant time (B45); `each` in place needs a constant
+  `max_output_size` and a short span is never an error (B46); bech32's hold counts
+  characters, 90 by default and the format's `MaximumLength` since decision 27
+  (B47).
+  Source: design.md Builder's calls (proposals).
+
+The plan's rulings (the planner's, adopted) and the pre-flight's findings:
+
+- **R1 to R5: the core is one public header over internal parts, a refusal names
+  its types through its requirement, the exact sizes of `over`, the guards' exit
+  by `dit_is_set()`, and the fuzz lane.** `<webcpp/codecs.hpp>` is split under
+  `detail/core/` and a program never includes a part (R1); a refusal's
+  `static_assert` names the types through `detail::converts` and
+  `detail::compatible_elements`, which clang prints in full, and `codecs::formats`
+  is declared empty so that a forgotten header is "no member named" (R2); `over`'s
+  exact sizes run the inner link, so with a heap intermediate they allocate and
+  are not `noexcept` (R3, F17); "the count of engaged guards returns to zero" is
+  checked as `secure::dit_is_set()` reading clear after each call (R4); the fuzz
+  lane is libFuzzer (clang 18, ASan and UBSan with `-fno-sanitize-recover=all`, a
+  release build, 60 seconds a target, a fixed seed) driven by `fuzz.mjs`, every
+  target also a replay program on every lane over its corpus (R5, F5 to F9).
+  Source: `reference/plan.md` Rulings (proposals); `test/fuzz/`, `meta/include-boundaries.json`
+  (libs/codecs).
+- **R6 and Q1: superseded by owner decisions 25 and 26.** A fixed ceiling of
+  1024 bytes was the planner's; the owner put the bound in base58's type. Its
+  reason stands: without a bound `encoded_size` and `decoded_size` cannot be
+  exact, `noexcept` and allocation-free, since base58's exact size exists only
+  after a quadratic conversion that needs a working number as long as the input.
+  A decode whose payload would exceed `maximum_bytes` is `input_too_long` too, a
+  size fault reported before data faults (F12).
+  Source: `reference/plan.md` R6 and Q1 (proposals); `test/base58_test.cpp`
+  (libs/codecs).
+- **R7: a codec whose arithmetic differs when the operation is secret offers
+  overloads taking `detail::secret_tag` first,** which the core calls in a secret
+  operation when they exist (base58, every instance); the core's dispatch is
+  written and tested in the core, carried through `over`, `format_encoder` and
+  `format_decoder`, and a secret operation into an explicit non-secret token runs
+  guarded with the secret path and returns the token's own type, every buffer the
+  core makes for it wiped (F11).
+  Source: `reference/plan.md` R7 (proposals); `include/webcpp/codecs/detail/core/operations.hpp`
+  (libs/codecs).
+- **R8: test data follows chapter 10.** Bitcoin Core's vectors are read from
+  `third_party/libs/bitcoin` through `bitcoin_base58_vectors`, never copied into
+  the library; the BIPs' and RFCs' vectors are written in the tests with their
+  source cited; OpenSSL's `PEM_write_bio` is the armor's oracle natively on clang
+  and gcc, its output kept in `test/data/armor/` so that every lane compares
+  against it.
+  Source: `reference/plan.md` R8 (proposals); `third_party/Jamfile`,
+  `test/armor_openssl_test.cpp` (libs/codecs).
+- **R9 to R13: `percent_t` holds Boost.URL's `lut_chars`, the default token is
+  the type `tokens::automatic`, a format with no configured part decodes any, the
+  order of the formats.** (R9, R10, R12, R13.) A default-constructed bech32 or
+  armor decodes any human-readable part or label, one-shot as in the stream; the
+  order of the build was hex first, then the constant-time and fuzz lanes, base64
+  before bech32 and the armor. R11 moves this entry from the proposal's first task
+  to the superproject's registration.
+  Source: `reference/plan.md` Rulings (proposals); `include/webcpp/codecs/percent.hpp`
+  (libs/codecs).
+- **F1 to F28: the pre-flight's findings, adopted.** Among them: entry points that
+  refuse are constrained at most on `format<F>` and refuse in their bodies, and
+  refusals are tested only by message cases (F2); the include boundaries are
+  written over files that exist (F4); the dudect program is `dudect_formats`, so
+  that the judge reads its output (F10); the value codec's buffer forms (F16); the
+  allocating buffer form over a heap `over` (F17); no hook for a token's allocator
+  (F18); the refusal messages also run as compile-fail twins on gcc, MSVC and
+  Emscripten, and `tools/test/codecs_jamfiles_test.py` drops secure's per-message
+  fixture check, since a message of codecs includes test support headers that a
+  user's Jamfile does not have (F19); the arm64 run covers the DIT and timing
+  tests at debug and nothing else (F20); paired formats are one implementation
+  each (F23); the files copied from secure are sanctioned and name their source
+  (F27); the percent corner `"%g"` reports `invalid_character` by the lowest value
+  (F26). The earlier F14 renames stand, F15's `user_globals` test is withdrawn by
+  the owner.
+  Source: `.superpowers/sdd/plan/preflight.md` (webcpp); `test/messages/`,
+  `test/constant_time/` (libs/codecs); `tools/test/codecs_jamfiles_test.py`
+  (webcpp).
+- **The superproject's registration.** `.gitmodules` and `libs/codecs`; the
+  libraries table and layout of `AGENTS.md`; this chapter; `doc/releases/0.1.0.adoc`;
+  `tools/ci/matrix.py`, `tools/ci/matrix_test.py` and `.github/workflows/library.yml`
+  (codecs' constant-time lane, by its own judge, and its fuzz lane, with their
+  packages); `third_party/Jamfile` and chapter 10's table
+  (`bitcoin_base58_vectors`); `tools/test/codecs_jamfiles_test.py`, whose cases are
+  a program that encodes hex (builds no compiled library: `not-contains: boost_url`,
+  a directive the user Jamfiles tests now accept after a build that succeeds; with
+  exceptions on and off, the second also linking `/webcpp//throw_exception`, the
+  handler a build without exceptions leaves to its program) and percent, which names
+  its own target; and `tools/test/codecs_dudect_judge_test.py`.
+  Source: `libraries/codecs/openspec/changes/genesis/reference/plan.md` Task 23
+  (proposals); `tools/test/codecs_jamfiles_test.py`, `tools/test/user_jamfiles.py`
   (webcpp).
 
 ## 18. Proposed, not decided
