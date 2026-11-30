@@ -7271,22 +7271,28 @@ since that change); what is decided and not built is in chapter 17.
   WebCrypto write, checked by the oracles; anything else is
   `invalid_encoding`.
   Source: `include/webcpp/crypto/curves/p256/formats.hpp` (libs/crypto).
-- **ECDSA signs low S on both curves; P-256's verification accepts both
-  forms, as FIPS 186-5 and WebCrypto do, and secp256k1's refuses a high S.**
-  P-256's `sign` normalizes RFC 6979's S after signing, selecting n - s by a
-  mask without a branch; `normalize_low_s` gives the low form of a signature
-  made elsewhere and `is_low_s` answers whether one is low, neither calling a
-  backend. A protocol that requires low S of its peers (Trystero's
-  handshakes) checks `is_low_s` before `crypto::verify`; the protocol itself
-  is webcpp::trystero's (D24), which the guide's section on signed handshakes
-  shows with an example. Their verdict is marked public for the constant-time
-  checkers, a signature being public once made.
+- **ECDSA signs low S on both curves; every verification takes a mandatory
+  policy after the scheme, which each scheme declares: P-256's ECDSA
+  `crypto::verification_policies::low_s_only` or `any_s` (both forms, as FIPS
+  186-5 and WebCrypto accept), secp256k1's ECDSA and `recover` `low_s_only`,
+  Ed25519 and BIP340 `canonical`; another policy, or none, stops the build
+  with the accepted ones.** P-256's `sign` normalizes RFC 6979's S after
+  signing, selecting n - s by a mask without a branch, and `low_s_only`
+  refuses a high S before BearSSL; `normalize_low_s` gives the low form of a
+  signature made elsewhere and `is_low_s` answers whether one is low, neither
+  calling a backend. A protocol that requires low S of its peers (Trystero's
+  handshakes) verifies under `low_s_only`, a browser's or a passkey's
+  signature under `any_s`; the protocol itself is webcpp::trystero's (D24),
+  which the guide's section on signed handshakes shows with an example.
+  Their verdict is marked public for the constant-time checkers, a signature
+  being public once made.
   Source: `include/webcpp/crypto/curves/p256.hpp`, `doc/p2p.adoc`
   (libs/crypto); `libraries/crypto/openspec/changes/unified-sign/design.md`
-  D3 and D4b (proposals).
+  D3 and D4b, `libraries/crypto/openspec/changes/formats/design.md` D9
+  (proposals).
 - **One name per signing operation, the scheme always named: `key.sign(scheme,
-  input)` and `crypto::verify(scheme, signature, input, public_key)`, and
-  their `async_` forms, on Ed25519, P-256 and secp256k1; a digest only as
+  input)` and `crypto::verify(scheme, policy, signature, input, public_key)`,
+  and their `async_` forms, on Ed25519, P-256 and secp256k1; a digest only as
   `crypto::signing_schemes::prehashed{digest}`; every key pair a
   `crypto::keypair`, with a
   typed public key and `secret()`.** A span is a message whatever its size,
