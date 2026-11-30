@@ -125,14 +125,14 @@ def outcome(path: Path, target: str) -> Outcome:
 def checked(path: Path, target: str, result: Outcome) -> None:
     """Raises an OutcomeError naming path and target unless result is coherent: a build is said
     to succeed or fail; a failure has lines to find and no program to run; a success that
-    prints lines has a program."""
+    prints lines has a program and finds no line to look for in b2's output (a success may forbid
+    one: a library that must not be built)."""
     if result.succeeds is None:
         raise OutcomeError(f'{path.name} on {target}: no build: line')
     if not result.succeeds and result.run is not None:
         raise OutcomeError(f'{path.name} on {target}: run: after build: fails')
-    if result.succeeds and (result.contains or result.forbidden):
-        raise OutcomeError(f'{path.name} on {target}: contains: or not-contains: after build: '
-                           'succeeds')
+    if result.succeeds and result.contains:
+        raise OutcomeError(f'{path.name} on {target}: contains: after build: succeeds')
     if not result.succeeds and not result.lines and not result.contains:
         raise OutcomeError(f'{path.name} on {target}: build: fails with no line to find')
     if result.succeeds and result.run is None and result.lines:
@@ -223,18 +223,20 @@ def run_target(root: Path, target: str, cases: list[Path]) -> list[str]:
             faults.append(f'{case.name} on {target}: the build '
                           f'{"succeeded" if built.returncode == 0 else "failed"}\n{output[-3000:]}')
             continue
+        printed = {line.rstrip() for line in output.splitlines()}
+        forbidden = [f'{case.name} on {target}: b2 printed {line!r}, which contains {text!r}'
+                     f'{"" if allowed is None else f" and not {allowed!r}"}'
+                     for text, allowed in expected.forbidden for line in sorted(printed)
+                     if text in line and (allowed is None or allowed not in line)]
         if not expected.succeeds:
-            printed = {line.rstrip() for line in output.splitlines()}
             faults += [f'{case.name} on {target}: b2 printed no line {line!r}'
                        for line in expected.lines if line.rstrip() not in printed]
             faults += [f'{case.name} on {target}: no line of b2 contains {text!r}'
                        for text in expected.contains
                        if not any(text in line for line in printed)]
-            faults += [f'{case.name} on {target}: b2 printed {line!r}, which contains {text!r}'
-                       f'{"" if allowed is None else f" and not {allowed!r}"}'
-                       for text, allowed in expected.forbidden for line in sorted(printed)
-                       if text in line and (allowed is None or allowed not in line)]
+            faults += forbidden
             continue
+        faults += forbidden
         if expected.run is not None:
             try:
                 command = program_command(build_dir, case.name, expected.run, target)

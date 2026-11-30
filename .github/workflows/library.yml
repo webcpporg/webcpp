@@ -423,14 +423,14 @@ jobs:
           WEBCPP_WASIP2_TEST_TIMEOUT: ${{ (matrix.library == 'crypto' && matrix.lane == 'constant-time') && '1800' || '600' }}
         run: python3 tools/ci/matrix.py own-lane "$LANE"
 
-      # crypto's and secure's constant-time lanes, each by its own library's judge: every dudect
-      # output printed, a warning for every |t| of 10 or more, and on a runner GitHub hosts a case
-      # over 10 measured again in two fresh processes, failing when two of the three exceed 10
-      # (libs/crypto's change api-gaps, D7; secure's judge is a copy of crypto's). The launcher's
-      # bound is the lane's, so a run of the judge's own lasts at most that, and the judge's
-      # subprocess timeout (2400 s) lies beyond it.
+      # crypto's, secure's and codecs' constant-time lanes, each by its own library's judge: every
+      # dudect output printed, a warning for every |t| of 10 or more, and on a runner GitHub hosts
+      # a case over 10 measured again in two fresh processes, failing when two of the three exceed
+      # 10 (libs/crypto's change api-gaps, D7; secure's judge is a copy of crypto's, and codecs'
+      # of secure's). The launcher's bound is the lane's, so a run of the judge's own lasts at
+      # most that, and the judge's subprocess timeout (2400 s) lies beyond it.
       - name: Judge dudect
-        if: ${{ !cancelled() && matrix.lane == 'constant-time' && (matrix.library == 'crypto' || matrix.library == 'secure') }}
+        if: ${{ !cancelled() && matrix.lane == 'constant-time' && (matrix.library == 'crypto' || matrix.library == 'secure' || matrix.library == 'codecs') }}
         env:
           WEBCPP_WASIP2_TEST_TIMEOUT: '1800'
           LIBRARY: ${{ matrix.library }}

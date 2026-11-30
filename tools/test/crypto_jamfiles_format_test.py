@@ -96,7 +96,9 @@ def test_contains_matches_part_of_a_line():
 def test_not_contains_forbids_a_text_in_every_line():
     assert parse('[all]\nbuild: fails\ncontains: a\nnot-contains: b\n'
                  'not-contains: c unless d\n').forbidden == [('b', None), ('c', 'd')]
-    refused('[all]\nbuild: succeeds\nrun: app\nnot-contains: x\n', 'not-contains:')
+    assert parse('[all]\nbuild: succeeds\nrun: app\nnot-contains: x\n').forbidden == \
+        [('x', None)]
+    refused('[all]\nbuild: succeeds\nrun: app\ncontains: x\n', 'contains:')
     refused('[all]\nbuild: fails\ncontains: a\nnot-contains:\n', 'names nothing')
     refused('[all]\nbuild: fails\ncontains: a\nnot-contains: x unless \n', 'unless')
     refused('[all]\nbuild: fails\nnot-contains: x\n', 'no line to find')
@@ -116,6 +118,25 @@ def test_not_contains_forbids_a_text_in_every_line():
                                       ('not-contains: undefined reference', 2)):
                 (case / 'c.outcome').write_text(
                     f'[all]\nbuild: fails\ncontains: canary\n{directive}\n')
+                found = jamfiles.run_target(root, 'native', [case])
+                assert len(found) == faults, (directive, found)
+        finally:
+            harness.run_b2 = original
+
+
+def test_not_contains_forbids_a_text_of_a_successful_build():
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        case = root / 'c'
+        case.mkdir()
+        original = harness.run_b2
+        harness.run_b2 = lambda *_a, **_k: subprocess.CompletedProcess(
+            [], 0, 'compile-c++ bin/app.o\ncompile-c++ bin/boost_url/error.o\n')
+        try:
+            for directive, faults in (('not-contains: unrelated', 0),
+                                      ('not-contains: boost_url', 1),
+                                      ('not-contains: boost_url unless boost_url/error', 0)):
+                (case / 'c.outcome').write_text(f'[all]\nbuild: succeeds\n{directive}\n')
                 found = jamfiles.run_target(root, 'native', [case])
                 assert len(found) == faults, (directive, found)
         finally:
