@@ -10077,8 +10077,11 @@ The owner's decisions:
   for every wipe, `secure::secret<N>` as the fixed secret value (`is_secret` and
   `fixed_byte_storage` are specialized for it), `secure::declassify` before a
   verdict it branches on, and the blocks of `secure::constant_time`, and keeps no
-  guard, wipe, secret type or primitive of its own. Decision 12's placement in
-  config is superseded.
+  guard, no secret value type and no wipe primitive of its own
+  (`secure::secret<N>`, `secure::erase_secret`), and no constant-time
+  primitive: its secret results (`secret_text`, `secret_bytes` and the heap
+  secret types) are built on secure's. Decision 12's placement in config is
+  superseded.
   Source: design.md owner decisions 12 and 14 (proposals); `include/webcpp/codecs/detail/core/secrecy.hpp`
   (libs/codecs).
 - **Owner decision 13: the armor is a format.** `formats::armor(label)`, RFC
