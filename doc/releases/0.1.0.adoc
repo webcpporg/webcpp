@@ -89,10 +89,10 @@ None.
 * Added secure_collect_test.py, which tests the script that measures the timing guard's cost from release builds.
 * Added secure_dudect_judge_test.py, which runs crypto's judge's tests against secure's copy.
 * Added secure's constant-time lane to matrix.py and library.yml: memcheck, MemorySanitizer and dudect over its blocks, each with a planted leak that must fail.
-* Added the user's Jamfiles of webcpp::codecs, tested as fixtures of a test of the tools: a program that encodes hex builds no compiled library, with exceptions on and off, and percent names its own target.
+* Added the user's Jamfiles of webcpp::codecs, tested as fixtures of a test of the tools: a hex program builds no compiled library, and percent names its own target.
 * Added not-contains: to the user Jamfiles tests after a build that succeeds, which shows a library is not built.
 * Added codecs_dudect_judge_test.py, which runs crypto's judge's tests against codecs' copy.
-* Added codecs' constant-time lane and its fuzz lane to matrix.py and library.yml: memcheck, MemorySanitizer and dudect over its formats, each with a planted leak that must fail, and libFuzzer over every decoder.
+* Added codecs' constant-time lane and fuzz lane to matrix.py and library.yml: memcheck, MemorySanitizer and dudect with planted leaks, and libFuzzer over every decoder.
 * Added `bitcoin_base58_vectors`, Bitcoin Core's base58 vectors as test data of codecs.
 * Added a judge to crypto's constant-time lane: dudect results warn at 10, and hosted runners fail on two of three.
 * Added same-as: to crypto's user Jamfiles test, which keeps copied programs identical.
