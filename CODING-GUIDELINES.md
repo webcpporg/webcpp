@@ -9982,7 +9982,8 @@ Cryptography). It is implemented in `webcpporg/codecs`, the submodule
 `libs/codecs`, built on the branch `codecs/genesis` of its repository and of the
 superproject and not merged: the owner's CI runs once, at the end, and the
 merge follows it. Its headers are `<webcpp/codecs.hpp>`, the core, which
-registers no format and includes none, and `<webcpp/codecs/{config,hex,base32,base58,base64,bech32,percent,armor}.hpp>`,
+registers no format and includes none, and
+`<webcpp/codecs/{config,hex,base32,base58,base64,bech32,percent,armor}.hpp>`,
 each format reachable only through its own header, with `detail/core/` and
 `detail/formats/` behind them; its targets are `/webcpp/codecs//codecs`,
 header-only, depending on Boost's headers, config and secure, and
@@ -10168,8 +10169,9 @@ The owner's decisions:
   allocator above), assigns only on success and wipes the scratch in a secret
   operation, so a value codec that fails after `prepare` leaves the string or
   vector as it was; a foreign token keeps the documented limit.
-  Source: `reference/plan.md` rulings and `.superpowers/sdd/plan/progress.md`
-  (proposals, webcpp); `test/tokens_test.cpp` (libs/codecs).
+  Source: `libraries/codecs/openspec/changes/genesis/reference/STATUS.md`
+  (proposals), its section "Rulings during implementation";
+  `test/tokens_test.cpp` (libs/codecs).
 
 The design's decisions:
 
@@ -10407,15 +10409,16 @@ The plan's rulings (the planner's, adopted) and the pre-flight's findings:
   against it.
   Source: `reference/plan.md` R8 (proposals); `third_party/Jamfile`,
   `test/armor_openssl_test.cpp` (libs/codecs).
-- **R9 to R13: `percent_t` holds Boost.URL's `lut_chars`, the default token is
-  the type `tokens::automatic`, a format with no configured part decodes any, the
-  order of the formats.** (R9, R10, R12, R13.) A default-constructed bech32 or
-  armor decodes any human-readable part or label, one-shot as in the stream; the
-  order of the build was hex first, then the constant-time and fuzz lanes, base64
-  before bech32 and the armor. R11 moves this entry from the proposal's first task
-  to the superproject's registration.
-  Source: `reference/plan.md` Rulings (proposals); `include/webcpp/codecs/percent.hpp`
-  (libs/codecs).
+- **R9 to R13: percent's character set, the default token, the default
+  configuration of bech32 and armor, and the order of the build.** `percent_t`
+  holds Boost.URL's `lut_chars` (R9); the default token is the type
+  `tokens::automatic` (R10); a default-constructed bech32 or armor decodes any
+  human-readable part or label, one-shot as in the stream (R12); the build's
+  order is hex first, then the constant-time and fuzz lanes, then base64 before
+  bech32 and the armor (R13). R11 moves this entry from the proposal's first
+  task to the superproject's registration.
+  Source: `libraries/codecs/openspec/changes/genesis/reference/plan.md` R9 to
+  R13 (proposals); `include/webcpp/codecs/percent.hpp` (libs/codecs).
 - **F1 to F28: the pre-flight's findings, adopted.** Among them: entry points that
   refuse are constrained at most on `format<F>` and refuse in their bodies, and
   refusals are tested only by message cases (F2); the include boundaries are
@@ -10431,7 +10434,8 @@ The plan's rulings (the planner's, adopted) and the pre-flight's findings:
   (F27); the percent corner `"%g"` reports `invalid_character` by the lowest value
   (F26). The earlier F14 renames stand, F15's `user_globals` test is withdrawn by
   the owner.
-  Source: `.superpowers/sdd/plan/preflight.md` (webcpp); `test/messages/`,
+  Source: `libraries/codecs/openspec/changes/genesis/reference/STATUS.md`
+  (proposals), its section "Rulings during implementation"; `test/messages/`,
   `test/constant_time/` (libs/codecs); `tools/test/codecs_jamfiles_test.py`
   (webcpp).
 - **The superproject's registration.** `.gitmodules` and `libs/codecs`; the
@@ -10443,7 +10447,9 @@ The plan's rulings (the planner's, adopted) and the pre-flight's findings:
   a program that encodes hex (builds no compiled library: `not-contains: boost_url`,
   a directive the user Jamfiles tests now accept after a build that succeeds; with
   exceptions on and off, the second also linking `/webcpp//throw_exception`, the
-  handler a build without exceptions leaves to its program) and percent, which names
+  handler a build without exceptions leaves to a program that reads a result with
+  `value()`, `*` or `->`, as the fixture does; codecs' own headers never call
+  `value()`) and percent, which names
   its own target; and `tools/test/codecs_dudect_judge_test.py`.
   Source: `libraries/codecs/openspec/changes/genesis/reference/plan.md` Task 23
   (proposals); `tools/test/codecs_jamfiles_test.py`, `tools/test/user_jamfiles.py`

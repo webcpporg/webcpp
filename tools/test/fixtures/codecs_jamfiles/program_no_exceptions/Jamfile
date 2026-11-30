@@ -4,8 +4,11 @@
 # accompanying file LICENSE_1_0.txt or copy at
 # https://www.boost.org/LICENSE_1_0.txt)
 
-# The same program with exceptions off: codecs throws nothing of its own.
-# A result's value() calls boost::throw_exception, which a build without
-# exceptions leaves to the program; /webcpp//throw_exception is webcpp's
-# handler, the one every webcpp.run program links.
+# The same program with exceptions off: codecs throws nothing of its own and
+# its headers never call a result's value(). The program does: `text->view()`
+# and `*back` are checked accesses of boost::system::result (operator-> and
+# operator* return value()), which call boost::throw_exception, left to the
+# program when exceptions are off. /webcpp//throw_exception is webcpp's
+# handler, the one every webcpp.run program links; without it the link fails
+# on that symbol.
 exe app : app.cpp /webcpp/codecs//codecs /webcpp//throw_exception : <exception-handling>off ;
