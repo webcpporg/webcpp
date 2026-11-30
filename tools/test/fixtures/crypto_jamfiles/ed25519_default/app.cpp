@@ -39,7 +39,8 @@ int main() {
         auto const signature = key->sign(crypto::signing_schemes::eddsa, message);
         auto const public_key = key->public_key();
         ok = signature && public_key && secure::constant_time_equal(signature->bytes(), expected) &&
-             crypto::verify(crypto::signing_schemes::eddsa, *signature, message, *public_key).has_value();
+             crypto::verify(crypto::signing_schemes::eddsa, *signature, message, *public_key)
+                 .has_value();
     }
     auto const name = ed25519::keypair::backend_type::name;
     std::printf("ed25519 %s backend=%.*s\n", ok ? "ok" : "FAILED", static_cast<int>(name.size()),

@@ -25,10 +25,11 @@ int main() {
         auto const signature = key->sign(webcpp::crypto::signing_schemes::schnorr, message, aux);
         auto const public_key = key->public_key();
         ok = signature && public_key &&
-             webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr, *signature, message, *public_key);
+             webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr, *signature, message,
+                                    *public_key);
         message[0] ^= 1U;
-        ok = ok &&
-             !webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr, *signature, message, *public_key);
+        ok = ok && !webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr, *signature,
+                                           message, *public_key);
     }
     std::printf("schnorr %s\n", ok ? "ok" : "FAILED");
     return ok ? 0 : 1;

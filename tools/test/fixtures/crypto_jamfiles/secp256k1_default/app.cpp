@@ -35,7 +35,8 @@ int main() {
         auto const public_key = key->public_key();
         ok = signature && public_key &&
              webcpp::secure::constant_time_equal(signature->bytes(), expected) &&
-             webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr, *signature, message, *public_key);
+             webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr, *signature, message,
+                                    *public_key);
     }
     auto const name = secp256k1::keypair::backend_type::name;
     std::printf("schnorr %s backend=%.*s\n", ok ? "ok" : "FAILED", static_cast<int>(name.size()),
