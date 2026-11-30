@@ -7222,7 +7222,8 @@ since that change); what is decided and not built is in chapter 17.
   creates libsecp256k1's context in it with
   `secp256k1_context_preallocated_create`, aligned to
   `alignof(std::max_align_t)`, and randomizes it from `random_device`;
-  `crypto::verify` with `crypto::schnorr` and `crypto::ecdsa_sha256` uses
+  `crypto::verify` with `crypto::signing_schemes::schnorr` and
+  `crypto::signing_schemes::ecdsa_sha256` uses
   `secp256k1_context_static` after `secp256k1_selftest()` on every call and
   allocates nothing.** The resource
   serves the context alone, so that the counting test sees every allocation;
@@ -7286,7 +7287,8 @@ since that change); what is decided and not built is in chapter 17.
 - **One name per signing operation, the scheme always named: `key.sign(scheme,
   input)` and `crypto::verify(scheme, signature, input, public_key)`, and
   their `async_` forms, on Ed25519, P-256 and secp256k1; a digest only as
-  `crypto::prehashed{digest}`; every key pair a `crypto::keypair`, with a
+  `crypto::signing_schemes::prehashed{digest}`; every key pair a
+  `crypto::keypair`, with a
   typed public key and `secret()`.** A span is a message whatever its size,
   so a 32-byte message is never read as a digest; a pair of scheme and input
   that is not valid stops the build with its reason. `Backend` is the first
