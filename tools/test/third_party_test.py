@@ -519,8 +519,8 @@ def test_ctaes_not_checked_out_is_refused(root: Path) -> None:
 
 def test_bitcoin_base58_vectors_reach_a_test(root: Path) -> None:
     # /third_party//bitcoin_base58_vectors gives a program Bitcoin Core's src/test/data at the pin,
-    # by its define, and the file webcpp::codecs reads is there, natively and on wasip2, where
-    # wasmtime is given the directory.
+    # by its define, and the files webcpp::codecs and webcpp::hash read are there, natively and on
+    # wasip2, where wasmtime is given the directory.
     harness.add_library(root, 'base58_data', (
         'import webcpp ;\n\n'
         'webcpp.targets native wasip2 ;\n\n'
@@ -528,7 +528,9 @@ def test_bitcoin_base58_vectors_reach_a_test(root: Path) -> None:
         {'reads.cpp': '#include <fstream>\n\nint main() {\n'
                       '    std::ifstream in(WEBCPP_TEST_BITCOIN_BASE58_VECTORS\n'
                       '                     "/base58_encode_decode.json");\n'
-                      '    return in ? 0 : 1;\n}\n'})
+                      '    std::ifstream keys(WEBCPP_TEST_BITCOIN_BASE58_VECTORS\n'
+                      '                       "/key_io_valid.json");\n'
+                      '    return in && keys ? 0 : 1;\n}\n'})
     result = harness.run_b2(root, '-a', 'libs/base58_data/test')
     harness.expect(result, True)
     assert '**passed**' in result.stdout, result.stdout[-4000:]
