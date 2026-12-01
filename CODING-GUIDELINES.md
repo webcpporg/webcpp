@@ -7269,9 +7269,9 @@ since that change); what is decided and not built is in chapter 17.
   with the public key); a decoder accepts exactly what the encoder writes, the
   point checked against the scalar; a compressed point is decompressed by
   BearSSL's internal i31 integers, a square root modulo p on public data,
-  since BearSSL decodes uncompressed points alone.** The bytes OpenSSL's and BearSSL's encoders and
-  node's WebCrypto write, checked by the oracles; anything else is
-  `invalid_encoding`.
+  since BearSSL decodes uncompressed points alone.** The bytes OpenSSL's and
+  BearSSL's encoders and node's WebCrypto write, checked by the oracles;
+  anything else is `invalid_encoding`.
   Source: `include/webcpp/crypto/curves/p256/formats.hpp` (libs/crypto).
 - **ECDSA signs low S on both curves; every verification takes a mandatory
   policy after the scheme, which each scheme declares: P-256's ECDSA
