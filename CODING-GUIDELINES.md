@@ -7236,7 +7236,7 @@ since that change); what is decided and not built is in chapter 17.
   Source: `libraries/crypto/openspec/changes/genesis/reference/spec.md`
   section 2.8 (proposals).
 - **ECDSA's DER is strict (`to_der`, `from_der`, at most 72 bytes) and
-  `normalize_low_s` gives the low-S form; the x-only tweak takes any 32-byte
+  an ECDSA signature's `low_s()` gives the low-S form; the x-only tweak takes any 32-byte
   tweak, as a free `tweak_xonly` on an x-only key, giving the key and its
   parity, and as `keypair::tweak_xonly` in place, and a tweak not below the
   group order is `invalid_secret_key` and wipes the key pair.** A wallet's
@@ -7278,9 +7278,9 @@ since that change); what is decided and not built is in chapter 17.
   Ed25519 and BIP340 `canonical`; another policy, or none, stops the build
   with the accepted ones.** P-256's `sign` normalizes RFC 6979's S after
   signing, selecting n - s by a mask without a branch, and `low_s_only`
-  refuses a high S before BearSSL; `normalize_low_s` gives the low form of a
-  signature made elsewhere and `is_low_s` answers whether one is low, neither
-  calling a backend. A protocol that requires low S of its peers (Trystero's
+  refuses a high S before BearSSL; an ECDSA signature's `low_s()` gives the low form of a
+  signature made elsewhere and `is_low_s()` answers whether one is low, those of
+  P-256 calling no backend. A protocol that requires low S of its peers (Trystero's
   handshakes) verifies under `low_s_only`, a browser's or a passkey's
   signature under `any_s`; the protocol itself is webcpp::trystero's (D24),
   which the guide's section on signed handshakes shows with an example.
