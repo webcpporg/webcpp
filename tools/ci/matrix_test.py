@@ -1340,8 +1340,9 @@ def test_an_own_lane_installs_its_packages(root):
     # libclang-rt-18-dev (clang-18's MemorySanitizer runtime and its sanitizer/ headers);
     # crypto's on wasip2, where it runs dudect alone, none; codecs' and crypto's fuzz lanes
     # natively llvm-18 and libclang-rt-18-dev (libFuzzer's and the sanitizers' runtimes, and the
-    # sanitizer/ header of the malloc hooks), and no Valgrind; every other own lane none. The own-lanes job installs
-    # them with apt on Linux, only where the list is not empty, before the lane runs.
+    # sanitizer/ header of the malloc hooks), and no Valgrind; every other own lane none. The
+    # own-lanes job installs them with apt on Linux, only where the list is not empty, before the
+    # lane runs.
     packages = ('valgrind', 'llvm-18', 'libclang-rt-18-dev')
     fuzz_packages = ('llvm-18', 'libclang-rt-18-dev')
     assert matrix.OWN_LANE_PACKAGES == {('crypto', 'constant-time', 'native'): packages,

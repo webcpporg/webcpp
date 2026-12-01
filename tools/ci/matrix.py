@@ -201,8 +201,8 @@ CHROME_LANES = {('asio', 'browser'), ('asio', 'browser-workers'),
 # wasip2 crypto's runs dudect alone, which needs none. codecs' and crypto's fuzz lanes link
 # libFuzzer, AddressSanitizer and UndefinedBehaviorSanitizer, whose runtimes and sanitizer/ headers
 # (the malloc hooks their targets count the heap with) are libclang-rt-18-dev's, and their
-# sanitizers symbolise their reports with llvm-symbolizer-18. The lint, which analyses those programs
-# natively, installs every package of the table (lint-packages).
+# sanitizers symbolise their reports with llvm-symbolizer-18. The lint, which analyses those
+# programs natively, installs every package of the table (lint-packages).
 OWN_LANE_PACKAGES: dict[tuple[str, str, str], tuple[str, ...]] = {
     ('crypto', 'constant-time', 'native'): ('valgrind', 'llvm-18', 'libclang-rt-18-dev'),
     ('secure', 'constant-time', 'native'): ('valgrind', 'llvm-18', 'libclang-rt-18-dev'),
