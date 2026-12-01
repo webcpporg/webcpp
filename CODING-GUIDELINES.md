@@ -7264,11 +7264,13 @@ since that change); what is decided and not built is in chapter 17.
   (proposals); `include/webcpp/crypto/curves/p256.hpp` and
   `backends/bearssl.hpp` (libs/crypto).
 - **The key formats are fixed layouts: SPKI of 91 bytes (RFC 5480, the
-  uncompressed point) and PKCS#8 of 138 bytes (version 0, RFC 5915's
-  ECPrivateKey version 1 without parameters and with the public key); a
-  decoder accepts exactly what the encoder writes, the point checked against
-  the scalar.** The bytes OpenSSL's and BearSSL's encoders and node's
-  WebCrypto write, checked by the oracles; anything else is
+  uncompressed point), or 59 around the compressed point, and PKCS#8 of 138
+  bytes (version 0, RFC 5915's ECPrivateKey version 1 without parameters and
+  with the public key); a decoder accepts exactly what the encoder writes, the
+  point checked against the scalar; a compressed point is decompressed by
+  crypto, a square root modulo p on public data, since BearSSL decodes
+  uncompressed points alone.** The bytes OpenSSL's and BearSSL's encoders and
+  node's WebCrypto write, checked by the oracles; anything else is
   `invalid_encoding`.
   Source: `include/webcpp/crypto/curves/p256/formats.hpp` (libs/crypto).
 - **ECDSA signs low S on both curves; every verification takes a mandatory
