@@ -327,12 +327,9 @@ alias bearssl-test-config : : : : $(.bearssl-config) <include>libs/bearssl/src ;
 explicit bearssl-test-config ;
 
 # webcpp::hash's canary joins crypto's when libs/hash is checked out
-# (bearssl-hash-canary, after the C libraries of webcpp::hash below). P-256's
-# compressed point is decompressed by libs/crypto/src/p256_decompress_bearssl.c,
-# on BearSSL's internal i31 integers (src/inner.h), compiled in with them.
+# (bearssl-hash-canary, after the C libraries of webcpp::hash below).
 lib bearssl
   : [ glob libs/bearssl/src/*.c libs/bearssl/src/*/*.c ] $(CRYPTO)/src/canary_bearssl.c
-    $(CRYPTO)/src/p256_decompress_bearssl.c
   : $(.c-library) <conditional>@bearssl-checked-out
     <include>libs/bearssl/inc <include>libs/bearssl/src $(.bearssl-config)
     <conditional>@bearssl-hash-canary
