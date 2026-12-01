@@ -7237,13 +7237,22 @@ since that change); what is decided and not built is in chapter 17.
   section 2.8 (proposals).
 - **ECDSA's DER is strict (`to_der`, `from_der`, at most 72 bytes) and
   an ECDSA signature's `low_s()` gives the low-S form; the x-only tweak takes
-  any 32-byte tweak, as a free `tweak_xonly` on an x-only key, giving the key
-  and its parity, and as `keypair::tweak_xonly` in place, and a tweak not below
-  the group order is `invalid_secret_key` and wipes the key pair.** A wallet's
-  needs without a protocol's rules: the caller computes BIP341's TapTweak,
-  and BIP341's vectors test the tweak that way.
-  Source: `libraries/crypto/openspec/changes/genesis/design.md` (proposals);
-  `test/secp256k1_xonly_tweak_test.cpp` (libs/crypto).
+  any 32-byte tweak, as `xonly_public_key::tweak_add` on the typed x-only key,
+  giving the key and its parity, which `verify_tweak` checks, and as
+  `keypair::tweak_xonly` in place, and a tweak not below the group order is
+  `invalid_secret_key` and wipes the key pair.** A wallet's needs without a
+  protocol's rules: the caller computes BIP341's TapTweak, and BIP341's vectors
+  test the tweak that way.
+  Source: `libraries/crypto/openspec/changes/genesis/design.md`,
+  `libraries/crypto/openspec/changes/formats/design.md` D12 (proposals);
+  `test/secp256k1_xonly_tweak_test.cpp`, `test/secp256k1_xonly_key_test.cpp`
+  (libs/crypto).
+- **secp256k1's x-only public key is a type, `xonly_public_key`, never unset
+  (no default constructor: libsecp256k1 aborts on an unset key); `crypto::verify`
+  of `schnorr` takes it or a `public_key`, and no 32-byte span.** Verification
+  is typed; x-only bytes that are protocol data stay bytes.
+  Source: `libraries/crypto/openspec/changes/formats/design.md` D12, R30
+  (proposals); `test/secp256k1_xonly_key_test.cpp` (libs/crypto).
 
 **P-256 (the foundation's increment 3, its first part; built on the branch
 `crypto/p256`, merged 2026-11-22).**
