@@ -68,8 +68,9 @@ bool sign_and_verify(secp256k1::keypair const& first, secp256k1::keypair const& 
     }
     std::array<musig::partial_signature, 2> const parts{*first_part, *second_part};
     auto const signature = musig::partial_signature_aggregate(*session, parts, space);
-    return signature && webcpp::crypto::verify(webcpp::crypto::schnorr, *signature, message,
-                                               aggregate->xonly_public_key());
+    return signature && webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr,
+                                               webcpp::crypto::verification_policies::canonical,
+                                               *signature, message, aggregate->xonly_public_key());
 }
 
 }  // namespace

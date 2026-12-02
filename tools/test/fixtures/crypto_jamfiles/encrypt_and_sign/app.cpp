@@ -50,14 +50,17 @@ int main() {
     auto pair = secp256k1::keypair::from_secret(secret);
     bool signed_ok = false;
     if (pair) {
-        auto const signature = pair->sign(webcpp::crypto::schnorr, message, aux);
+        auto const signature = pair->sign(webcpp::crypto::signing_schemes::schnorr, message, aux);
         auto const public_key = pair->public_key();
-        signed_ok =
-            signature && public_key &&
-            webcpp::crypto::verify(webcpp::crypto::schnorr, *signature, message, *public_key);
+        signed_ok = signature && public_key &&
+                    webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr,
+                                           webcpp::crypto::verification_policies::canonical,
+                                           *signature, message, *public_key);
         message[0] ^= 1U;
-        signed_ok = signed_ok && !webcpp::crypto::verify(webcpp::crypto::schnorr, *signature,
-                                                         message, *public_key);
+        signed_ok =
+            signed_ok && !webcpp::crypto::verify(webcpp::crypto::signing_schemes::schnorr,
+                                                 webcpp::crypto::verification_policies::canonical,
+                                                 *signature, message, *public_key);
     }
     std::printf("schnorr %s\n", signed_ok ? "ok" : "FAILED");
     return sealed && opened && signed_ok ? 0 : 1;

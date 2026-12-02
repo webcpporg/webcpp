@@ -278,16 +278,17 @@ rule crypto-checked-out ( properties * )
 .c-library = $(.c-sections) <conditional>@crypto-checked-out
     <include>$(CRYPTO)/include ;
 
-# BearSSL (MIT), from webcpp's fork webcpporg/bearssl, branch webcpp: upstream
-# 7bea48e with one commit, ECDSA's nonce decoded at its full length so that
-# signing does not branch on its bit length (CODING-GUIDELINES chapter 5,
-# rule 1). Every .c of src/, the POWER8 ones too, which off POWER compile to
-# the stubs other files call. One source of entropy, getentropy, with RDRAND
-# and /dev/urandom off (libs/crypto's random_device reads the same source):
-# wasi-libc and Emscripten declare getentropy only under _DEFAULT_SOURCE, and
-# macOS only in <sys/random.h>, which src/rand/sysrng.c does not include. On
-# Windows BearSSL's only seeder is CryptGenRandom, not the system's
-# BCryptGenRandom, so every seeder is off there and BearSSL has none.
+# BearSSL (MIT) at ae63032 of webcpp's fork webcpporg/bearssl, branch
+# upstream/ecdsa-bits2int-constant-time: upstream's 7bea48e and exactly the
+# ECDSA nonce fix submitted upstream, until upstream applies it
+# (CODING-GUIDELINES chapter 5, rule 1). Every .c of src/, the POWER8 ones too,
+# which off POWER compile to the stubs other files call. One source of entropy,
+# getentropy, with RDRAND and /dev/urandom off (libs/crypto's random_device
+# reads the same source): wasi-libc and Emscripten declare getentropy only
+# under _DEFAULT_SOURCE, and macOS only in <sys/random.h>, which
+# src/rand/sysrng.c does not include. On Windows BearSSL's only seeder is
+# CryptGenRandom, not the system's BCryptGenRandom, so every seeder is off
+# there and BearSSL has none.
 path-constant BEARSSL : libs/bearssl ;
 
 rule bearssl-checked-out ( properties * )
@@ -361,15 +362,17 @@ lib ctaes : libs/bitcoin/src/crypto/ctaes/ctaes.c $(CRYPTO)/src/canary_ctaes.c
 explicit ctaes ;
 
 # Bitcoin Core's base58 vectors (MIT), src/test/data/base58_encode_decode.json
-# of the same submodule at the tag, read at run time by codecs' tests from the
-# directory WEBCPP_TEST_BITCOIN_BASE58_VECTORS gives, on every target, as test
-# data that nothing compiles. Quoted as blake3_vectors' define is, with
+# and key_io_valid.json of the same submodule at the tag, read at run time by
+# codecs' tests (the first) and by hash's Base58Check test (the second) from
+# the directory WEBCPP_TEST_BITCOIN_BASE58_VECTORS gives, on every target, as
+# test data that nothing compiles. Quoted as blake3_vectors' define is, with
 # forward slashes, so that a path with a space or a backslash survives.
 .bitcoin-base58-vectors = [ regex.replace $(BITCOIN)/src/test/data "\\\\" "/" ] ;
 alias bitcoin_base58_vectors : : <conditional>@bitcoin-checked-out : :
     <define>"\"WEBCPP_TEST_BITCOIN_BASE58_VECTORS=\\\"$(.bitcoin-base58-vectors)\\\"\""
     [ webcpp.data $(BITCOIN)/src/test/data ]
-    <dependency>libs/bitcoin/src/test/data/base58_encode_decode.json ;
+    <dependency>libs/bitcoin/src/test/data/base58_encode_decode.json
+    <dependency>libs/bitcoin/src/test/data/key_io_valid.json ;
 explicit bitcoin_base58_vectors ;
 
 # The precomputed tables of libsecp256k1 (spec section 3.5): auto (the
