@@ -58,8 +58,9 @@ Each line is a rule of CODING-GUIDELINES.md, named by its chapter.
   customize, and on emscripten a library uses what the browser offers
   (chapter 4).
 - **A C library is brought in as its authors wrote it:** a pinned submodule,
-  never edited (an unmodified `webcpporg` mirror when upstream is not on
-  GitHub), built file by file by webcpp's Jamfile with function sections, named
+  never edited (a `webcpporg` mirror when upstream is not on GitHub; our
+  fork's branch carrying exactly a fix submitted upstream, until upstream
+  applies it), built file by file by webcpp's Jamfile with function sections, named
   by the program in its own Jamfile (`/third_party//<name>`), and guarded by a
   compile-time check, a link-time canary and, on MSVC, `detect_mismatch`, each
   saying what to add (chapter 5, "Bringing a C library into webcpp").
