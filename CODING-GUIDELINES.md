@@ -8802,8 +8802,9 @@ What webcpp does not have yet, and the chapters that mention it:
   randomness are webcpp::crypto's, and the relays' WebSockets Beast's.
   Trystero can then retain its protocol over those shared facilities.
 - **crypto after 0.1** (chapter 17): the browser lane, the CI's nightly
-  level, NIST CAVP's vectors and Botan; its key formats on codecs are built. Its constant-time lane, its sizes and
-  throughput, and ChaCha20-Poly1305 merged with the foundation's increment 1.
+  level, NIST CAVP's vectors and Botan; its key formats on codecs are built,
+  not merged. Its constant-time lane, its sizes and throughput, and
+  ChaCha20-Poly1305 merged with the foundation's increment 1.
 - **The libraries web developers use most,** brought to C++: a JavaScript
   interpreter (QuickJS), libp2p, HTTP fetch.
 - **The site, increments 2 to 8.** Increment 1 is done: the site's
@@ -8859,15 +8860,16 @@ What webcpp does not have yet, and the chapters that mention it:
 ## 17. Decided, not yet in chapters 14 and 15
 
 The proposals the owner accepted whose decisions are not yet in chapter 14 or
-15, each with its decisions as decided and its heading saying how much of it
-the superproject's `main` holds: wasi's redesign and the site's increments 4
-and 5 are not built, codecs is built and not merged, crypto's foundation is
-merged in part, and hash and secure are merged whole. While a proposal is open, its own `design.md` and
-specification hold it in full and rule over this summary; the change that
-builds it moves its decisions into chapter 14 or 15. Their conflicts with
-chapters 1 to 13 are in chapter 19.
+15, each with its decisions as decided and its heading saying how much of it the
+superproject's `main` holds: wasi's redesign and the site's increments 4 and 5
+are not built, codecs and secure are merged, crypto's foundation is merged in
+part and its formats change, with hash's Base58Check, is built and not merged,
+and hash is merged whole. While a proposal is open, its own `design.md` and
+specification hold it in full and rule over this summary; the change that builds
+it moves its decisions into chapter 14 or 15. Their conflicts with chapters 1 to
+13 are in chapter 19.
 
-### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change built on codecs, not merged)
+### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change built, not merged)
 
 The genesis's plan (`reference/plan.md`, revised on 2026-11-14) built version
 0.1 from its increments 1 and 2, and OpenSSL's memory option after it. The
@@ -8994,32 +8996,45 @@ Tasks 3.1 to 3.6, merged 2026-11-22).**
 **The formats change (branch `crypto/formats` of the library and of the
 superproject; built on codecs, not merged).**
 
-- **crypto's key formats are codecs formats: `crypto::formats::raw`, `spki`,
+- - **crypto's key formats are codecs formats: `crypto::formats::raw`, `spki`,
   `pkcs8`, `der` and `pem(spki)` or `pem(pkcs8)` (RFC 7468's armor over the
   DER), each with `codecs::value_codec` specializations in the curve's
-  `formats.hpp`, and the verbs `crypto::encode` and `crypto::decode<T>` (and
-  the members `encode` and `T::decode`) that check the pair, then call codecs'.**
-  A pair a type does not have stops the build with the type's list of formats;
-  one list, `detail::all_formats`, feeds the checks, the tests and the page's
-  table. The old names (`encode_spki`, `to_der`, `crypto::pem`, the pem
-  defaults, the `max_*_size` constants) are removed, each with its replacement in
-  the changelog; no name stays as an alias. A program that uses one curve's
-  formats includes that curve's formats header and pulls no other curve.
+  `formats.hpp`, and the verbs `crypto::encode` and `crypto::decode<T>` (and the
+  members `encode` and `T::decode`) that check the pair, then call codecs'.** A
+  pair a type does not have stops the build with the type's list of formats; one
+  list, `detail::all_formats`, feeds the checks, the tests and the page's table.
+  The old names (`encode_spki`, `to_der`, `crypto::pem`, the pem defaults, the
+  `max_*_size` constants) are removed, each with its replacement in the
+  changelog; no name stays as an alias. A program that uses one curve's formats
+  includes that curve's formats header and pulls no other curve.
   Source: `libraries/crypto/openspec/changes/formats/design.md` D1 to D8
   (proposals); `doc/formats.adoc`, `doc/changelog.adoc` (libs/crypto).
-- **Every verification takes a policy, `crypto::verification_policies::low_s_only`,
-  `any_s` or `canonical`, after the scheme, which `crypto::signing_schemes`
-  declares; P-256's decompression of a compressed point is crypto's, on
-  BearSSL's own i31 integers (owner decision of 2026-12-01).** BearSSL decodes
-  uncompressed points alone; the square root runs on public data in
-  `backends/bearssl.hpp`, through prototypes copied from BearSSL's `inner.h`
-  and pinned by a test that compiles both, with no C file of crypto's. A
-  secp256k1 key pair's raw, PKCS#8 and PEM decodes may throw where exceptions
-  exist, since its signing context allocates; `keypair::decode(format, input,
-  resource)` keeps the arena form of the removed `decode_pkcs8`.
-  Source: `libraries/crypto/openspec/changes/formats/design.md` D5, D9 and
-  D12 (proposals, to be amended at delivery); `include/webcpp/crypto/backends/bearssl.hpp`
+- **secp256k1's x-only key is a type, `curves::secp256k1::xonly_public_key`,
+  with the formats of its own.** BIP340's key, made by `from_bytes` (32 bytes)
+  or taken from a `public_key::xonly()`, a key pair's `xonly_public_key()`
+  (with `xonly_parity()`) or MuSig2's `aggregate_key::xonly_public_key()`; it
+  has `bytes()` and an ordering, is checked by `verify` under `canonical`, and
+  is tweaked by `tweak_add` and checked by `verify_tweak`. Its `formats::raw`
+  is its 32 bytes; `raw(formats::xonly)` of a `public_key` writes the same 32
+  bytes and encodes only, because 32 bytes are not that key: they decode into
+  the x-only key, and a `public_key` decode of them stops the build.
+  Source: `libraries/crypto/openspec/changes/formats/design.md` D12
+  (proposals); `include/webcpp/crypto/curves/secp256k1/formats.hpp`
   (libs/crypto).
+- - **Every verification takes a policy, `low_s_only`, `any_s` or `canonical`
+  (`crypto::verification_policies`), after the scheme, which
+  `crypto::signing_schemes` declares; P-256's decompression of a compressed
+  point is crypto's, on BearSSL's own i31 integers (owner decision of
+  2026-12-01).** BearSSL decodes uncompressed points alone; the square root runs
+  on public data in `backends/bearssl.hpp`, through prototypes copied from
+  BearSSL's `inner.h` and pinned by a test that compiles both, with no C file of
+  crypto's. A secp256k1 key pair's raw, PKCS#8 and PEM decodes may throw where
+  exceptions exist, since its signing context allocates;
+  `keypair::decode(format, input, resource)` keeps the arena form of the removed
+  `decode_pkcs8`.
+  Source: `libraries/crypto/openspec/changes/formats/design.md` D5, D9 and
+  D12 (proposals, to be amended at delivery);
+  `include/webcpp/crypto/backends/bearssl.hpp` (libs/crypto).
 - **hash's `hash::formats::base58_with_checksum` is Base58Check, the codecs
   format `basic_base58<100, bitcoin_alphabet, hash::checksums::double_sha256>`
   (branch `hash/base58-with-checksum`, not merged).** Bitcoin Core's vectors
