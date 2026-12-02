@@ -7248,8 +7248,9 @@ since that change); what is decided and not built is in chapter 17.
   `test/secp256k1_xonly_tweak_test.cpp`, `test/secp256k1_xonly_key_test.cpp`
   (libs/crypto).
 - **secp256k1's x-only public key is a type, `xonly_public_key`, never unset
-  (no default constructor: libsecp256k1 aborts on an unset key); `crypto::verify`
-  of `schnorr` takes it or a `public_key`, and no 32-byte span.** Verification
+  (no default constructor: libsecp256k1 aborts on an unset key);
+  `crypto::verify` of `schnorr` takes it or a `public_key`, and no 32-byte
+  span.** Verification
   is typed; x-only bytes that are protocol data stay bytes.
   Source: `libraries/crypto/openspec/changes/formats/design.md` D12, R30
   (proposals); `test/secp256k1_xonly_key_test.cpp` (libs/crypto).
@@ -8864,7 +8865,8 @@ The proposals the owner accepted whose decisions are not yet in chapter 14 or
 superproject's `main` holds: wasi's redesign and the site's increments 4 and 5
 are not built, codecs and secure are merged, crypto's foundation is merged in
 part and its formats change, with hash's Base58Check, is built and not merged,
-and hash is merged whole. While a proposal is open, its own `design.md` and
+and hash is merged but for its Base58Check. While a proposal is open, its own
+`design.md` and
 specification hold it in full and rule over this summary; the change that builds
 it moves its decisions into chapter 14 or 15. Their conflicts with chapters 1 to
 13 are in chapter 19.
@@ -8996,7 +8998,7 @@ Tasks 3.1 to 3.6, merged 2026-11-22).**
 **The formats change (branch `crypto/formats` of the library and of the
 superproject; built on codecs, not merged).**
 
-- - **crypto's key formats are codecs formats: `crypto::formats::raw`, `spki`,
+- **crypto's key formats are codecs formats: `crypto::formats::raw`, `spki`,
   `pkcs8`, `der` and `pem(spki)` or `pem(pkcs8)` (RFC 7468's armor over the
   DER), each with `codecs::value_codec` specializations in the curve's
   `formats.hpp`, and the verbs `crypto::encode` and `crypto::decode<T>` (and the
@@ -9004,9 +9006,10 @@ superproject; built on codecs, not merged).**
   pair a type does not have stops the build with the type's list of formats; one
   list, `detail::all_formats`, feeds the checks, the tests and the page's table.
   The old names (`encode_spki`, `to_der`, `crypto::pem`, the pem defaults, the
-  `max_*_size` constants) are removed, each with its replacement in the
-  changelog; no name stays as an alias. A program that uses one curve's formats
-  includes that curve's formats header and pulls no other curve.
+  `max_*_size` constants) are removed, each with its replacement in the guide's
+  migration table (`doc/formats.adoc`); no name stays as an alias. A program
+  that uses one curve's formats includes that curve's formats header and pulls
+  no other curve.
   Source: `libraries/crypto/openspec/changes/formats/design.md` D1 to D8
   (proposals); `doc/formats.adoc`, `doc/changelog.adoc` (libs/crypto).
 - **secp256k1's x-only key is a type, `curves::secp256k1::xonly_public_key`,
@@ -9021,7 +9024,7 @@ superproject; built on codecs, not merged).**
   Source: `libraries/crypto/openspec/changes/formats/design.md` D12
   (proposals); `include/webcpp/crypto/curves/secp256k1/formats.hpp`
   (libs/crypto).
-- - **Every verification takes a policy, `low_s_only`, `any_s` or `canonical`
+- **Every verification takes a policy, `low_s_only`, `any_s` or `canonical`
   (`crypto::verification_policies`), after the scheme, which
   `crypto::signing_schemes` declares; P-256's decompression of a compressed
   point is crypto's, on BearSSL's own i31 integers (owner decision of
@@ -10046,15 +10049,15 @@ delivery.
   `tools/test/crypto_jamfiles_test.py`, `tools/test/hash_jamfiles_test.py`
   (webcpp).
 
-### codecs (bytes and values to text and back, and the conversion contract; own; accepted 2026-11-26, built, not merged)
+### codecs (bytes and values to text and back, and the conversion contract; own; accepted 2026-11-26, merged)
 
 webcpp::codecs is webcpp's one contract for converting bytes and typed values to
 text and back, and any data through one-shot and stream transformers, with seven
 formats over it, webcpp's own (`"port-of": null`, categories String and
 Cryptography). It is implemented in `webcpporg/codecs`, the submodule
 `libs/codecs`, built on the branch `codecs/genesis` of its repository and of the
-superproject and not merged: the owner's CI runs once, at the end, and the
-merge follows it. Its headers are `<webcpp/codecs.hpp>`, the core, which
+superproject and merged on 2026-11-30, after the owner's CI ran once, at the
+end. Its headers are `<webcpp/codecs.hpp>`, the core, which
 registers no format and includes none, and
 `<webcpp/codecs/{config,hex,base32,base58,base64,bech32,percent,armor}.hpp>`,
 each format reachable only through its own header, with `detail/core/` and
