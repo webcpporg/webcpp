@@ -53,8 +53,9 @@ EMSCRIPTEN = ('toolset=emscripten',)
 BEARSSL = 'third_party/libs/bearssl'
 
 # The commit BearSSL is pinned at: webcpporg/bearssl's webcpp branch, upstream 7bea48e with one
-# fix (ECDSA decodes the RFC 6979 nonce at its full length).
-BEARSSL_COMMIT = '32381d6e787a32cbb7a687246349200d78b8ff7c'
+# fix (ECDSA decodes the RFC 6979 nonce at its full length, 32381d6) and its P-521 correction
+# (205c5ff), merged at 27611cc.
+BEARSSL_COMMIT = '27611ccd8bd8f0fc8478db1a2c0e14167eac4ad1'
 
 BITCOIN = 'third_party/libs/bitcoin'
 
