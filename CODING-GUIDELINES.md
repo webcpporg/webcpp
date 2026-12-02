@@ -7250,8 +7250,8 @@ since that change); what is decided and not built is in chapter 17.
 - **secp256k1's x-only public key is a type, `xonly_public_key`, never unset
   (no default constructor: libsecp256k1 aborts on an unset key);
   `crypto::verify` of `schnorr` takes it or a `public_key`, and no 32-byte
-  span.** Verification
-  is typed; x-only bytes that are protocol data stay bytes.
+  span.** Verification is typed; x-only bytes that are protocol data stay
+  bytes.
   Source: `libraries/crypto/openspec/changes/formats/design.md` D12, R30
   (proposals); `test/secp256k1_xonly_key_test.cpp` (libs/crypto).
 
@@ -8866,10 +8866,9 @@ superproject's `main` holds: wasi's redesign and the site's increments 4 and 5
 are not built, codecs and secure are merged, crypto's foundation is merged in
 part and its formats change, with hash's Base58Check, is built and not merged,
 and hash is merged but for its Base58Check. While a proposal is open, its own
-`design.md` and
-specification hold it in full and rule over this summary; the change that builds
-it moves its decisions into chapter 14 or 15. Their conflicts with chapters 1 to
-13 are in chapter 19.
+`design.md` and specification hold it in full and rule over this summary; the
+change that builds it moves its decisions into chapter 14 or 15. Their conflicts
+with chapters 1 to 13 are in chapter 19.
 
 ### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change built, not merged)
 
