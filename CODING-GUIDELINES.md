@@ -340,19 +340,17 @@ A webcpp library that builds on a C library (webcpp::crypto on BearSSL and
 libsecp256k1, for example) brings it in this way, so that the C code stays
 exactly its authors' and the program carries only what it calls.
 
-1. The C library is a submodule under `third_party/libs/<name>`, pinned at a
-   commit and never edited. When upstream is not on GitHub, an unmodified
-   `webcpporg/<name>` mirror stands in (BearSSL's is `webcpporg/bearssl`),
-   refreshed only when the pin moves. One exception, a security fix upstream
-   does not have yet: a branch `webcpp` of the mirror carries upstream's
-   commit and the fix, one commit each, pinned there and carried to each new
-   pin until upstream has it. The fix is minimal, preserves every value the
-   library computes, and is reported upstream (an owner item). A library
-   whose upstream is not mirrored under webcpporg takes such a fix the same
-   way, in a `webcpporg/<name>` fork created for it, with the same `webcpp`
-   branch rule. BearSSL's has one, of 2026-11-21: ECDSA decodes RFC 6979's
-   nonce at its full length, so that signing does not branch on the nonce's
-   bit length (chapter 15, webcpp::crypto's P-256).
+1. The C library is a submodule under `third_party/libs/<name>`, pinned at an
+   upstream commit and never edited. When upstream is not on GitHub, an
+   unmodified `webcpporg/<name>` mirror stands in (BearSSL's is
+   `webcpporg/bearssl`), refreshed only when the pin moves. webcpp never
+   patches third-party code, in the submodule or on a branch of a mirror or
+   fork: a defect found in a dependency is reported to the owner, who reports
+   it upstream, and the pin moves only to an upstream commit. Until upstream
+   fixes it, the defect stays what it is, stated where webcpp's pages describe
+   the library, and a lane that finds it stays red rather than silenced (owner
+   decision of 2026-12-02, which superseded the exception of 2026-11-21 that
+   let a mirror's `webcpp` branch carry a security fix).
 2. `third_party/Jamfile` builds it from its own sources, file by file, as a
    static library, in the library's own C dialect, on every target and with
    every file: a file that does not apply to a target still compiles, to the
@@ -984,7 +982,7 @@ update --init third_party/libs/<name>`; a build that needs none never looks.
 
 | Target | What it is | Licence |
 | --- | --- | --- |
-| `bearssl` | BearSSL from webcpp's mirror `webcpporg/bearssl` at `27611cc`, its branch `webcpp`: upstream's `7bea48e` and one fix, ECDSA's nonce decoded at its full length (`32381d6`, chapter 5 rule 1), with its P-521 correction (`205c5ff`, merged at `27611cc`: the fix alone biased every P-521 nonce; P-256 and P-384 unaffected); a static library built file by file by `third_party/Jamfile` with webcpp::crypto's and webcpp::hash's canaries (hash's when `libs/hash` is checked out), on every target; `WEBCPP_CRYPTO_HAS_BEARSSL=1`, and `WEBCPP_HASH_HAS_BEARSSL=1` with hash's canary | MIT |
+| `bearssl` | BearSSL at upstream's `7bea48e`, unmodified (chapter 5 rule 1), from webcpp's mirror `webcpporg/bearssl`; a static library built file by file by `third_party/Jamfile` with webcpp::crypto's and webcpp::hash's canaries (hash's when `libs/hash` is checked out), on every target; `WEBCPP_CRYPTO_HAS_BEARSSL=1`, and `WEBCPP_HASH_HAS_BEARSSL=1` with hash's canary | MIT |
 | `bips` | `bitcoin/bips` at `927b6de9`, shallow, test data: crypto's tests read BIP340's `bip-0340/test-vectors.csv` and BIP341's `bip-0341/wallet-test-vectors.json` at run time under the directory its define `WEBCPP_TEST_BIPS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | BSD-2-Clause, as BIP340's header states |
 | `bitcoin_base58_vectors` | Bitcoin Core's base58 vectors, `src/test/data/base58_encode_decode.json` and `src/test/data/key_io_valid.json` of the submodule `third_party/libs/bitcoin` (Bitcoin Core v31.1 at `9be056a`, shallow), test data that nothing compiles: codecs' tests (the first file) and hash's Base58Check test (the second) read them at run time under the directory its define `WEBCPP_TEST_BITCOIN_BASE58_VECTORS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when either changes | MIT |
 | `blake2_vectors` | BLAKE2's reference code package `BLAKE2/BLAKE2` at `ed1974e` (2023-02-12), the submodule `third_party/libs/blake2`, shallow, test data that nothing compiles: hash's tests read `testvectors/blake2b-kat.txt` and `testvectors/blake2-kat.json` at run time under the directory its define `WEBCPP_TEST_BLAKE2_VECTORS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when one of them changes | CC0-1.0 |
@@ -7355,19 +7353,20 @@ since that change); what is decided and not built is in chapter 17.
   Linux container (`linux-lint:arm64`, clang 18, Valgrind 3.22), the lane's CI
   command: both found upstream BearSSL's signing branching on the RFC 6979
   nonce's bit length, `br_ecdsa_i31_bits2int` decoding it with its actual
-  length and `br_i31_rshift` looping by it (a Minerva-class leak), and nothing
-  once webcpp's BearSSL carried the fix, one commit setting the order's length
-  before the shift (chapter 5 rule 1); the planted programs failed and dudect
-  passed there too: dudect judged P-256's signing with its low-S step (|t|
-  1.70 on Linux, 1.63 natively on an Apple M5 Max, release, one run each;
-  provisional, measured again in the final quiet pass).
+  length and `br_i31_rshift` looping by it (a Minerva-class leak). From
+  2026-11-21 to 2026-12-02 webcpp's BearSSL carried a fix of its own on the
+  mirror's `webcpp` branch and the checkers found nothing; the owner decision
+  of 2026-12-02 (chapter 5 rule 1) superseded it: BearSSL is upstream's
+  `7bea48e` again, the leak is upstream's, reported to the owner for upstream,
+  and the constant-time lane shows it until upstream fixes it. The planted
+  programs failed and dudect passed there too: dudect judged P-256's signing
+  with its low-S step (|t| 1.70 on Linux, 1.63 natively on an Apple M5 Max,
+  release, one run each; provisional, measured again in the final quiet
+  pass).
   Source: `libs/crypto/test/constant_time/Jamfile`, `test/sizes/Jamfile`,
   `bench/throughput.cpp`, `doc/backends.adoc` (libs/crypto);
-  https://github.com/webcpporg/bearssl/commit/32381d6e787a32cbb7a687246349200d78b8ff7c
-  (the fix),
-  https://github.com/webcpporg/bearssl/commit/205c5ffdc95dc03c8c28ffbc1bc5d4ffb5c887a4
-  (its P-521 correction, merged at `27611cc`, which leaves P-256 unchanged) and
-  BearSSL's `src/ec/ecdsa_i31_bits.c` at `7bea48e` (upstream).
+  BearSSL's `src/ec/ecdsa_i31_bits.c` at `7bea48e` (upstream); the superseded
+  fix's commits, `32381d6` and `205c5ff` of `webcpporg/bearssl`, are history.
 
 **Errors and exceptions.**
 
@@ -7394,14 +7393,14 @@ since that change); what is decided and not built is in chapter 17.
   Source: `libraries/crypto/openspec/changes/genesis/design.md` D1
   (proposals).
 - **BearSSL comes from webcpp's mirror `webcpporg/bearssl`, upstream's code
-  with one security fix on its branch `webcpp` (chapter 5 rule 1); its
-  notice ships as `LICENSE-BEARSSL.txt`, and webcpp's canary lives in the
-  library's `src/`. The backend names its code itself: the CTR class of
-  AES-NI, then POWER8, then `aes_ct64`, and GHASH by PCLMUL, then POWER8,
-  then `ghash_ctmul64`; the test seam `WEBCPP_CRYPTO_DETAIL_BEARSSL_PORTABLE`
-  keeps it on the portable pair.** On wasm32 BearSSL's own default would be
-  its 32-bit code; the seam lets the agreement test compare both of BearSSL's
-  code paths with OpenSSL's on x86-64.
+  unmodified (chapter 5 rule 1); its notice ships as `LICENSE-BEARSSL.txt`,
+  and webcpp's canary lives in the library's `src/`. The backend names its
+  code itself: the CTR class of AES-NI, then POWER8, then `aes_ct64`, and
+  GHASH by PCLMUL, then POWER8, then `ghash_ctmul64`; the test seam
+  `WEBCPP_CRYPTO_DETAIL_BEARSSL_PORTABLE` keeps it on the portable pair.** On
+  wasm32 BearSSL's own default would be its 32-bit code; the seam lets the
+  agreement test compare both of BearSSL's code paths with OpenSSL's on
+  x86-64.
   Source: `include/webcpp/crypto/backends/bearssl.hpp`,
   `test/agreement_gcm_portable_test.cpp` (libs/crypto).
 - **OpenSSL is the superproject's source-built OpenSSL 3.5.9, static,
