@@ -8802,7 +8802,7 @@ What webcpp does not have yet, and the chapters that mention it:
   randomness are webcpp::crypto's, and the relays' WebSockets Beast's.
   Trystero can then retain its protocol over those shared facilities.
 - **crypto after 0.1** (chapter 17): the browser lane, the CI's nightly
-  level, NIST CAVP's vectors and Botan. Its constant-time lane, its sizes and
+  level, NIST CAVP's vectors and Botan; its key formats on codecs are built. Its constant-time lane, its sizes and
   throughput, and ChaCha20-Poly1305 merged with the foundation's increment 1.
 - **The libraries web developers use most,** brought to C++: a JavaScript
   interpreter (QuickJS), libp2p, HTTP fetch.
@@ -8867,7 +8867,7 @@ specification hold it in full and rule over this summary; the change that
 builds it moves its decisions into chapter 14 or 15. Their conflicts with
 chapters 1 to 13 are in chapter 19.
 
-### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged)
+### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change built on codecs, not merged)
 
 The genesis's plan (`reference/plan.md`, revised on 2026-11-14) built version
 0.1 from its increments 1 and 2, and OpenSSL's memory option after it. The
@@ -8990,6 +8990,44 @@ Tasks 3.1 to 3.6, merged 2026-11-22).**
   AES-EAX on BearSSL (3.9), RSA (3.10), and the increment's close (3.11).**
   Source: `libraries/crypto/openspec/changes/foundation/reference/plan.md`
   Tasks 3.7 to 3.11 (proposals).
+
+**The formats change (branch `crypto/formats` of the library and of the
+superproject; built on codecs, not merged).**
+
+- **crypto's key formats are codecs formats: `crypto::formats::raw`, `spki`,
+  `pkcs8`, `der` and `pem(spki)` or `pem(pkcs8)` (RFC 7468's armor over the
+  DER), each with `codecs::value_codec` specializations in the curve's
+  `formats.hpp`, and the verbs `crypto::encode` and `crypto::decode<T>` (and
+  the members `encode` and `T::decode`) that check the pair, then call codecs'.**
+  A pair a type does not have stops the build with the type's list of formats;
+  one list, `detail::all_formats`, feeds the checks, the tests and the page's
+  table. The old names (`encode_spki`, `to_der`, `crypto::pem`, the pem
+  defaults, the `max_*_size` constants) are removed, each with its replacement in
+  the changelog; no name stays as an alias. A program that uses one curve's
+  formats includes that curve's formats header and pulls no other curve.
+  Source: `libraries/crypto/openspec/changes/formats/design.md` D1 to D8
+  (proposals); `doc/formats.adoc`, `doc/changelog.adoc` (libs/crypto).
+- **Every verification takes a policy, `crypto::verification_policies::low_s_only`,
+  `any_s` or `canonical`, after the scheme, which `crypto::signing_schemes`
+  declares; P-256's decompression of a compressed point is crypto's, on
+  BearSSL's own i31 integers (owner decision of 2026-12-01).** BearSSL decodes
+  uncompressed points alone; the square root runs on public data in
+  `backends/bearssl.hpp`, through prototypes copied from BearSSL's `inner.h`
+  and pinned by a test that compiles both, with no C file of crypto's. A
+  secp256k1 key pair's raw, PKCS#8 and PEM decodes may throw where exceptions
+  exist, since its signing context allocates; `keypair::decode(format, input,
+  resource)` keeps the arena form of the removed `decode_pkcs8`.
+  Source: `libraries/crypto/openspec/changes/formats/design.md` D5, D9 and
+  D12 (proposals, to be amended at delivery); `include/webcpp/crypto/backends/bearssl.hpp`
+  (libs/crypto).
+- **hash's `hash::formats::base58_with_checksum` is Base58Check, the codecs
+  format `basic_base58<100, bitcoin_alphabet, hash::checksums::double_sha256>`
+  (branch `hash/base58-with-checksum`, not merged).** Bitcoin Core's vectors
+  test it (chapter 10's `bitcoin_base58_vectors`); a secret decode wipes its
+  scratch, and the library's wallet guide decodes a WIF key with it. hash
+  depends on codecs, never the reverse.
+  Source: `libraries/hash/openspec/changes/base58-with-checksum/design.md`
+  D1 to D4 (proposals); `doc/use-cases/cryptocurrencies.adoc` (libs/hash).
 
 **Constant time (increment 1, Task 14; merged).**
 
@@ -10072,8 +10110,9 @@ The owner's decisions:
   `basic_base58<100, bitcoin_alphabet, hash::checksums::double_sha256>` (decision
   26 renames decision 7's `base58check`); crypto registers its key formats through
   `value_codec` in a change of its own, and `crypto::encode` and `crypto::decode`
-  no longer exist. Both are follow-ups, and hash will depend on codecs, never the
-  reverse.
+  are that change's verbs over codecs'. Both follow-ups are built (crypto's
+  `formats` change and hash's `base58-with-checksum`, chapter 17's crypto
+  entry), and hash depends on codecs, never the reverse.
   Source: design.md owner decisions 7 and 26 (proposals);
   `test/messages/base58_with_checksum_unseen` (libs/codecs).
 - **Owner decision 8: the tests.** RFC 4648 section 10, BIP-173's and BIP-350's
