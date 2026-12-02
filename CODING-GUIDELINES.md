@@ -7235,7 +7235,7 @@ since that change); what is decided and not built is in chapter 17.
   point.
   Source: `libraries/crypto/openspec/changes/genesis/reference/spec.md`
   section 2.8 (proposals).
-- **ECDSA's DER is strict (`to_der`, `from_der`, at most 72 bytes) and
+- **ECDSA's DER is strict (`formats::der`, BIP66, at most 72 bytes) and
   an ECDSA signature's `low_s()` gives the low-S form; the x-only tweak takes
   any 32-byte tweak, as `xonly_public_key::tweak_add` on the typed x-only key,
   giving the key and its parity, which `verify_tweak` checks, and as
@@ -7343,7 +7343,7 @@ since that change); what is decided and not built is in chapter 17.
   1 to 14, D1 to D12 (proposals).
 - **Constant time, sizes and throughput cover the family.** memcheck and
   MemorySanitizer run the key pair's making, signing with its low-S
-  normalization and check, `agree` and `decode_pkcs8` (`paths.hpp`), each
+  normalization and check, `agree` and the PKCS#8 decode (`paths.hpp`), each
   checker failing on a planted early exit in a copy of the scalar check;
   BearSSL's own branches on its signing's verdicts are listed for memcheck in
   `bearssl_verdicts.supp`. dudect times `sign` and `agree` against the
@@ -7675,7 +7675,7 @@ since that change); what is decided and not built is in chapter 17.
 - **The vectors run on every backend that has the algorithm: the GCM
   specification's cases and Wycheproof's AES-GCM files, sealed whole and in
   pieces; FIPS 197 for the block cipher; BIP340's vectors, Wycheproof's
-  Bitcoin ECDSA file and DER through `from_der`, and BIP341's wallet
+  Bitcoin ECDSA file and DER through `formats::der`, and BIP341's wallet
   vectors through the tweak.** Every case runs because keys of 24 bytes and
   nonces of any size up to 128 are accepted.
   Source: `test/Jamfile` (libs/crypto); `third_party/libs/wycheproof`,
