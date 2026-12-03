@@ -346,7 +346,9 @@ def read_lane(name: str, path: Path) -> Lane:
             slashed(dependency.text or '') for dependency in element.findall(
                 'dependencies/dependency'))
 
-    # A build of a test is its <target>.test, in <location>/<target>.test/<toolset>/...; of an
+    # A build of a test is its <target>.test, in <location>/<target>.test/<toolset>/..., or, with
+    # b2's <location-prefix>, in <location>/<prefix>/<target>.test/<toolset>/... (two programs of
+    # one source, as the constant-time lanes' planted leaks, each a directory of its own); of an
     # example, its <name>.output, in <location>/<toolset>/...
     toolsets: set[str] = set()
     owners: dict[str, list[Build]] = {}
@@ -361,6 +363,9 @@ def read_lane(name: str, path: Path) -> Lane:
         if target in tests:
             owner, relative = tests[target], under_root(directory, location)
             toolset = segment_after(built_in, f'{relative}/{file}')
+            prefixed = segment_after(built_in, relative)
+            if toolset is None and prefixed is not None:
+                toolset = segment_after(built_in, f'{relative}/{prefixed}/{file}')
         elif file.endswith('.output'):
             owner, relative = row(location, True, file[:-len('.output')], 'example')
             toolset = segment_after(built_in, relative)

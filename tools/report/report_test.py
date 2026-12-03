@@ -747,6 +747,32 @@ def test_an_action_in_a_tests_own_directory_is_the_tests(root: Path) -> None:
     check_pages(out)
 
 
+def test_a_tests_directory_under_a_location_prefix_names_its_toolset(root: Path) -> None:
+    # b2's <location-prefix> puts a test's directory one level deeper, <location>/<prefix>/
+    # <name>.test/<toolset>/..., as the constant-time lanes give each planted leak, a program of
+    # a source another program has too. The report reads its toolset there, and its verdict.
+    text = sample('native-pass').read_text(encoding='utf-8')
+    moved = text.replace('bin/libs/demo/test/pass.test/', 'bin/libs/demo/test/pass/pass.test/')
+    assert moved != text, 'the test pass moved'
+    (root / 'prefixed.xml').write_text(moved, encoding='utf-8')
+    out = root / 'report'
+    result = report(out, ('native', root / 'prefixed.xml'))
+    assert result.returncode == 0, outcome(result)
+    assert matrix(out / 'demo.html').verdict('pass', 'native') == 'pass'
+    check_pages(out)
+    text = sample('native-failures').read_text(encoding='utf-8')
+    moved = text.replace('bin/libs/planted/test/fails_to_link.test/',
+                         'bin/libs/planted/test/linked/fails_to_link.test/')
+    assert moved != text, 'the test fails_to_link moved'
+    (root / 'prefixed-failures.xml').write_text(moved, encoding='utf-8')
+    out = root / 'failures'
+    result = report(out, ('native', root / 'prefixed-failures.xml'))
+    assert result.returncode == 1, outcome(result)
+    assert 'native: planted/fails_to_link: link' in result.stderr, outcome(result)
+    assert matrix(out / 'planted.html').verdict('fails_to_link', 'native') == 'link'
+    check_pages(out)
+
+
 def test_output_cdata_cannot_hold_is_shown(root: Path) -> None:
     # The test prints ]]>, which ends b2's CDATA early, markup, and a byte that is not UTF-8.
     data = sample('native-odd-output').read_bytes()
@@ -1037,6 +1063,7 @@ CASES = [
     test_an_own_lane_that_builds_a_size_table_built_something,
     test_a_failure_outside_every_test_fails_the_lane,
     test_an_action_in_a_tests_own_directory_is_the_tests,
+    test_a_tests_directory_under_a_location_prefix_names_its_toolset,
     test_output_cdata_cannot_hold_is_shown,
     test_served_test_passes_and_fails_as_a_run,
     test_emscripten_lane_and_its_link_and_driven_tests,
