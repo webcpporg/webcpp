@@ -5,15 +5,15 @@
       "archives": [
         "9d96e42f303046fb0b221aa9071eabccc40b9683e0b7af2b02a929d15476ca6a"
       ],
-      "image": "ghcr.io/webcpporg/ci-environment@sha256:1b5e0f6d7876e95c0a38fbcc2f2d027feca6d4538db1fe0a1874b0c38fb78877",
+      "image": "ghcr.io/webcpporg/ci-environment@sha256:fdbf030d9a13bfefc81a6aee3e01f02214b16a2d337e652716724cccfdc49495",
       "recipe": "1caf5163552b9ba131f4687f9321cf90a157ce02e411d8d3284faf3a63547bbf",
-      "source": "c711c0f1d8faca1650606272a717a8aabf20c838"
+      "source": "38487b0b1439345bb6011a64c6932c1b1ef17809"
     },
     "native-linux-x64": {
       "archives": [],
-      "image": "ghcr.io/webcpporg/ci-environment@sha256:f1eaaabce5acda76e57d40170b8be4c8b940688041af942620421551fc30c30f",
-      "recipe": "34fb00b6fe5aebb73082f45019a5ed6a13a2e8fec9f4900d6a278d1a00c236ac",
-      "source": "c711c0f1d8faca1650606272a717a8aabf20c838"
+      "image": "ghcr.io/webcpporg/ci-environment@sha256:3a02e2fd0e6413ca1803cea4a8ac17b57a3aa70f864e54ef478fe5683983a59a",
+      "recipe": "cc585d94e5000196ed897e54c1c9bf9071b9d5ec5433849670e41325f026e831",
+      "source": "38487b0b1439345bb6011a64c6932c1b1ef17809"
     },
     "wasi-sdk-linux-x64": {
       "archives": [
@@ -21,34 +21,34 @@
         "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4",
         "eee3e634dcf71aa22b1333391623cf5c9965a637dc428a27b1a858c026c587f1"
       ],
-      "image": "ghcr.io/webcpporg/ci-environment@sha256:23c70b9ffea7b84c5cc392fa50b58e529ef8bed19986d8920bab670e2157a697",
+      "image": "ghcr.io/webcpporg/ci-environment@sha256:e4d549895068496fd87297872ece80a9a9f8e944403f79c3d70b7391eb229e08",
       "recipe": "a00ab454b3a141598498dae1ea1be18d688ec8b9d546373bc632dce768759cfd",
-      "source": "c711c0f1d8faca1650606272a717a8aabf20c838"
+      "source": "38487b0b1439345bb6011a64c6932c1b1ef17809"
     },
     "wasi-wit-linux-x64": {
       "archives": [
         "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487",
         "f1d5749fdf69bb9400562eba50f8f25f5cd800ef4b74300038b6f99ae7409674"
       ],
-      "image": "ghcr.io/webcpporg/ci-environment@sha256:36d2ef9037418f0a239614092ee7cd8d142d5fa440cb7127915e984253fc995a",
+      "image": "ghcr.io/webcpporg/ci-environment@sha256:95cf09c6173ddd086e4a779af5ab32065fe260d7aa72409abd36fe3f2a99a6e5",
       "recipe": "a154f6fe1adb7268d5c4f0c6a5e244166d3925fd74d3d125691709067a84209a",
-      "source": "c711c0f1d8faca1650606272a717a8aabf20c838"
+      "source": "38487b0b1439345bb6011a64c6932c1b1ef17809"
     },
     "wasmtime-linux-x64": {
       "archives": [
         "685466455dd42a14774a86c36c8f2e45cbb9bd6d92a850139315df60a75498a5"
       ],
-      "image": "ghcr.io/webcpporg/ci-environment@sha256:1dbca1cea71fba2bc988ac15ac2dceafec003cd755c5b3a33e7222138e8b2205",
+      "image": "ghcr.io/webcpporg/ci-environment@sha256:72785fc0437fbeb36444acafed9e1c782da2fa205c6967a5f688683fcc5d816d",
       "recipe": "3e46afc7303c53c2161bcc97ff2714fd6a0426aa61dac6cb85f4f56b33bb0101",
-      "source": "c711c0f1d8faca1650606272a717a8aabf20c838"
+      "source": "38487b0b1439345bb6011a64c6932c1b1ef17809"
     },
     "wit-bindgen-linux-x64": {
       "archives": [
         "3e81cc6523729f7532b4aa7968648a04abf0c711b7d1677150e9121f4e6458fe"
       ],
-      "image": "ghcr.io/webcpporg/ci-environment@sha256:63bb9536dc7102892616a0b6123e6b60546cc161081d2a5df9237bede6d7090c",
+      "image": "ghcr.io/webcpporg/ci-environment@sha256:88dcd994a01ec12378121ed15821e4ddf8610e85901bb6ff6ab87d36ec2331fd",
       "recipe": "436fd39c29f16fc56d136cad6ca2f829f984cf536a0abc83f53d8cf23049ad93",
-      "source": "c711c0f1d8faca1650606272a717a8aabf20c838"
+      "source": "38487b0b1439345bb6011a64c6932c1b1ef17809"
     }
   },
   "schema": 1
