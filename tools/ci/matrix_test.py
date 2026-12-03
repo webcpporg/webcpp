@@ -1523,7 +1523,8 @@ def container_lane_runs_b2_with_no_network(root):
     assert all('--snapshot "${SNAPSHOT}"' in call for call in calls), calls
     assert re.search(r'install[^&]*--snapshot "\$\{SNAPSHOT\}" ca-certificates', code), code
     pin_test_image(root)
-    for package in ('g++-14', 'clang-18', 'python3', 'git', 'make', 'perl', 'cmake', 'pkg-config'):
+    for package in ('g++-14', 'clang-18', 'libclang-rt-18-dev', 'python3', 'git', 'make', 'perl',
+                    'cmake', 'pkg-config'):
         assert re.search(r'install\b[^&]*\s' + re.escape(package) + r'(?=\s|$)', code), (
             package, code)
     entry = host_lane(root)

@@ -1673,7 +1673,9 @@ jobs:
   every library's tests hold it, and trystero's guarantee 6 rests on it.
   The image is `tools/ci/container/Dockerfile`'s: Ubuntu 24.04, the
   runner's release, pinned by the digest of its image index, with `g++-14`,
-  `clang-18`, Python, Git, Make, Perl and CMake, every package,
+  `clang-18`, `libclang-rt-18-dev` (Clang 18's `sanitizer/` headers, which
+  secure's `declassify_compile_msan` includes), Python, Git, Make, Perl and
+  CMake, every package,
   `ca-certificates` included, from Ubuntu's snapshot of the archive at the
   date its `ARG SNAPSHOT` names (`Snapshot: yes` on the sources, `apt-get
   --snapshot`), so that one Dockerfile is one set of packages. The snapshot
