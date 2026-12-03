@@ -9009,8 +9009,10 @@ superproject; built on codecs, not merged).**
 - **crypto's key formats are codecs formats: `crypto::formats::raw`, `spki`,
   `pkcs8`, `der` and `pem(spki)` or `pem(pkcs8)` (RFC 7468's armor over the
   DER), each with `codecs::value_codec` specializations in the curve's
-  `formats.hpp`, and the verbs `crypto::encode` and `crypto::decode<T>` (and the
-  members `encode` and `T::decode`) that check the pair, then call codecs'.** A
+  `formats.hpp`, read and written by `codecs::encode` and `codecs::decode<T>`
+  (and the members `encode` and `T::decode`) that check the pair, then call
+  codecs'; `crypto::encode` and `crypto::decode` were removed by the one-verb
+  change, with no alias.** A
   pair a type does not have stops the build with the type's list of formats; one
   list, `detail::all_formats`, feeds the checks, the tests and the page's table.
   The old names (`encode_spki`, `to_der`, `crypto::pem`, the pem defaults, the
@@ -10135,8 +10137,8 @@ The owner's decisions:
   webcpp::hash's, `hash::formats::base58_with_checksum`, which is
   `basic_base58<100, bitcoin_alphabet, hash::checksums::double_sha256>` (decision
   26 renames decision 7's `base58check`); crypto registers its key formats through
-  `value_codec` in a change of its own, and `crypto::encode` and `crypto::decode`
-  are that change's verbs over codecs'. Both follow-ups are built (crypto's
+  `value_codec` in a change of its own, read and written by codecs' own verbs (the
+  one-verb change removed `crypto::encode` and `crypto::decode`). Both follow-ups are built (crypto's
   `formats` change and hash's `base58-with-checksum`, chapter 17's crypto
   entry), and hash depends on codecs, never the reverse.
   Source: design.md owner decisions 7 and 26 (proposals);
