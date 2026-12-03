@@ -197,8 +197,14 @@ jobs:
     # Since webcpp::crypto and webcpp::hash joined, an MSVC lane builds OpenSSL in more
     # configurations (about 27 minutes each on a runner): on webcpporg/webcpp#24 (run
     # 43982348264) MSVC 14.3 took 58 minutes and 90 cancelled MSVC 14.5 at 12,600 of its
-    # 12,948 targets; the runners' speed varies.
-    timeout-minutes: 150
+    # 12,948 targets; the runners' speed varies. Since webcpp::codecs and the formats joined,
+    # an MSVC lane updates 25,832 targets (16,034 on main's run 44781154690, where MSVC 14.5
+    # took 64 minutes with its third-party cache). On main's run 46916884991 a new runner image
+    # and new third-party inputs left both MSVC lanes without that cache, so each built OpenSSL
+    # in five configurations and libdatachannel in two (150 minutes of its four b2 jobs, about
+    # 37 of the lane's): MSVC 14.3 took 118 minutes, and 150 cancelled MSVC 14.5 at 25,000 of
+    # its 25,832 targets, about 156 minutes at its pace. 210 leaves such a run a third more.
+    timeout-minutes: 210
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -268,9 +274,13 @@ jobs:
           job: ${{ matrix.id }}
 
       # The lane registers its toolset in .local/user-config.jam, prints its b2 command and runs
-      # it; Windows's Python is python.
+      # it; Windows's Python is python. Its own limit, below the job's, ends a lane that overruns
+      # as a failed step, not a cancelled job, so that the third-party builds it finished are
+      # still saved: a lane the job's limit cancelled saved none, and the next run, without
+      # them, built them again and overran again.
       - name: Lane
         id: lane
+        timeout-minutes: 195
         env:
           LANE: ${{ toJSON(matrix) }}
           PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
