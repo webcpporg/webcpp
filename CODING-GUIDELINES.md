@@ -10062,14 +10062,14 @@ delivery.
 ### codecs (bytes and values to text and back, and the conversion contract; own; accepted 2026-11-26, merged)
 
 webcpp::codecs is webcpp's one contract for converting bytes and typed values to
-text and back, and any data through one-shot and stream transformers, with seven
+text and back, and any data through one-shot and stream transformers, with eight
 formats over it, webcpp's own (`"port-of": null`, categories String and
 Cryptography). It is implemented in `webcpporg/codecs`, the submodule
 `libs/codecs`, built on the branch `codecs/genesis` of its repository and of the
 superproject and merged on 2026-11-30, after the owner's CI ran once, at the
 end. Its headers are `<webcpp/codecs.hpp>`, the core, which
 registers no format and includes none, and
-`<webcpp/codecs/{config,hex,base32,base58,base64,bech32,percent,armor}.hpp>`,
+`<webcpp/codecs/{config,hex,base32,zbase32,base58,base64,bech32,percent,armor}.hpp>`,
 each format reachable only through its own header, with `detail/core/` and
 `detail/formats/` behind them; its targets are `/webcpp/codecs//codecs`,
 header-only, depending on Boost's headers, config and secure, and
@@ -10123,7 +10123,10 @@ The owner's decisions:
   `encode` and `decode` taking any `CharSet`; only this header depends on
   Boost.URL), and, by decision 13, RFC 7468's armor. base58 becomes a template by
   decisions 25 and 26 and bech32 by decision 27; `formats::base58`,
-  `formats::bech32` and `formats::bech32m` stay.
+  `formats::bech32` and `formats::bech32m` stay. z-base-32 (`formats::zbase32`,
+  pkarr's keys) joins them by the change `zbase32` (scope approved by the owner on
+  2026-12-01): base32's one implementation over its alphabet, lower case alone, no
+  padding, canonical, always constant time and streaming natively.
   Source: design.md owner decision 5 and D13 (proposals); `include/webcpp/codecs/*.hpp`
   (libs/codecs).
 - **Owner decisions 6 and 11: constant time.** hex, base32, base64 and bech32 (and
