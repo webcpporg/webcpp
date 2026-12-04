@@ -52,10 +52,11 @@ EMSCRIPTEN = ('toolset=emscripten',)
 
 BEARSSL = 'third_party/libs/bearssl'
 
-# The commit BearSSL is pinned at: ae63032 of the fork webcpporg/bearssl, branch
-# upstream/ecdsa-bits2int-constant-time, upstream's 7bea48e and exactly the ECDSA nonce fix
-# submitted upstream (CODING-GUIDELINES chapter 5 rule 1); back to upstream once it is applied.
-BEARSSL_COMMIT = 'ae63032d9f30bf53674db5445875adf71b8626b7'
+# The commit BearSSL is pinned at: f8a2f3d of the fork webcpporg/bearssl, branch webcpp-pin,
+# upstream's 7bea48e and exactly the two fixes submitted upstream, the ECDSA nonce's (ae63032) and
+# P-256's scalar check's (ec57f88) (CODING-GUIDELINES chapter 5 rule 1); back to upstream once
+# they are applied.
+BEARSSL_COMMIT = 'f8a2f3d96fc6e3ce8c7b626fec4fc506fef2b0ce'
 
 BITCOIN = 'third_party/libs/bitcoin'
 

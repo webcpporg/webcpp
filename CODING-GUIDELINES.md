@@ -348,11 +348,14 @@ exactly its authors' and the program carries only what it calls.
    fix upstream. Until upstream applies it, the pin may point at our fork's
    branch carrying exactly that submitted patch and nothing else, and it
    returns to upstream once the patch is applied. BearSSL is pinned so:
-   `ae63032` of `webcpporg/bearssl`'s branch
-   `upstream/ecdsa-bits2int-constant-time`, upstream's `7bea48e` and the ECDSA
-   nonce fix submitted upstream (owner decision of 2026-12-02, which
-   superseded the exception of 2026-11-21 that let a mirror's `webcpp` branch
-   carry a fix of webcpp's own).
+   `f8a2f3d` of `webcpporg/bearssl`'s branch `webcpp-pin`, upstream's
+   `7bea48e` and two fixes submitted upstream, each on a branch of its own on
+   top of `7bea48e`: the ECDSA nonce fix (`ae63032`, branch
+   `upstream/ecdsa-bits2int-constant-time`; owner decision of 2026-12-02,
+   which superseded the exception of 2026-11-21 that let a mirror's `webcpp`
+   branch carry a fix of webcpp's own) and P-256's scalar check (`ec57f88`,
+   branch `upstream/ec-p256-check-scalar-constant-time`; owner decision of
+   2026-12-04, an explicit exception to this rule like the first).
 2. `third_party/Jamfile` builds it from its own sources, file by file, as a
    static library, in the library's own C dialect, on every target and with
    every file: a file that does not apply to a target still compiles, to the
@@ -984,7 +987,7 @@ update --init third_party/libs/<name>`; a build that needs none never looks.
 
 | Target | What it is | Licence |
 | --- | --- | --- |
-| `bearssl` | BearSSL at `ae63032` of webcpp's fork `webcpporg/bearssl`, branch `upstream/ecdsa-bits2int-constant-time`: upstream's `7bea48e` and exactly the ECDSA nonce fix submitted upstream, until upstream applies it (chapter 5 rule 1); a static library built file by file by `third_party/Jamfile` with webcpp::crypto's and webcpp::hash's canaries (hash's when `libs/hash` is checked out), on every target; `WEBCPP_CRYPTO_HAS_BEARSSL=1`, and `WEBCPP_HASH_HAS_BEARSSL=1` with hash's canary | MIT |
+| `bearssl` | BearSSL at `f8a2f3d` of webcpp's fork `webcpporg/bearssl`, branch `webcpp-pin`: upstream's `7bea48e` and exactly the two fixes submitted upstream, the ECDSA nonce's (`ae63032`) and P-256's scalar check's (`ec57f88`), until upstream applies them (chapter 5 rule 1); a static library built file by file by `third_party/Jamfile` with webcpp::crypto's and webcpp::hash's canaries (hash's when `libs/hash` is checked out), on every target; `WEBCPP_CRYPTO_HAS_BEARSSL=1`, and `WEBCPP_HASH_HAS_BEARSSL=1` with hash's canary | MIT |
 | `bips` | `bitcoin/bips` at `927b6de9`, shallow, test data: crypto's tests read BIP340's `bip-0340/test-vectors.csv` and BIP341's `bip-0341/wallet-test-vectors.json` at run time under the directory its define `WEBCPP_TEST_BIPS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | BSD-2-Clause, as BIP340's header states |
 | `bitcoin_base58_vectors` | Bitcoin Core's base58 vectors, `src/test/data/base58_encode_decode.json` and `src/test/data/key_io_valid.json` of the submodule `third_party/libs/bitcoin` (Bitcoin Core v31.1 at `9be056a`, shallow), test data that nothing compiles: codecs' tests (the first file) and hash's Base58Check test (the second) read them at run time under the directory its define `WEBCPP_TEST_BITCOIN_BASE58_VECTORS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when either changes | MIT |
 | `blake2_vectors` | BLAKE2's reference code package `BLAKE2/BLAKE2` at `ed1974e` (2023-02-12), the submodule `third_party/libs/blake2`, shallow, test data that nothing compiles: hash's tests read `testvectors/blake2b-kat.txt` and `testvectors/blake2-kat.json` at run time under the directory its define `WEBCPP_TEST_BLAKE2_VECTORS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when one of them changes | CC0-1.0 |
@@ -7359,18 +7362,25 @@ since that change); what is decided and not built is in chapter 17.
   2026-11-21 to 2026-12-02 webcpp's BearSSL carried a fix of its own on the
   mirror's `webcpp` branch and the checkers found nothing; the owner decision
   of 2026-12-02 (chapter 5 rule 1) replaced it with the same fix submitted
-  upstream: BearSSL is pinned at `ae63032` of `webcpporg/bearssl`'s branch
+  upstream: BearSSL was pinned at `ae63032` of `webcpporg/bearssl`'s branch
   `upstream/ecdsa-bits2int-constant-time`, upstream's `7bea48e` and that one
-  patch, until upstream applies it, and the checkers find nothing under it
-  (2026-12-02). The planted
+  patch, and the checkers found nothing under it on arm64 (2026-12-02). On
+  the x86-64 runner memcheck then found Clang turning P-256's scalar check
+  (`check_scalar` of `ec_p256_m62.c`, which `agree` reaches) into a jump on
+  the secret scalar, a select of the C made a branch by the code generator;
+  the owner decision of 2026-12-04 added the fix submitted upstream for it:
+  BearSSL is pinned at `f8a2f3d` of the fork's branch `webcpp-pin`, upstream's
+  `7bea48e` and the two patches, until upstream applies them, and memcheck
+  finds nothing under it on x86-64 either (2026-12-04). The planted
   programs failed and dudect passed there too: dudect judged P-256's signing
   with its low-S step (|t| 1.70 on Linux, 1.63 natively on an Apple M5 Max,
   release, one run each; provisional, measured again in the final quiet
   pass).
   Source: `libs/crypto/test/constant_time/Jamfile`, `test/sizes/Jamfile`,
   `bench/throughput.cpp`, `doc/backends.adoc` (libs/crypto);
-  BearSSL's `src/ec/ecdsa_i31_bits.c` at `7bea48e` (upstream) and at
-  `ae63032` (`webcpporg/bearssl`, the patch submitted upstream); the
+  BearSSL's `src/ec/ecdsa_i31_bits.c` and `src/ec/ec_p256_m62.c` at
+  `7bea48e` (upstream) and at `f8a2f3d` (`webcpporg/bearssl`, the patches
+  submitted upstream, `ae63032` and `ec57f88`); the
   superseded fix's commits, `32381d6` and `205c5ff` of the mirror's `webcpp`
   branch, are history.
 
