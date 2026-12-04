@@ -153,6 +153,32 @@ alias bips : : <conditional>@bips-checked-out : :
     <dependency>$(.bips-files) ;
 explicit bips ;
 
+# cfrg/draft-irtf-cfrg-hpke, shallow: test data, never compiled, an IETF
+# Contribution under the IETF Trust's Legal Provisions (BCP 78; code
+# components under the Simplified BSD License). A test that names hpke reads
+# RFC 9180's test vectors, test-vectors.json (Appendix A's source), from the
+# directory WEBCPP_TEST_HPKE names, with forward slashes, the directory given
+# to wasmtime on WASI (webcpp.data), and runs again when it changes.
+path-constant HPKE : libs/hpke ;
+.hpke = [ regex.replace $(HPKE) "\\\\" "/" ] ;
+.hpke-files = [ glob libs/hpke/test-vectors.json ] ;
+
+rule hpke-checked-out ( properties * )
+{
+    if ! [ path.exists [ path.native $(HPKE)/test-vectors.json ] ]
+    {
+        errors.user-error "third_party/libs/hpke is not checked out: it holds no"
+            "test-vectors.json. Check it out with `git submodule update --init"
+            "third_party/libs/hpke`." ;
+    }
+}
+
+alias hpke : : <conditional>@hpke-checked-out : :
+    <define>"\"WEBCPP_TEST_HPKE=\\\"$(.hpke)\\\"\""
+    [ webcpp.data $(HPKE) ]
+    <dependency>$(.hpke-files) ;
+explicit hpke ;
+
 # novifinancial/ed25519-speccheck (Apache-2.0), shallow: test data, never
 # compiled. A test that names ed25519-speccheck reads the twelve Ed25519 edge
 # cases of "Taming the many EdDSAs", cases.json, from the directory
@@ -278,17 +304,19 @@ rule crypto-checked-out ( properties * )
 .c-library = $(.c-sections) <conditional>@crypto-checked-out
     <include>$(CRYPTO)/include ;
 
-# BearSSL (MIT) at ae63032 of webcpp's fork webcpporg/bearssl, branch
-# upstream/ecdsa-bits2int-constant-time: upstream's 7bea48e and exactly the
-# ECDSA nonce fix submitted upstream, until upstream applies it
-# (CODING-GUIDELINES chapter 5, rule 1). Every .c of src/, the POWER8 ones too,
-# which off POWER compile to the stubs other files call. One source of entropy,
-# getentropy, with RDRAND and /dev/urandom off (libs/crypto's random_device
-# reads the same source): wasi-libc and Emscripten declare getentropy only
-# under _DEFAULT_SOURCE, and macOS only in <sys/random.h>, which
-# src/rand/sysrng.c does not include. On Windows BearSSL's only seeder is
-# CryptGenRandom, not the system's BCryptGenRandom, so every seeder is off
-# there and BearSSL has none.
+# BearSSL (MIT) at f8a2f3d of webcpp's fork webcpporg/bearssl, branch
+# webcpp-pin: upstream's 7bea48e and exactly the two fixes submitted upstream,
+# each on a branch of its own, until upstream applies them: the ECDSA nonce's
+# (ae63032, upstream/ecdsa-bits2int-constant-time) and P-256's scalar check's
+# (ec57f88, upstream/ec-p256-check-scalar-constant-time) (CODING-GUIDELINES
+# chapter 5, rule 1, and the owner's exception for them). Every .c of src/,
+# the POWER8 ones too, which off POWER compile to the stubs other files call.
+# One source of entropy, getentropy, with RDRAND and /dev/urandom off
+# (libs/crypto's random_device reads the same source): wasi-libc and
+# Emscripten declare getentropy only under _DEFAULT_SOURCE, and macOS only in
+# <sys/random.h>, which src/rand/sysrng.c does not include. On Windows
+# BearSSL's only seeder is CryptGenRandom, not the system's BCryptGenRandom, so
+# every seeder is off there and BearSSL has none.
 path-constant BEARSSL : libs/bearssl ;
 
 rule bearssl-checked-out ( properties * )

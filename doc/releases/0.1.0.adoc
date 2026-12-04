@@ -21,8 +21,8 @@ applications for native, browser and WASI targets, with explicit source distribu
 and optional corrected SSL integration, from R.
 * link:{library-pages}codecs/{library-page}[codecs]: one contract for converting
 bytes and typed values to text and back, and any data through streams, for
-{cpp}20, with hex, base32, base58, base64, bech32, percent-encoding and RFC 7468's
-armor over it, from R.
+{cpp}20, with hex, base32, z-base-32, base58, base64, bech32, percent-encoding
+and RFC 7468's armor over it, from R.
 * link:{library-pages}config/{library-page}[config]: webcpp's configuration,
 which every library includes first: the target, exceptions and the version,
 from R.
@@ -182,6 +182,8 @@ target through `/webcpp/third_party//wycheproof`.
 `/third_party//secp256k1`, its tables chosen by `webcpp-secp256k1-tables`.
 * Added bitcoin/bips to `third_party/`, whose BIP340 vectors a test reads on every
 target through `/third_party//bips`.
+* Added RFC 9180's test vectors (cfrg/draft-irtf-cfrg-hpke) to `third_party/`,
+which crypto's HPKE tests read on every target through `/third_party//hpke`.
 * Changed `/third_party//bips` to also serve BIP341's
 `bip-0341/wallet-test-vectors.json`, whose cases run again when it changes.
 * Changed the lint to never read third-party code under `third_party/libs/`.

@@ -348,11 +348,14 @@ exactly its authors' and the program carries only what it calls.
    fix upstream. Until upstream applies it, the pin may point at our fork's
    branch carrying exactly that submitted patch and nothing else, and it
    returns to upstream once the patch is applied. BearSSL is pinned so:
-   `ae63032` of `webcpporg/bearssl`'s branch
-   `upstream/ecdsa-bits2int-constant-time`, upstream's `7bea48e` and the ECDSA
-   nonce fix submitted upstream (owner decision of 2026-12-02, which
-   superseded the exception of 2026-11-21 that let a mirror's `webcpp` branch
-   carry a fix of webcpp's own).
+   `f8a2f3d` of `webcpporg/bearssl`'s branch `webcpp-pin`, upstream's
+   `7bea48e` and two fixes submitted upstream, each on a branch of its own on
+   top of `7bea48e`: the ECDSA nonce fix (`ae63032`, branch
+   `upstream/ecdsa-bits2int-constant-time`; owner decision of 2026-12-02,
+   which superseded the exception of 2026-11-21 that let a mirror's `webcpp`
+   branch carry a fix of webcpp's own) and P-256's scalar check (`ec57f88`,
+   branch `upstream/ec-p256-check-scalar-constant-time`; owner decision of
+   2026-12-04, an explicit exception to this rule like the first).
 2. `third_party/Jamfile` builds it from its own sources, file by file, as a
    static library, in the library's own C dialect, on every target and with
    every file: a file that does not apply to a target still compiles, to the
@@ -984,7 +987,7 @@ update --init third_party/libs/<name>`; a build that needs none never looks.
 
 | Target | What it is | Licence |
 | --- | --- | --- |
-| `bearssl` | BearSSL at `ae63032` of webcpp's fork `webcpporg/bearssl`, branch `upstream/ecdsa-bits2int-constant-time`: upstream's `7bea48e` and exactly the ECDSA nonce fix submitted upstream, until upstream applies it (chapter 5 rule 1); a static library built file by file by `third_party/Jamfile` with webcpp::crypto's and webcpp::hash's canaries (hash's when `libs/hash` is checked out), on every target; `WEBCPP_CRYPTO_HAS_BEARSSL=1`, and `WEBCPP_HASH_HAS_BEARSSL=1` with hash's canary | MIT |
+| `bearssl` | BearSSL at `f8a2f3d` of webcpp's fork `webcpporg/bearssl`, branch `webcpp-pin`: upstream's `7bea48e` and exactly the two fixes submitted upstream, the ECDSA nonce's (`ae63032`) and P-256's scalar check's (`ec57f88`), until upstream applies them (chapter 5 rule 1); a static library built file by file by `third_party/Jamfile` with webcpp::crypto's and webcpp::hash's canaries (hash's when `libs/hash` is checked out), on every target; `WEBCPP_CRYPTO_HAS_BEARSSL=1`, and `WEBCPP_HASH_HAS_BEARSSL=1` with hash's canary | MIT |
 | `bips` | `bitcoin/bips` at `927b6de9`, shallow, test data: crypto's tests read BIP340's `bip-0340/test-vectors.csv` and BIP341's `bip-0341/wallet-test-vectors.json` at run time under the directory its define `WEBCPP_TEST_BIPS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | BSD-2-Clause, as BIP340's header states |
 | `bitcoin_base58_vectors` | Bitcoin Core's base58 vectors, `src/test/data/base58_encode_decode.json` and `src/test/data/key_io_valid.json` of the submodule `third_party/libs/bitcoin` (Bitcoin Core v31.1 at `9be056a`, shallow), test data that nothing compiles: codecs' tests (the first file) and hash's Base58Check test (the second) read them at run time under the directory its define `WEBCPP_TEST_BITCOIN_BASE58_VECTORS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when either changes | MIT |
 | `blake2_vectors` | BLAKE2's reference code package `BLAKE2/BLAKE2` at `ed1974e` (2023-02-12), the submodule `third_party/libs/blake2`, shallow, test data that nothing compiles: hash's tests read `testvectors/blake2b-kat.txt` and `testvectors/blake2-kat.json` at run time under the directory its define `WEBCPP_TEST_BLAKE2_VECTORS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when one of them changes | CC0-1.0 |
@@ -995,6 +998,7 @@ update --init third_party/libs/<name>`; a build that needs none never looks.
 | `ca_certificates` | Dated Mozilla/curl CA data snapshot under `third_party/ca_certificates`, verified against its manifest and embedded by a build-generated header; updated explicitly by `tools/ca_certificates/update.py` | MPL-2.0 |
 | `ctaes` | `src/crypto/ctaes` of `bitcoin/bitcoin` v31.1 at `9be056a` (commit `9be056a8a72b624dae9623b2f7bded92c2a21c91`), the submodule `third_party/libs/bitcoin`, shallow; `third_party/Jamfile` compiles its `ctaes.c` alone, with webcpp::crypto's canary, on every target (`WEBCPP_CRYPTO_HAS_CTAES=1`); the tree's `src/secp256k1/` subtree is never on an include path and no glob over `third_party/libs` reaches it | MIT |
 | `ed25519-speccheck` | `novifinancial/ed25519-speccheck` at `65519336` (2021-02-26), shallow, test data: crypto's tests read the twelve Ed25519 edge cases of "Taming the many EdDSAs", its `cases.json`, at run time under the directory its define `WEBCPP_TEST_ED25519_SPECCHECK` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | Apache-2.0 |
+| `hpke` | `cfrg/draft-irtf-cfrg-hpke` at `5f503c5` (2021-05-24), shallow, test data: crypto's tests read RFC 9180's test vectors, its `test-vectors.json` (Appendix A's source, 128 entries), at run time under the directory its define `WEBCPP_TEST_HPKE` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | IETF Trust Legal Provisions (BCP 78; code components under the Simplified BSD License) |
 | `json-schema-test-suite` | the JSON Schema Test Suite at `5b0ee16` (2026-09-21), test data: a test that names it reads the suite at run time from the directory its define `WEBCPP_TEST_JSON_SCHEMA_TEST_SUITE` gives, on every target (wasmtime is given it, `webcpp.data`), and runs again when a file of the suite changes | MIT |
 | `libdatachannel` | libdatachannel 0.24.6 at `6b1e2e620f1e37f0eafeee702eaea0043cb305fd`, with pinned libjuice, libsrtp, plog and usrsctp sources; static native archives built by upstream CMake through B2 against the same source-built OpenSSL, from a staged copy the patches of `tools/libdatachannel/patches` correct | MPL-2.0 and the nested dependencies' own licences |
 | `nativejson-benchmark` | Milo Yip's nativejson-benchmark at `478d572` (2022-10-28), test data: document's benchmarks (`libs/document/bench`) read its `data/canada.json`, `data/citm_catalog.json` and `data/twitter.json` at run time under the directory its define `WEBCPP_TEST_NATIVEJSON_BENCHMARK` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when one of them changes; its own submodules are never checked out | MIT |
@@ -7359,18 +7363,25 @@ since that change); what is decided and not built is in chapter 17.
   2026-11-21 to 2026-12-02 webcpp's BearSSL carried a fix of its own on the
   mirror's `webcpp` branch and the checkers found nothing; the owner decision
   of 2026-12-02 (chapter 5 rule 1) replaced it with the same fix submitted
-  upstream: BearSSL is pinned at `ae63032` of `webcpporg/bearssl`'s branch
+  upstream: BearSSL was pinned at `ae63032` of `webcpporg/bearssl`'s branch
   `upstream/ecdsa-bits2int-constant-time`, upstream's `7bea48e` and that one
-  patch, until upstream applies it, and the checkers find nothing under it
-  (2026-12-02). The planted
+  patch, and the checkers found nothing under it on arm64 (2026-12-02). On
+  the x86-64 runner memcheck then found Clang turning P-256's scalar check
+  (`check_scalar` of `ec_p256_m62.c`, which `agree` reaches) into a jump on
+  the secret scalar, a select of the C made a branch by the code generator;
+  the owner decision of 2026-12-04 added the fix submitted upstream for it:
+  BearSSL is pinned at `f8a2f3d` of the fork's branch `webcpp-pin`, upstream's
+  `7bea48e` and the two patches, until upstream applies them, and memcheck
+  finds nothing under it on x86-64 either (2026-12-04). The planted
   programs failed and dudect passed there too: dudect judged P-256's signing
   with its low-S step (|t| 1.70 on Linux, 1.63 natively on an Apple M5 Max,
   release, one run each; provisional, measured again in the final quiet
   pass).
   Source: `libs/crypto/test/constant_time/Jamfile`, `test/sizes/Jamfile`,
   `bench/throughput.cpp`, `doc/backends.adoc` (libs/crypto);
-  BearSSL's `src/ec/ecdsa_i31_bits.c` at `7bea48e` (upstream) and at
-  `ae63032` (`webcpporg/bearssl`, the patch submitted upstream); the
+  BearSSL's `src/ec/ecdsa_i31_bits.c` and `src/ec/ec_p256_m62.c` at
+  `7bea48e` (upstream) and at `f8a2f3d` (`webcpporg/bearssl`, the patches
+  submitted upstream, `ae63032` and `ec57f88`); the
   superseded fix's commits, `32381d6` and `205c5ff` of the mirror's `webcpp`
   branch, are history.
 
@@ -10062,14 +10073,14 @@ delivery.
 ### codecs (bytes and values to text and back, and the conversion contract; own; accepted 2026-11-26, merged)
 
 webcpp::codecs is webcpp's one contract for converting bytes and typed values to
-text and back, and any data through one-shot and stream transformers, with seven
+text and back, and any data through one-shot and stream transformers, with eight
 formats over it, webcpp's own (`"port-of": null`, categories String and
 Cryptography). It is implemented in `webcpporg/codecs`, the submodule
 `libs/codecs`, built on the branch `codecs/genesis` of its repository and of the
 superproject and merged on 2026-11-30, after the owner's CI ran once, at the
 end. Its headers are `<webcpp/codecs.hpp>`, the core, which
 registers no format and includes none, and
-`<webcpp/codecs/{config,hex,base32,base58,base64,bech32,percent,armor}.hpp>`,
+`<webcpp/codecs/{config,hex,base32,zbase32,base58,base64,bech32,percent,armor}.hpp>`,
 each format reachable only through its own header, with `detail/core/` and
 `detail/formats/` behind them; its targets are `/webcpp/codecs//codecs`,
 header-only, depending on Boost's headers, config and secure, and
@@ -10123,7 +10134,10 @@ The owner's decisions:
   `encode` and `decode` taking any `CharSet`; only this header depends on
   Boost.URL), and, by decision 13, RFC 7468's armor. base58 becomes a template by
   decisions 25 and 26 and bech32 by decision 27; `formats::base58`,
-  `formats::bech32` and `formats::bech32m` stay.
+  `formats::bech32` and `formats::bech32m` stay. z-base-32 (`formats::zbase32`,
+  pkarr's keys) joins them by the change `zbase32` (scope approved by the owner on
+  2026-12-01): base32's one implementation over its alphabet, lower case alone, no
+  padding, canonical, always constant time and streaming natively.
   Source: design.md owner decision 5 and D13 (proposals); `include/webcpp/codecs/*.hpp`
   (libs/codecs).
 - **Owner decisions 6 and 11: constant time.** hex, base32, base64 and bech32 (and

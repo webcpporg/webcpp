@@ -7,10 +7,12 @@
 # The image of the container lanes (tools/ci/matrix.py), GCC 14 and Clang 18 on libstdc++: Ubuntu
 # 24.04, the release of their runner, pinned by the digest of its image index (docker-library's
 # repo-info, repos/ubuntu/remote/24.04.md), with the two compilers and Python, which runs
-# the examples. Git checks maintainer imports; Make and Perl build pinned OpenSSL, and CMake
-# builds pinned libdatachannel against that exact provider. b2, Boost's headers and the libraries the CI's actions build
-# are the runner's, mounted at their own paths; the lane runs in it with no network but the
-# loopback, which the packages are installed before.
+# the examples. libclang-rt-18-dev gives Clang 18 its sanitizer/ headers, which a test that compiles
+# a header with MemorySanitizer's marks includes (secure's declassify_compile_msan, which reads
+# sanitizer/msan_interface.h). Git checks maintainer imports; Make and Perl build pinned OpenSSL,
+# and CMake builds pinned libdatachannel against that exact provider. b2, Boost's headers and the
+# libraries the CI's actions build are the runner's, mounted at their own paths; the lane runs in it
+# with no network but the loopback, which the packages are installed before.
 #
 # Every package comes from Ubuntu's snapshot of the archive at SNAPSHOT, so that one Dockerfile is
 # one set of packages: apt reads the archive as it was then (Snapshot: yes on the sources, and
@@ -46,5 +48,5 @@ RUN sed -i 's/^Signed-By: .*/&\nSnapshot: yes/' /etc/apt/sources.list.d/ubuntu.s
         --snapshot "${SNAPSHOT}" \
     && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install --yes \
         --no-install-recommends --snapshot "${SNAPSHOT}" \
-        g++-14 clang-18 python3 git make perl cmake pkg-config \
+        g++-14 clang-18 libclang-rt-18-dev python3 git make perl cmake pkg-config \
     && rm -rf /var/lib/apt/lists/*
