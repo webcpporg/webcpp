@@ -102,3 +102,7 @@
 [submodule "libs/codecs"]
 	path = libs/codecs
 	url = ../codecs.git
+[submodule "third_party/libs/hpke"]
+	path = third_party/libs/hpke
+	url = https://github.com/cfrg/draft-irtf-cfrg-hpke.git
+	shallow = true
