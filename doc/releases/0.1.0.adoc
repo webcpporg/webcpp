@@ -21,8 +21,8 @@ applications for native, browser and WASI targets, with explicit source distribu
 and optional corrected SSL integration, from R.
 * link:{library-pages}codecs/{library-page}[codecs]: one contract for converting
 bytes and typed values to text and back, and any data through streams, for
-{cpp}20, with hex, base32, base58, base64, bech32, percent-encoding and RFC 7468's
-armor over it, from R.
+{cpp}20, with hex, base32, z-base-32, base58, base64, bech32, percent-encoding
+and RFC 7468's armor over it, from R.
 * link:{library-pages}config/{library-page}[config]: webcpp's configuration,
 which every library includes first: the target, exceptions and the version,
 from R.
