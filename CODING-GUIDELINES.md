@@ -8886,8 +8886,8 @@ The proposals the owner accepted whose decisions are not yet in chapter 14 or
 15, each with its decisions as decided and its heading saying how much of it the
 superproject's `main` holds: wasi's redesign and the site's increments 4 and 5
 are not built, codecs and secure are merged, crypto's foundation is merged in
-part, its formats change is merged with hash's Base58Check, and its primitives
-change is built and not merged, and hash is merged. While a proposal is open,
+part, its formats change is merged with hash's Base58Check and its primitives
+change is built and not merged; hash is merged. While a proposal is open,
 its own `design.md` and specification hold it in full and rule over this
 summary; the change that builds it moves its decisions into chapter 14 or 15.
 Their conflicts with chapters 1 to 13 are in chapter 19.
