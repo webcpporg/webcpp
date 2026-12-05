@@ -33,12 +33,12 @@ int main() {
     std::ranges::copy(sunscreen, plaintext.begin());
     auto data = plaintext;
     std::array<std::uint8_t, 8> const expected_head{0x6e, 0x2e, 0x35, 0x9a, 0x25, 0x68, 0xf9, 0x80};
-    std::array<std::uint8_t, 4> const expected_tail{0xf2, 0x78, 0x5e, 0x42};
+    std::array<std::uint8_t, 4> const expected_tail{0x5e, 0x42, 0x87, 0x4d};
     auto made = cipher::from_key(key);
     bool ok = false;
     if (made && made->apply_keystream(nonce, data, 1)) {
         ok = std::equal(expected_head.begin(), expected_head.end(), data.begin()) &&
-             std::equal(expected_tail.begin(), expected_tail.end(), data.end() - 6) &&
+             std::equal(expected_tail.begin(), expected_tail.end(), data.end() - 4) &&
              made->apply_keystream(nonce, data, 1) && data == plaintext;
     }
     auto const name = cipher::backend_type::name;
