@@ -184,6 +184,8 @@ target through `/webcpp/third_party//wycheproof`.
 target through `/third_party//bips`.
 * Added RFC 9180's test vectors (cfrg/draft-irtf-cfrg-hpke) to `third_party/`,
 which crypto's HPKE tests read on every target through `/third_party//hpke`.
+* Added NIP-44 version 2's test vectors (paulmillr/nip44) to `third_party/`,
+which crypto's ChaCha20 tests read on every target through `/third_party//nip44`.
 * Changed `/third_party//bips` to also serve BIP341's
 `bip-0341/wallet-test-vectors.json`, whose cases run again when it changes.
 * Changed the lint to never read third-party code under `third_party/libs/`.

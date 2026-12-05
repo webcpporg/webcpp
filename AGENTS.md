@@ -114,8 +114,8 @@ webcpp/
                       a submodule under third_party/libs/, pinned at a commit and keeping its
                       own licence (openssl, libdatachannel, bearssl, secp256k1, bitcoin for
                       ctaes, xkcp, libsodium, blake3, and the test data wycheproof, bips,
-                      hpke, JSON-Schema-Test-Suite and nativejson-benchmark), and the Jamfile that
-                      declares it as /webcpp/third_party//<target> and
+                      hpke, nip44, JSON-Schema-Test-Suite and nativejson-benchmark), and the
+                      Jamfile that declares it as /webcpp/third_party//<target> and
                       /third_party//<target> (guidelines chapter 10)
   doc/                the index page (index.adoc, Jamfile)
     releases/         each version's release notes, which the index page shows
@@ -271,7 +271,8 @@ Jamroot is its build configuration, and `libs/<name>` is its repository.
 - for crypto: nothing installed, with the pinned submodules initialised:
   `git submodule update --init third_party/libs/bearssl
   third_party/libs/secp256k1 third_party/libs/bitcoin third_party/libs/wycheproof
-  third_party/libs/bips third_party/libs/ed25519-speccheck third_party/libs/hpke`, and
+  third_party/libs/bips third_party/libs/ed25519-speccheck third_party/libs/hpke
+  third_party/libs/nip44`, and
   `third_party/libs/openssl` for its OpenSSL backend (below); b2 builds every
   backend from its sources;
 - for Botan (`/third_party//botan`, webcpp::hash's `backends::botan` and

@@ -179,6 +179,32 @@ alias hpke : : <conditional>@hpke-checked-out : :
     <dependency>$(.hpke-files) ;
 explicit hpke ;
 
+# paulmillr/nip44, shallow: test data, never compiled, released into the public
+# domain (its JavaScript implementation's Unlicense, whose copy of the file is
+# the same bytes). A test that names nip44 reads NIP-44 version 2's vectors,
+# nip44.vectors.json, whose SHA-256 NIP-44's text states, from the directory
+# WEBCPP_TEST_NIP44 names, with forward slashes, the directory given to
+# wasmtime on WASI (webcpp.data), and runs again when it changes.
+path-constant NIP44 : libs/nip44 ;
+.nip44 = [ regex.replace $(NIP44) "\\\\" "/" ] ;
+.nip44-files = [ glob libs/nip44/nip44.vectors.json ] ;
+
+rule nip44-checked-out ( properties * )
+{
+    if ! [ path.exists [ path.native $(NIP44)/nip44.vectors.json ] ]
+    {
+        errors.user-error "third_party/libs/nip44 is not checked out: it holds no"
+            "nip44.vectors.json. Check it out with `git submodule update --init"
+            "third_party/libs/nip44`." ;
+    }
+}
+
+alias nip44 : : <conditional>@nip44-checked-out : :
+    <define>"\"WEBCPP_TEST_NIP44=\\\"$(.nip44)\\\"\""
+    [ webcpp.data $(NIP44) ]
+    <dependency>$(.nip44-files) ;
+explicit nip44 ;
+
 # novifinancial/ed25519-speccheck (Apache-2.0), shallow: test data, never
 # compiled. A test that names ed25519-speccheck reads the twelve Ed25519 edge
 # cases of "Taming the many EdDSAs", cases.json, from the directory

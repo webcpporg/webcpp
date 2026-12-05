@@ -116,6 +116,12 @@ HPKE = 'third_party/libs/hpke'
 # test-vectors.json (libs/crypto/test/support/hpke_vectors.hpp).
 HPKE_COMMIT = '5f503c564da00b0687b3de75f1dfbdfc4079ad31'
 
+NIP44 = 'third_party/libs/nip44'
+
+# The commit paulmillr/nip44 is pinned at: NIP-44 version 2's vectors, its nip44.vectors.json,
+# whose SHA-256 NIP-44's text states (libs/crypto/test/support/nip44.hpp).
+NIP44_COMMIT = '671a1f04bcfacaf125b0db68adc45bc9ce0e763b'
+
 # The commit novifinancial/ed25519-speccheck is pinned at: the twelve Ed25519 edge cases of
 # "Taming the many EdDSAs", its cases.json (libs/crypto/test/ed25519_speccheck_test.cpp).
 ED25519_SPECCHECK_COMMIT = '65519336fda78a3d016e947df6d82848aca0c9da'
@@ -376,6 +382,15 @@ def test_hpke_is_pinned(_: Path) -> None:
     assert listed.stdout.split()[:2] == ['160000', HPKE_COMMIT], listed.stdout
 
 
+def test_nip44_is_pinned(_: Path) -> None:
+    listed = subprocess.run(['git', '-C', str(harness.ROOT), 'ls-files', '-s', NIP44],
+                            capture_output=True, text=True, check=True)
+    assert listed.stdout.split()[:2] == ['160000', NIP44_COMMIT], listed.stdout
+    shallow = subprocess.run(['git', '-C', str(harness.ROOT), 'config', '-f', '.gitmodules',
+                              f'submodule.{NIP44}.shallow'], capture_output=True, text=True)
+    assert shallow.stdout.strip() == 'true', shallow.stdout
+
+
 def test_bips_target_files(_: Path) -> None:
     jamfile = (harness.ROOT / 'third_party' / 'Jamfile').read_text()
     found = re.search(r'^\.bips-files = \[ glob ([^\]]*)\] ;', jamfile, re.MULTILINE)
@@ -532,6 +547,19 @@ def test_hpke_not_checked_out_is_refused(root: Path) -> None:
     result = harness.run_b2(root, 'libs/hpke_reader/test')
     harness.expect(result, False, 'third_party/libs/hpke is not checked out',
                    'git submodule update --init third_party/libs/hpke')
+    # A build that needs no vectors never looks for them.
+    harness.expect(harness.run_b2(root, 'libs/demo/test//pass'), True)
+
+
+def test_nip44_not_checked_out_is_refused(root: Path) -> None:
+    harness.third_party_of_its_own(root, 'nip44', checked_out=False)
+    harness.add_library(root, 'nip44_reader', (
+        'import webcpp ;\n\nwebcpp.run reads_vectors : reads_vectors.cpp\n'
+        '  : <library>/webcpp/third_party//nip44 ;\n'),
+        {'reads_vectors.cpp': 'int main() { return 0; }\n'})
+    result = harness.run_b2(root, 'libs/nip44_reader/test')
+    harness.expect(result, False, 'third_party/libs/nip44 is not checked out',
+                   'git submodule update --init third_party/libs/nip44')
     # A build that needs no vectors never looks for them.
     harness.expect(harness.run_b2(root, 'libs/demo/test//pass'), True)
 
@@ -1213,9 +1241,11 @@ CASES = [
     test_a_suite_not_checked_out_is_refused,
     test_ed25519_speccheck_not_checked_out_is_refused,
     test_hpke_not_checked_out_is_refused,
+    test_nip44_not_checked_out_is_refused,
     test_bips_is_pinned,
     test_ed25519_speccheck_is_pinned,
     test_hpke_is_pinned,
+    test_nip44_is_pinned,
     test_bips_target_files,
     test_bip352_vectors_match_libsecp256k1,
     test_bearssl_is_pinned,

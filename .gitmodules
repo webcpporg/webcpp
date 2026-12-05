@@ -106,3 +106,7 @@
 	path = third_party/libs/hpke
 	url = https://github.com/cfrg/draft-irtf-cfrg-hpke.git
 	shallow = true
+[submodule "third_party/libs/nip44"]
+	path = third_party/libs/nip44
+	url = https://github.com/paulmillr/nip44.git
+	shallow = true

@@ -1002,6 +1002,7 @@ update --init third_party/libs/<name>`; a build that needs none never looks.
 | `json-schema-test-suite` | the JSON Schema Test Suite at `5b0ee16` (2026-09-21), test data: a test that names it reads the suite at run time from the directory its define `WEBCPP_TEST_JSON_SCHEMA_TEST_SUITE` gives, on every target (wasmtime is given it, `webcpp.data`), and runs again when a file of the suite changes | MIT |
 | `libdatachannel` | libdatachannel 0.24.6 at `6b1e2e620f1e37f0eafeee702eaea0043cb305fd`, with pinned libjuice, libsrtp, plog and usrsctp sources; static native archives built by upstream CMake through B2 against the same source-built OpenSSL, from a staged copy the patches of `tools/libdatachannel/patches` correct | MPL-2.0 and the nested dependencies' own licences |
 | `nativejson-benchmark` | Milo Yip's nativejson-benchmark at `478d572` (2022-10-28), test data: document's benchmarks (`libs/document/bench`) read its `data/canada.json`, `data/citm_catalog.json` and `data/twitter.json` at run time under the directory its define `WEBCPP_TEST_NATIVEJSON_BENCHMARK` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when one of them changes; its own submodules are never checked out | MIT |
+| `nip44` | paulmillr/nip44 at `671a1f04` (2024-12-04), shallow, test data: crypto's tests read `nip44.vectors.json`, NIP-44 version 2's vectors, whose SHA-256 NIP-44's text states, at run time under the directory its define `WEBCPP_TEST_NIP44` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | public domain (the Unlicense of its JavaScript implementation, whose copy of the file is the same bytes) |
 | `openssl` | OpenSSL 3.5.9 at `45e844fa2a14ec92d146bd8f5778ac130b6625fb`; static libssl/libcrypto and matching generated headers, built by upstream Configure/Make through B2 for native Clang/GCC/MSVC, WASIp2 single and WASIp3 single/cooperative | Apache-2.0 |
 | `secp256k1` | libsecp256k1 v0.8.0 at `6e2c8bc`; a static library built file by file by `third_party/Jamfile` (`src/secp256k1.c` and its two precomputed tables, every module on) with webcpp::crypto's canary, on every target; its tables by `webcpp-secp256k1-tables` (`auto`: small on Emscripten, large elsewhere); `WEBCPP_CRYPTO_HAS_SECP256K1=1` | MIT |
 | `sodium` | libsodium 1.0.22 at `77e1ce5`, the submodule `third_party/libs/libsodium`; a static library built file by file by `third_party/Jamfile` (every `.c` of `src/libsodium/`, no assembly, the defines libsodium's configure finds on each target, upstream's `builds/msvc/version.h` copied into the build directory) with webcpp::hash's canary and webcpp::crypto's (`libs/crypto/src/canary_sodium.c`, configuration `portable`), on every target; `WEBCPP_HASH_HAS_SODIUM=1` and `WEBCPP_CRYPTO_HAS_SODIUM=1`; `sodium-test-config` gives a program its private headers and test defines; shared with webcpp::crypto | ISC |
@@ -8823,9 +8824,10 @@ What webcpp does not have yet, and the chapters that mention it:
   randomness are webcpp::crypto's, and the relays' WebSockets Beast's.
   Trystero can then retain its protocol over those shared facilities.
 - **crypto after 0.1** (chapter 17): the browser lane, the CI's nightly
-  level, NIST CAVP's vectors and Botan; its key formats on codecs are built,
-  not merged. Its constant-time lane, its sizes and throughput, and
-  ChaCha20-Poly1305 merged with the foundation's increment 1.
+  level, NIST CAVP's vectors and Botan; the raw ChaCha20 and Poly1305 are
+  built, not merged. Its constant-time lane, its sizes and throughput, and
+  ChaCha20-Poly1305 merged with the foundation's increment 1, and its key
+  formats on codecs with the formats change.
 - **The libraries web developers use most,** brought to C++: a JavaScript
   interpreter (QuickJS), libp2p, HTTP fetch.
 - **The site, increments 2 to 8.** Increment 1 is done: the site's
@@ -8884,13 +8886,13 @@ The proposals the owner accepted whose decisions are not yet in chapter 14 or
 15, each with its decisions as decided and its heading saying how much of it the
 superproject's `main` holds: wasi's redesign and the site's increments 4 and 5
 are not built, codecs and secure are merged, crypto's foundation is merged in
-part and its formats change, with hash's Base58Check, is built and not merged,
-and hash is merged but for its Base58Check. While a proposal is open, its own
-`design.md` and specification hold it in full and rule over this summary; the
-change that builds it moves its decisions into chapter 14 or 15. Their conflicts
-with chapters 1 to 13 are in chapter 19.
+part, its formats change is merged with hash's Base58Check and its primitives
+change is built and not merged; hash is merged. While a proposal is open,
+its own `design.md` and specification hold it in full and rule over this
+summary; the change that builds it moves its decisions into chapter 14 or 15.
+Their conflicts with chapters 1 to 13 are in chapter 19.
 
-### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change built, not merged)
+### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change merged; the primitives change built, not merged)
 
 The genesis's plan (`reference/plan.md`, revised on 2026-11-14) built version
 0.1 from its increments 1 and 2, and OpenSSL's memory option after it. The
@@ -9014,8 +9016,9 @@ Tasks 3.1 to 3.6, merged 2026-11-22).**
   Source: `libraries/crypto/openspec/changes/foundation/reference/plan.md`
   Tasks 3.7 to 3.11 (proposals).
 
-**The formats change (branch `crypto/formats` of the library and of the
-superproject; built on codecs, not merged).**
+**The formats change (built on codecs; merged on 2026-12-02 from the branch
+`crypto/formats` of the library, `6052c7c`, and of the superproject,
+`b248bdc`).**
 
 - **crypto's key formats are codecs formats: `crypto::formats::raw`, `spki`,
   `pkcs8`, `der` and `pem(spki)` or `pem(pkcs8)` (RFC 7468's armor over the
@@ -9061,12 +9064,56 @@ superproject; built on codecs, not merged).**
   `include/webcpp/crypto/backends/bearssl.hpp` (libs/crypto).
 - **hash's `hash::formats::base58_with_checksum` is Base58Check, the codecs
   format `basic_base58<100, bitcoin_alphabet, hash::checksums::double_sha256>`
-  (branch `hash/base58-with-checksum`, not merged).** Bitcoin Core's vectors
-  test it (chapter 10's `bitcoin_base58_vectors`); a secret decode wipes its
-  scratch, and the library's wallet guide decodes a WIF key with it. hash
-  depends on codecs, never the reverse.
+  (merged on 2026-12-02 from the branch `hash/base58-with-checksum`).**
+  Bitcoin Core's vectors test it (chapter 10's `bitcoin_base58_vectors`); a
+  secret decode wipes its scratch, and the library's wallet guide decodes a
+  WIF key with it. hash depends on codecs, never the reverse.
   Source: `libraries/hash/openspec/changes/base58-with-checksum/design.md`
   D1 to D4 (proposals); `doc/use-cases/cryptocurrencies.adoc` (libs/hash).
+
+**The primitives change (branch `crypto/primitives` of the library and of
+the superproject; built, not merged).**
+
+- **RFC 8439's raw ChaCha20 is `ciphers::chacha20<Backend>`, of the family
+  `families::chacha20` and the template `ciphers::basic_chacha20`, in the
+  purpose namespace `crypto::unauthenticated_encryption`, whose concept
+  `stream_cipher` reads the algorithm's own `nonce_size`, `block_size` and
+  `counter_type` (owner decisions 5 and 7).** `from_key(key)` takes 32 bytes;
+  `apply_keystream(nonce, data, initial_counter)` XORs the keystream from that
+  block into `data` in place, encryption and decryption alike, and returns
+  `error::counter_overflow` (22) before any backend runs when `data` needs
+  more blocks than the 32-bit counter has left, so no backend wraps or carries
+  into the nonce. It runs on libsodium, the default on every target, BearSSL
+  on every target and OpenSSL natively and on WASI; ctaes and libsecp256k1
+  are refused at compile time. Its asynchronous forms are
+  `async_from_key` and `async_apply_keystream`; WebCrypto has no ChaCha20, so
+  a backend that completes by itself is refused. The name warns: the page
+  sends a program to `secret_key_encryption` unless its protocol brings its
+  own authentication, as NIP-44 does with HMAC-SHA256.
+  Source: `libraries/crypto/openspec/changes/primitives/design.md` D1 to D7
+  (proposals); `doc/chacha.adoc` and `doc/unauthenticated_encryption.adoc`
+  (libs/crypto).
+- **RFC 8439's raw Poly1305 is `authenticators::poly1305<Backend>`, in the
+  purpose namespace `crypto::single_use_key_authentication` (owner decision
+  6): a key used for one message only.** The static `authenticate(key,
+  message)` gives the 16-byte tag of a 32-byte key; `verify(key, message,
+  tag)` compares through `secure::constant_time_equal` and returns
+  `authentication_failed` on a mismatch; there is no keyed object. It runs on
+  libsodium, the default on every target, and OpenSSL natively and on WASI;
+  BearSSL, whose Poly1305 lies inside its AEAD, ctaes and libsecp256k1 are
+  refused at compile time. A reusable key is HMAC's, `hash::mac`.
+  Source: `libraries/crypto/openspec/changes/primitives/design.md` D11 to
+  D15 (proposals); `doc/single_use_key_authentication.adoc` (libs/crypto).
+- **The tests compose RFC 8439's AEAD from the two raw pieces on every
+  combination of their backends and find, byte for byte, what
+  `ciphers::chacha20_poly1305` seals; NIP-44 version 2's vectors prove
+  ChaCha20 where a protocol uses it; both pieces are in the constant-time
+  lane and dudect, and in the sizes lane at release on every target.**
+  NIP-44 itself stays out of crypto: its vectors (`/third_party//nip44`) are
+  composed in the tests from crypto's ChaCha20 and secp256k1 and
+  webcpp::hash's HKDF and HMAC. Throughput is not measured yet.
+  Source: `libraries/crypto/openspec/changes/primitives/design.md` D9, D16
+  and D17 (proposals); `doc/tables/sizes.json` (libs/crypto).
 
 **Constant time (increment 1, Task 14; merged).**
 
