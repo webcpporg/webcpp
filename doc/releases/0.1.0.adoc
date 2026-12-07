@@ -16,6 +16,8 @@ from R.
 * link:{library-pages}beast/{library-page}[beast]: HTTP messages and WebSocket
 applications for native, WASI and browser targets, with socket transports,
 browser WebSocket and fetch, WASI host HTTP and supplied byte streams, from R.
+* link:{library-pages}cbor/{library-page}[cbor]: native CBOR encoding, incremental
+events and borrowed views, with exact value conversion and explicit storage, from R.
 * link:{library-pages}cobalt/{library-page}[cobalt]: Boost.Cobalt coroutine
 applications for native, browser and WASI targets, with explicit source distribution
 and optional corrected SSL integration, from R.
