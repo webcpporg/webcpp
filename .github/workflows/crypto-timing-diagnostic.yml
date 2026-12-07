@@ -4,27 +4,28 @@
 # accompanying file LICENSE_1_0.txt or copy at
 # https://www.boost.org/LICENSE_1_0.txt)
 
-# Temporary investigation branch only. Execution success does not establish constant time.
-# Every statistic is evidence, including those above the unchanged main gate threshold.
-# Predeclared cohort: exactly 32 Ubuntu 24.04 hosts, at most four concurrent jobs, no retries.
-# Before checkout or timing, only the exact known-failing EPYC 7763 model is selected.
-# Every host keeps its CPU selection record. Selected hosts keep both preparation schemes,
-# seven modes and both fixed seeds, regardless of any statistic. This is hardware selection only.
-# The previous cohort (47790340910) refuted the atomic.fence/MFENCE correction on four EPYC
-# 7763 hosts: empty controls stayed high with verified native MFENCE instructions. No production
-# changes followed. This experiment uses one module with the unchanged harness and no atomics,
-# separating complete input preparation from timing while preserving the exact input sequence.
+# Temporary investigation branch only; unchanged CI statistics and rerun policy.
+# Predeclared cohort: exactly 32 Ubuntu 24.04 hosts, at most four concurrent jobs.
+# Select only the exact EPYC 7763 model before checkout/setup; retain all 32 selections.
+# Each selected host runs original authenticate, candidate authenticate and prepared controls.
+# Every selected outcome is retained. No host or trial is added in response to a statistic.
+# Quiet/quiet pairs are inconclusive. At least one same-host original-red/candidate-green
+# pair, with all candidate controls passing, is required to claim this E2E corrected.
+# Candidate is the reviewed crypto commit; original remains the root's b89e024 gitlink.
+# Dispatch this branch exactly once for the fixed cohort; pushing does not start a cohort.
 name: Poly1305 timing diagnostic
 on:
-  push:
-    branches: [diagnostic/poly1305-wasip2]
+  workflow_dispatch:
+env:
+  CANDIDATE_SHA: 0e78521ac644ea8953388eaed34738a7fea1f718
+  WEBCPP_WASIP2_TEST_TIMEOUT: '1800'
 permissions:
   contents: read
 jobs:
-  probe:
+  paired:
     name: Poly1305 diagnostic (${{ matrix.sample }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -71,73 +72,39 @@ jobs:
         if: steps.hardware.outputs.selected == 'true'
       - uses: ./tools/ci/actions/wasmtime
         if: steps.hardware.outputs.selected == 'true'
-      - name: Prepare diagnostic and record host
+      - name: Register the unchanged WASIp2 toolchain
         if: steps.hardware.outputs.selected == 'true'
         run: |
-          mkdir -p .local/cbor-integration/crypto-ct-investigation
-          cp tools/diagnostic/poly1305/poly1305_probe.cpp tools/diagnostic/poly1305/build-probe.py tools/diagnostic/poly1305/run-probe.py .local/cbor-integration/crypto-ct-investigation/
           python3 tools/ci/matrix.py register wasip2
-          lscpu > .local/cbor-integration/crypto-ct-investigation/lscpu.txt
-          git rev-parse HEAD > .local/cbor-integration/crypto-ct-investigation/revisions.txt
-          git submodule status libs/crypto libs/config libs/hash libs/secure third_party/libs/libsodium >> .local/cbor-integration/crypto-ct-investigation/revisions.txt
-          wasmtime --version
-          .local/wasi-sdk/bin/clang++ --version
-          cat > .local/cbor-integration/crypto-ct-investigation/original-launcher.sh <<'LAUNCHER'
-          #!/bin/sh
-          exec wasmtime run -S inherit-network=y -S allow-ip-name-lookup=y -W timeout=1800s "$@" --case poly1305_authenticate
-          LAUNCHER
-          chmod +x .local/cbor-integration/crypto-ct-investigation/original-launcher.sh
-      - name: Build and run the unchanged case once
+          mkdir -p "$RUNNER_TEMP/poly1305-toolchain"
+          wasmtime --version > "$RUNNER_TEMP/poly1305-toolchain/wasmtime.txt"
+          .local/wasi-sdk/bin/clang++ --version > "$RUNNER_TEMP/poly1305-toolchain/clang.txt"
+          b2 --version > "$RUNNER_TEMP/poly1305-toolchain/b2.txt"
+          cp .local/user-config.jam "$RUNNER_TEMP/poly1305-toolchain/"
+      - name: Collect the fixed original and candidate pair
         if: steps.hardware.outputs.selected == 'true'
         run: |
-          env -u CPATH -u CPLUS_INCLUDE_PATH -u C_INCLUDE_PATH b2 --user-config=.local/user-config.jam -n -a toolset=clang-wasip2 libs/crypto/test/constant_time//dudect_sodium > .local/cbor-integration/crypto-ct-investigation/build-dry-run.log
-          # The unchanged hosted-runner program prints high values and returns zero.
-          # Confirm that property before running it so controls are never lost to a high t.
-          python3 - <<'PY_ASSERT'
-          from pathlib import Path
-          text = Path('.local/cbor-integration/crypto-ct-investigation/build-dry-run.log').read_text()
-          command = next(line for line in text.splitlines() if ' -c ' in line and 'dudect_sodium_test.cpp' in line)
-          if '-DWEBCPP_TEST_DUDECT_UNJUDGED' not in command:
-              raise SystemExit('Missing existing hosted-runner verdict define')
-          PY_ASSERT
-          env -u CPATH -u CPLUS_INCLUDE_PATH -u C_INCLUDE_PATH b2 --user-config=.local/user-config.jam -a toolset=clang-wasip2 testing.launcher=.local/cbor-integration/crypto-ct-investigation/original-launcher.sh libs/crypto/test/constant_time//dudect_sodium > .local/cbor-integration/crypto-ct-investigation/build.log 2>&1
-          python3 - <<'PY'
-          from pathlib import Path
-          import shutil
-          base = Path('.local/cbor-integration/crypto-ct-investigation')
-          outputs = list(Path('bin/libs/crypto/test/constant_time').rglob('dudect_sodium.output'))
-          if len(outputs) != 1:
-              raise SystemExit(f'Expected one original output, found {outputs}')
-          output = outputs[0]
-          shutil.copyfile(output, base / 'baseline.output')
-          shutil.copyfile(output.with_suffix('.wasm'), base / 'baseline.wasm')
-          print(output.read_text())
-          PY
-      - name: Build and run the fixed diagnostic matrix sequentially
-        if: steps.hardware.outputs.selected == 'true'
-        run: |
-          python3 .local/cbor-integration/crypto-ct-investigation/build-probe.py
-          python3 .local/cbor-integration/crypto-ct-investigation/run-probe.py
-      - name: Preserve actual host code generation
-        if: ${{ !cancelled() && steps.hardware.outputs.selected == 'true' }}
-        run: |
-          for diagnostic_module in .local/cbor-integration/crypto-ct-investigation/*.wasm; do
-            diagnostic_prefix="${diagnostic_module%.wasm}"
-            wasmtime compile -W timeout=1800s --emit-clif "${diagnostic_prefix}-clif" -o "${diagnostic_prefix}.cwasm" "$diagnostic_module"
-            objdump -d "${diagnostic_prefix}.cwasm" > "${diagnostic_prefix}-native-disassembly.txt"
-          done
-          sha256sum .local/cbor-integration/crypto-ct-investigation/*.wasm > .local/cbor-integration/crypto-ct-investigation/wasm-sha256.txt
-      - name: Archive diagnostic evidence with original CLIF filenames
+          python3 tools/diagnostic/poly1305/run-paired.py collect \
+            --candidate "$CANDIDATE_SHA" \
+            --evidence .local/cbor-integration/crypto-ct-investigation/paired
+      - name: Archive every selected result, including failures
         if: ${{ always() && steps.hardware.outputs.selected == 'true' }}
         run: |
-          mkdir -p .local/cbor-integration/crypto-ct-investigation
-          cp -R "$RUNNER_TEMP/poly1305-selection" .local/cbor-integration/crypto-ct-investigation/host-selection
-          tar -czf .local/cbor-integration/poly1305-diagnostic.tar.gz -C .local/cbor-integration crypto-ct-investigation
+          mkdir -p .local/cbor-integration/crypto-ct-investigation/paired
+          cp -R "$RUNNER_TEMP/poly1305-selection" .local/cbor-integration/crypto-ct-investigation/paired/host-selection
+          if test -d "$RUNNER_TEMP/poly1305-toolchain"; then
+            cp -R "$RUNNER_TEMP/poly1305-toolchain" .local/cbor-integration/crypto-ct-investigation/paired/toolchain
+          fi
+          if test -f .github/workflows/crypto-timing-diagnostic.yml; then
+            cp .github/workflows/crypto-timing-diagnostic.yml .local/cbor-integration/crypto-ct-investigation/paired/workflow.yml
+          fi
+          # Archive first: native CLIF filenames from diagnostic tools may contain < ? *.
+          tar -czf .local/cbor-integration/poly1305-paired.tar.gz -C .local/cbor-integration/crypto-ct-investigation paired
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && steps.hardware.outputs.selected == 'true' }}
         with:
-          name: poly1305-diagnostic-${{ matrix.sample }}
-          path: .local/cbor-integration/poly1305-diagnostic.tar.gz
+          name: poly1305-paired-${{ matrix.sample }}
+          path: .local/cbor-integration/poly1305-paired.tar.gz
           include-hidden-files: true
           if-no-files-found: error
       - name: Preserve every host selection
