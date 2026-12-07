@@ -16,6 +16,8 @@ from R.
 * link:{library-pages}beast/{library-page}[beast]: HTTP messages and WebSocket
 applications for native, WASI and browser targets, with socket transports,
 browser WebSocket and fetch, WASI host HTTP and supplied byte streams, from R.
+* link:{library-pages}cbor/{library-page}[cbor]: native CBOR encoding, incremental
+events and borrowed views, with exact value conversion and explicit storage, from R.
 * link:{library-pages}cobalt/{library-page}[cobalt]: Boost.Cobalt coroutine
 applications for native, browser and WASI targets, with explicit source distribution
 and optional corrected SSL integration, from R.
@@ -74,6 +76,7 @@ None.
 [#webcpp-0-1-0-tools-and-build]
 == Tools and build
 
+* Added sanitizer runtimes for CBOR's verification-command regression tests.
 * Fixed emscripten release programs linking unoptimized; they now link at `-O3`.
 * Fixed WASI release programs carrying wasi-sdk's `libc++` debug information, most of their size; they now link with `--strip-debug`.
 * Fixed clean CMake consumer audits rejecting system libraries and phony dependency rules.

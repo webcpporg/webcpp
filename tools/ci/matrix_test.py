@@ -1416,7 +1416,7 @@ def test_every_apt_get_of_the_workflow_retries(_):
     code = ''.join(line for line in workflow.splitlines(keepends=True)
                    if not line.lstrip().startswith('#'))
     calls = re.findall(r'apt-get[^\n]*', code)
-    assert len(calls) == 4, calls
+    assert len(calls) == 6, calls
     for call in calls:
         assert APT_RETRIES in call, call
         if re.search(r'\bupdate\b', call):

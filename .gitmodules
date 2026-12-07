@@ -110,3 +110,6 @@
 	path = third_party/libs/nip44
 	url = https://github.com/paulmillr/nip44.git
 	shallow = true
+[submodule "libs/cbor"]
+	path = libs/cbor
+	url = ../cbor.git

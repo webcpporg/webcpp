@@ -8789,6 +8789,71 @@ trystero on it (built, trystero's branch `webrtc-backend`, in its
   completion into a message to itself.** The two meet at the executor.
   Source: `libraries/webrtc/openspec/changes/genesis/design.md` D17 (proposals).
 
+### cbor (native CBOR encoding, events and borrowed views; own)
+
+webcpp::cbor implements the accepted CBOR design with its own header-only
+C++20 wire engine, without an external CBOR backend. The repository is
+`webcpporg/cbor`, the submodule `libs/cbor`. Its accepted specification and
+reference implementation are recorded in `webcpporg/proposals` at `7f701bec`,
+`libraries/cbor/openspec/changes/genesis/reference/`. The guide is
+`libs/cbor/doc/guide.adoc`; it states the detailed contracts below.
+
+- **Dependency boundaries.** The core target `/webcpp/cbor//cbor` depends on
+  config and Boost headers. `/webcpp/cbor//codecs`, `//boost_json` and
+  `//document` add whole-value integration explicitly. The core convenience
+  header imports no codec or DOM adapter; no JSON DOM is an intermediate for
+  the wire implementation.
+- **Namespace ownership.** Common wire types, diagnostics, options, encoder,
+  parser and cursor live in `webcpp::cbor`. View types, traversal, indexing
+  and factories live in `webcpp::cbor::views`; adapters in
+  `webcpp::cbor::adapters`. Neither namespace is re-exported at the root.
+- **Bounded storage.** Core processing uses explicit limits, bounded state
+  and caller-supplied storage, without recursive descent or hidden heap
+  allocation. Descriptors borrow immutable source bytes; callers preserve
+  their lifetime. A view is not a relocatable shared-memory document. DOM
+  materialization uses the selected DOM's supplied allocation context.
+- **Lazy traversal.** Iterators yield a value or an owned diagnostic. A
+  structural traversal error is yielded once, then increment reaches end;
+  a failed accessor does not poison traversal. Early termination validates
+  only what was visited. Complete validation and materialization check the
+  full item. Maps preserve arbitrary keys and duplicates unless policy
+  rejects them; there is no map_view::find. Standard algorithms operate on
+  ranges, with optional caller-storage indexes for repeated navigation.
+- **Exact representations.** Text and bytes remain distinct, map entries
+  remain ordered, tags and raw float bits are preserved, and the full CBOR
+  negative-integer range is representable. Tag interpretation, deterministic
+  profiles, duplicate handling and DOM conversion policies are explicit.
+- **Errors.** Native results carry owned diagnostics with physical source
+  positions and bounded paths, including fragmented embedded CBOR. Codecs
+  conversion uses its result contract; `adapters::with_diagnostics` captures
+  the native detail and clears the collector through codecs' operation-entry
+  hook. Standalone sizing cannot publish conversion diagnostics.
+- **Events and encoding.** The incremental parser accepts transport chunks
+  and reports consumed input; the cursor exposes pull events from the same
+  engine. Encoder sinks and workspaces are explicit. The first encoder error
+  is sticky until reset, and successful finish proves container balance and
+  the requested profile. `codecs::encode` and `codecs::decode<T>` are the
+  whole-value conversion APIs; CBOR introduces no synonymous verbs.
+- **Acceptance evidence.** The approved fixture import contains 338 cases:
+  81 from the CBOR WG RFC 8949 Appendix A directory, 135 from its good/bad
+  files and 122 from QCBOR's malformed-input header. Their original bytes,
+  upstream commits, licenses and policy differences are retained under
+  `test/external/` and in `research/corpus-manifest.json`. This approved data
+  snapshot is an exception to chapter 10's source-submodule layout, as the
+  specification explicitly requires an offline imported corpus. It supplies
+  no runtime implementation. `tools/import_corpus.py` alone regenerates its
+  derived manifest and C++ corpus; neither is edited manually.
+- **Verification.** The ordinary B2 suite has 18 runtime executables, four
+  standalone fuzz entry compiles, four configuration test declarations and
+  three examples, plus independent header compilation. Tests exercise all
+  binary16 bit patterns, malformed inputs, transport partitions, allocation,
+  limits and exact DOM mappings. Four LibFuzzer surfaces cover readers,
+  semantics, encoder states and DOM bridges. Sanitizer findings make the
+  verification commands fail; the public-command regressions are in
+  `tools/test/cbor_runners_test.py` (superproject). Finite fuzz runs are not
+  exhaustive coverage, and the manifest identifies exactly which upstream
+  cases are imported.
+
 ## 16. Roadmap
 
 What webcpp does not have yet, and the chapters that mention it:
