@@ -53,7 +53,8 @@ void probe(char const* name, Run&& run) {
 
 int main(int argc, char** argv) {
     if (argc != 2) {
-        std::fprintf(stderr, "Usage: poly1305_probe {webcpp|aa|fixed|empty|direct|inverted}\n");
+        std::fprintf(stderr,
+                     "Usage: poly1305_probe {webcpp|aa|fixed|empty|direct|inverted|planted}\n");
         return 2;
     }
     std::string_view mode(argv[1]);
@@ -92,6 +93,16 @@ int main(int argc, char** argv) {
         probe<false, false>("direct", [] {
             crypto_onetimeauth_poly1305(tag.data(), message.data(), message.size(),
                                         prepared.data());
+        });
+    } else if (mode == "planted") {
+        probe<false, false>("planted", [] {
+            for (int scan = 0; scan < 16; ++scan) {
+                for (auto const& byte : prepared) {
+                    if (static_cast<std::uint8_t const volatile&>(byte) != 0) {
+                        break;
+                    }
+                }
+            }
         });
     } else if (mode == "inverted") {
         probe<false, true>("inverted",

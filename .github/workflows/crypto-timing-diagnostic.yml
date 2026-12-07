@@ -77,10 +77,14 @@ jobs:
           python3 .local/cbor-integration/crypto-ct-investigation/build-probe.py
           python3 .local/cbor-integration/crypto-ct-investigation/run-probe.py
       - name: Preserve actual host code generation
+        if: ${{ !cancelled() }}
         run: |
-          wasmtime compile -W timeout=1800s --emit-clif .local/cbor-integration/crypto-ct-investigation/clif -o .local/cbor-integration/crypto-ct-investigation/baseline.cwasm .local/cbor-integration/crypto-ct-investigation/baseline.wasm
-          objdump -d .local/cbor-integration/crypto-ct-investigation/baseline.cwasm > .local/cbor-integration/crypto-ct-investigation/baseline-native-disassembly.txt
-          sha256sum .local/cbor-integration/crypto-ct-investigation/baseline.wasm .local/cbor-integration/crypto-ct-investigation/poly1305_probe.wasm > .local/cbor-integration/crypto-ct-investigation/wasm-sha256.txt
+          for diagnostic_module in .local/cbor-integration/crypto-ct-investigation/*.wasm; do
+            diagnostic_prefix="${diagnostic_module%.wasm}"
+            wasmtime compile -W timeout=1800s --emit-clif "${diagnostic_prefix}-clif" -o "${diagnostic_prefix}.cwasm" "$diagnostic_module"
+            objdump -d "${diagnostic_prefix}.cwasm" > "${diagnostic_prefix}-native-disassembly.txt"
+          done
+          sha256sum .local/cbor-integration/crypto-ct-investigation/*.wasm > .local/cbor-integration/crypto-ct-investigation/wasm-sha256.txt
       - name: Archive diagnostic evidence with original CLIF filenames
         if: always()
         run: |
