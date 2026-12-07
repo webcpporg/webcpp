@@ -704,6 +704,12 @@ jobs:
 
       - uses: ./tools/ci/actions/emsdk
 
+      # CBOR's command regressions execute native LibFuzzer, ASan and UBSan.
+      - name: Install native sanitizer runtimes
+        run: |
+          sudo apt-get -o Acquire::Retries=5 -o APT::Update::Error-Mode=any update
+          sudo apt-get -o Acquire::Retries=5 install --yes --no-install-recommends libclang-rt-18-dev
+
       # The toolsets the tests build with, Clang 18 the default, emscripten among them, which the
       # tests of the emscripten target build with (tools/test/emscripten_test.py), sharing the
       # cache of system libraries the emsdk action restores (EM_CACHE, tools/test/harness.py),
