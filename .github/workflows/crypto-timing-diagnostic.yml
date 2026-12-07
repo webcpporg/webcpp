@@ -8,8 +8,12 @@
 # Every statistic is evidence, including those above the unchanged main gate threshold.
 # Predeclared cohort: exactly 32 Ubuntu 24.04 hosts, at most four concurrent jobs, no retries.
 # Before checkout or timing, only the exact known-failing EPYC 7763 model is selected.
-# Every host keeps its CPU selection record. Selected hosts keep all four variants, seven
-# modes and both fixed seeds, regardless of any statistic. This is hardware selection only.
+# Every host keeps its CPU selection record. Selected hosts keep both preparation schemes,
+# seven modes and both fixed seeds, regardless of any statistic. This is hardware selection only.
+# The previous cohort (47790340910) refuted the atomic.fence/MFENCE correction on four EPYC
+# 7763 hosts: empty controls stayed high with verified native MFENCE instructions. No production
+# changes followed. This experiment uses one module with the unchanged harness and no atomics,
+# separating complete input preparation from timing while preserving the exact input sequence.
 name: Poly1305 timing diagnostic
 on:
   push:
