@@ -10340,6 +10340,21 @@ The design's decisions:
   with options configured by a call (`formats::hex(formats::letter_case::upper)`).
   Source: design.md D2 (proposals); `include/webcpp/codecs/detail/formats/options.hpp`
   (libs/codecs).
+- **Operation-local diagnostics for value formats.** The accepted CBOR design
+  adds `operation_entry<Format>::begin(Format const&) noexcept`, invoked once
+  at every public encode/decode boundary before preflight, capacity checks,
+  token preparation or allocation. A composition forwards entry once to each
+  link. Standalone size queries and internal phases never invoke it.
+  An optional value-codec `encode_for_size` writes the same bytes and returns
+  the same errors as `encode`, without publishing conversion diagnostics;
+  exact sizing and bounded preflight through nested `over` use it. A codec
+  with ordinary `encode_for_size` and distinct secret encoding must provide
+  its tagged sizing overload when secret sizing is instantiated. Legacy
+  codecs without a sizing hook keep their existing behavior. This keeps
+  caller-owned diagnostics accurate without introducing CBOR into codecs.
+  Source: the accepted CBOR proposal, reference/spec.md sections 16.2 and 16.4
+  (`webcpporg/proposals` at `7f701bec`); `test/operation_entry_test.cpp` and
+  `test/messages/secret_sizing_overload/` (libs/codecs).
 - **D3: `codec<Format>`.** Declared by the core, never defined, specialized by a
   format's header: `constant_time`, `max_encoded_size`, `max_decoded_size`,
   `encoded_size`, `decoded_size`, `encode` and `decode`, each `noexcept` and exact;
