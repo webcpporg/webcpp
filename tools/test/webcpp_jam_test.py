@@ -82,6 +82,17 @@ def stand_in_emscripten(root):
     config.write_text(config.read_text() + f'using emscripten : : "{emcc}" ;\n')
 
 
+def stand_in_gcc(root):
+    """Configures the scratch superproject root with b2's toolset gcc, version standin, whose
+    compiler is a stand-in that runs clang++: a toolset that is not b2's clang by name."""
+    gxx = root / 'stand-in gcc/g++'
+    gxx.parent.mkdir()
+    gxx.write_text('#!/bin/sh\nexec clang++ "$@"\n')
+    gxx.chmod(0o755)
+    config = root / '.local/user-config.jam'
+    config.write_text(config.read_text() + f'using gcc : standin : "{gxx}" ;\n')
+
+
 def leb128(data, offset):
     """The unsigned LEB128 number at offset in data, and the offset after it."""
     value = shift = 0
@@ -299,10 +310,16 @@ def test_compile_diagnostic_passes_only_on_its_diagnostic(root):
     result = harness.run_b2(root, *WASIP2, 'libs/diagnostic/test//stated')
     harness.expect(result, True)
     assert passed(result) == {'stated'}, (passed(result), result.stdout[-4000:])
-    # A toolset that is not b2's clang skips it, as any toolset skips a program not built for its
-    # target: -verify is clang's.
+    # On emscripten, whose em++ drives clang (here a stand-in that runs clang++), it runs as
+    # natively.
     stand_in_emscripten(root)
-    result = harness.run_b2(root, *EMSCRIPTEN, 'libs/diagnostic/test')
+    result = harness.run_b2(root, *EMSCRIPTEN, 'libs/diagnostic/test//stated')
+    harness.expect(result, True)
+    assert passed(result) == {'stated'}, (passed(result), result.stdout[-4000:])
+    # A toolset that is neither b2's clang nor emscripten skips it, as any toolset skips a program
+    # not built for its target: -verify is clang's (a gcc stand-in, which runs clang++ too).
+    stand_in_gcc(root)
+    result = harness.run_b2(root, 'toolset=gcc-standin', 'libs/diagnostic/test')
     harness.expect(result, True)
     assert not passed(result), result.stdout[-4000:]
     assert 'stated' not in result.stdout, result.stdout[-4000:]
