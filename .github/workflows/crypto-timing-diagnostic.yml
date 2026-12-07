@@ -6,6 +6,10 @@
 
 # Temporary investigation branch only. Execution success does not establish constant time.
 # Every statistic is evidence, including those above the unchanged main gate threshold.
+# Predeclared cohort: exactly 32 Ubuntu 24.04 hosts, at most four concurrent jobs, no retries.
+# Before checkout or timing, only the exact known-failing EPYC 7763 model is selected.
+# Every host keeps its CPU selection record. Selected hosts keep all four variants, seven
+# modes and both fixed seeds, regardless of any statistic. This is hardware selection only.
 name: Poly1305 timing diagnostic
 on:
   push:
@@ -19,20 +23,52 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
-        sample: [1, 2, 3, 4]
+        sample: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
     defaults:
       run:
         shell: bash
     steps:
+      - name: Select the predeclared processor model
+        id: hardware
+        env:
+          LC_ALL: C
+          SAMPLE_ID: ${{ matrix.sample }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/poly1305-selection"
+          lscpu > "$RUNNER_TEMP/poly1305-selection/lscpu.txt"
+          lscpu --json > "$RUNNER_TEMP/poly1305-selection/lscpu.json"
+          python3 - <<'PY_HARDWARE'
+          from pathlib import Path
+          import json
+          import os
+          folder = Path(os.environ['RUNNER_TEMP']) / 'poly1305-selection'
+          fields = json.loads((folder / 'lscpu.json').read_text())['lscpu']
+          model = next(field['data'].strip() for field in fields if field['field'] == 'Model name:')
+          expected = 'AMD EPYC 7763 64-Core Processor'
+          selected = model == expected
+          record = {'sample': int(os.environ['SAMPLE_ID']), 'model': model,
+                    'expected_model': expected, 'selected': selected,
+                    'policy': '32 fixed hosts, max-parallel 4, exact CPU selection before timing, no retries'}
+          (folder / 'selection.json').write_text(json.dumps(record, indent=2) + '\n')
+          print(json.dumps(record))
+          with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
+              output.write(f'selected={str(selected).lower()}\n')
+          PY_HARDWARE
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.hardware.outputs.selected == 'true'
         with:
           persist-credentials: false
           submodules: true
       - uses: ./tools/ci/actions/boost
+        if: steps.hardware.outputs.selected == 'true'
       - uses: ./tools/ci/actions/wasi-sdk
+        if: steps.hardware.outputs.selected == 'true'
       - uses: ./tools/ci/actions/wasmtime
+        if: steps.hardware.outputs.selected == 'true'
       - name: Prepare diagnostic and record host
+        if: steps.hardware.outputs.selected == 'true'
         run: |
           mkdir -p .local/cbor-integration/crypto-ct-investigation
           cp tools/diagnostic/poly1305/poly1305_probe.cpp tools/diagnostic/poly1305/build-probe.py tools/diagnostic/poly1305/run-probe.py .local/cbor-integration/crypto-ct-investigation/
@@ -48,6 +84,7 @@ jobs:
           LAUNCHER
           chmod +x .local/cbor-integration/crypto-ct-investigation/original-launcher.sh
       - name: Build and run the unchanged case once
+        if: steps.hardware.outputs.selected == 'true'
         run: |
           env -u CPATH -u CPLUS_INCLUDE_PATH -u C_INCLUDE_PATH b2 --user-config=.local/user-config.jam -n -a toolset=clang-wasip2 libs/crypto/test/constant_time//dudect_sodium > .local/cbor-integration/crypto-ct-investigation/build-dry-run.log
           # The unchanged hosted-runner program prints high values and returns zero.
@@ -73,11 +110,12 @@ jobs:
           print(output.read_text())
           PY
       - name: Build and run the fixed diagnostic matrix sequentially
+        if: steps.hardware.outputs.selected == 'true'
         run: |
           python3 .local/cbor-integration/crypto-ct-investigation/build-probe.py
           python3 .local/cbor-integration/crypto-ct-investigation/run-probe.py
       - name: Preserve actual host code generation
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.hardware.outputs.selected == 'true' }}
         run: |
           for diagnostic_module in .local/cbor-integration/crypto-ct-investigation/*.wasm; do
             diagnostic_prefix="${diagnostic_module%.wasm}"
@@ -86,13 +124,22 @@ jobs:
           done
           sha256sum .local/cbor-integration/crypto-ct-investigation/*.wasm > .local/cbor-integration/crypto-ct-investigation/wasm-sha256.txt
       - name: Archive diagnostic evidence with original CLIF filenames
-        if: always()
+        if: ${{ always() && steps.hardware.outputs.selected == 'true' }}
         run: |
+          mkdir -p .local/cbor-integration/crypto-ct-investigation
+          cp -R "$RUNNER_TEMP/poly1305-selection" .local/cbor-integration/crypto-ct-investigation/host-selection
           tar -czf .local/cbor-integration/poly1305-diagnostic.tar.gz -C .local/cbor-integration crypto-ct-investigation
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: ${{ always() && steps.hardware.outputs.selected == 'true' }}
         with:
           name: poly1305-diagnostic-${{ matrix.sample }}
           path: .local/cbor-integration/poly1305-diagnostic.tar.gz
           include-hidden-files: true
+          if-no-files-found: error
+      - name: Preserve every host selection
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: poly1305-selection-${{ matrix.sample }}
+          path: ${{ runner.temp }}/poly1305-selection/
           if-no-files-found: error
