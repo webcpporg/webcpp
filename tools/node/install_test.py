@@ -91,8 +91,9 @@ def start(directory: Path, env: dict[str, str]) -> subprocess.Popen[str]:
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 
-def install(directory: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, str(SCRIPT), str(directory)], env=env,
+def install(directory: Path, env: dict[str, str],
+            *more: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, str(SCRIPT), str(directory), *more], env=env,
                           capture_output=True, text=True, check=False, timeout=120)
 
 
@@ -249,6 +250,22 @@ def test_a_failed_install_keeps_the_link(scratch: Path) -> None:
     assert len(installs(directory)) == 1, installs(directory)
 
 
+def test_the_stamp_says_it_ran(scratch: Path) -> None:
+    # --stamp writes the build's stamp once the install succeeded, so that a b2 action is one
+    # command, which cmd on Windows runs as sh does (final wave: the oracle's npm-ci on MSVC).
+    directory = project(scratch)
+    stamp = scratch / 'bin' / 'node-modules.stamp'
+    stamp.parent.mkdir()
+    result = install(directory, environment(scratch), '--stamp', str(stamp))
+    assert result.returncode == 0, result
+    assert stamp.read_text() == 'installed\n'
+    stamp.unlink()
+    project(scratch, lock='two')
+    result = install(directory, environment(scratch, fails=True), '--stamp', str(stamp))
+    assert result.returncode == 1, result
+    assert not stamp.exists()
+
+
 def test_an_npm_not_on_path_is_named(scratch: Path) -> None:
     directory = project(scratch)
     empty = scratch / 'empty'
@@ -364,6 +381,7 @@ CASES: list[Case] = [
     test_a_killed_link_is_left_where_git_ignores_it,
     test_a_node_modules_of_npm_gives_way_to_the_link,
     test_a_failed_install_keeps_the_link,
+    test_the_stamp_says_it_ran,
     test_an_npm_not_on_path_is_named,
     test_a_directory_it_cannot_write_is_named,
     test_msvcrt_is_retried_until_the_lock_is_had,

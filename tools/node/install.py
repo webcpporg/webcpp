@@ -9,8 +9,10 @@
 once, in one b2 run or in several, use them safely: the documentation's (tools/doc), an oracle's
 (beside its Jamfile) and the lint's (tools/lint).
 
-Usage: install.py <directory>
+Usage: install.py <directory> [--stamp <file>]
 
+With --stamp, <file> gets "installed" once the install succeeded, the build's stamp: a b2 action is
+then this one command, which cmd on Windows runs as sh does.
 The packages are installed once per lockfile, never over an install in use. `npm ci` deletes
 node_modules before it installs, so two at once in one directory fail (ENOTEMPTY), and a reader
 of the packages loses them while the other installs: this is why it never runs in <directory>
@@ -346,15 +348,21 @@ def updated(directory: Path) -> None:
 
 
 def main(argv: list[str]) -> int:
+    stamp = None
+    if len(argv) == 3 and argv[1] == '--stamp':
+        stamp = Path(argv[2])
+        argv = argv[:1]
     if len(argv) != 1 or not (Path(argv[0]) / 'package-lock.json').is_file():
-        print('usage: install.py <directory that holds package.json and package-lock.json>',
-              file=sys.stderr)
+        print('usage: install.py <directory that holds package.json and package-lock.json>'
+              ' [--stamp <file>]', file=sys.stderr)
         return 2
     directory = Path(argv[0]).resolve()
     try:
         (directory / INSTALLS).mkdir(exist_ok=True)
         with held(directory / INSTALLS / LOCK, primitive()):
             updated(directory)
+        if stamp is not None:
+            stamp.write_text('installed\n')
     except RuntimeError as failure:
         print(f'install.py: {failure}', file=sys.stderr)
         return 1

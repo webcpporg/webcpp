@@ -323,12 +323,11 @@ rule npm-ci ( targets * : sources * : properties * )
 # Installs the packages package-lock.json pins, from npm's cache when it holds
 # them, once per lockfile under .node-modules/ beside it, and links
 # node_modules there (tools/node/install.py), so that two runs at once never
-# install over each other; then touches the stamp, which is absolute.
+# install over each other; install.py then writes the stamp, which is absolute,
+# so that the action is one command, which cmd on Windows runs as sh does.
 actions npm-ci
 {
-    set -e
-    "$(PYTHON)" "$(INSTALLER)" "$(HERE)"
-    touch "$(<)"
+    "$(PYTHON)" "$(INSTALLER)" "$(HERE)" --stamp "$(<)"
 }
 
 # The variables of twins.py: the examples, the twins and the suffix, and the
