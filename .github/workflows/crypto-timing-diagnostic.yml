@@ -81,10 +81,14 @@ jobs:
           wasmtime compile -W timeout=1800s --emit-clif .local/cbor-integration/crypto-ct-investigation/clif -o .local/cbor-integration/crypto-ct-investigation/baseline.cwasm .local/cbor-integration/crypto-ct-investigation/baseline.wasm
           objdump -d .local/cbor-integration/crypto-ct-investigation/baseline.cwasm > .local/cbor-integration/crypto-ct-investigation/baseline-native-disassembly.txt
           sha256sum .local/cbor-integration/crypto-ct-investigation/baseline.wasm .local/cbor-integration/crypto-ct-investigation/poly1305_probe.wasm > .local/cbor-integration/crypto-ct-investigation/wasm-sha256.txt
+      - name: Archive diagnostic evidence with original CLIF filenames
+        if: always()
+        run: |
+          tar -czf .local/cbor-integration/poly1305-diagnostic.tar.gz -C .local/cbor-integration crypto-ct-investigation
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: poly1305-diagnostic-${{ matrix.sample }}
-          path: .local/cbor-integration/crypto-ct-investigation/
+          path: .local/cbor-integration/poly1305-diagnostic.tar.gz
           include-hidden-files: true
           if-no-files-found: error
