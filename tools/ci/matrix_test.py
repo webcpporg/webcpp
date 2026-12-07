@@ -1331,6 +1331,17 @@ def test_a_browser_lane_has_the_pinned_chrome(root):
     assert set(re.findall(r'\d+\.\d+\.\d+\.\d+', action)) == {pinned.group(1)}, action
 
 
+def firefox_pin_holds(root: Path, declared: bool, playwright: str) -> None:
+    """Where crypto declares its lane browser (declared), its package-lock.json is there and pins
+    playwright, the firefox action's Playwright; else the pin is not checked."""
+    if not declared:
+        return
+    pinned = root / 'libs/crypto/test/browser/package-lock.json'
+    assert pinned.is_file(), f'crypto declares its lane browser and {pinned} is missing'
+    lock = json.loads(pinned.read_text())
+    assert playwright == lock['packages']['node_modules/playwright']['version'], playwright
+
+
 def test_a_firefox_lane_has_the_pinned_firefox(root):
     # An own lane whose driver opens its pages in Firefox too, crypto's browser (FIREFOX_LANES),
     # says firefox, and its job installs the Firefox that the lane's Playwright pins, which gives
@@ -1347,9 +1358,26 @@ def test_a_firefox_lane_has_the_pinned_firefox(root):
     assert len(firefox) == 1 and 'if: matrix.firefox\n' in firefox[0], firefox
     script = (matrix.ROOT / 'tools/ci/actions/firefox/install.sh').read_text()
     playwright = re.search(r'^playwright=(\S+)$', script, re.MULTILINE)
-    lock = json.loads((matrix.ROOT / 'libs/crypto/test/browser/package-lock.json').read_text())
-    assert playwright and playwright.group(1) == (
-        lock['packages']['node_modules/playwright']['version']), playwright
+    assert playwright, script
+    # Where crypto declares the lane browser, its lockfile pins the action's Playwright; the tools
+    # land before crypto's browser backend (the merge order), when crypto declares no such lane.
+    declared = any(own.lane == 'browser' for own in
+                   matrix.own_lanes(matrix.ROOT / '.local/user-config.jam', 'crypto'))
+    firefox_pin_holds(matrix.ROOT, declared, playwright.group(1))
+    # The rule itself, on the scratch root: a declared lane without its lockfile fails, by name;
+    # a declared lane's lockfile must match; an undeclared lane is not checked.
+    try:
+        firefox_pin_holds(root, True, playwright.group(1))
+    except AssertionError as missing:
+        assert 'package-lock.json' in str(missing), missing
+    else:
+        raise AssertionError('a declared lane browser without its lockfile passed')
+    pinned = root / 'libs/crypto/test/browser/package-lock.json'
+    pinned.parent.mkdir(parents=True)
+    pinned.write_text(json.dumps(
+        {'packages': {'node_modules/playwright': {'version': playwright.group(1)}}}))
+    firefox_pin_holds(root, True, playwright.group(1))
+    firefox_pin_holds(root, False, 'any')
     action = (matrix.ROOT / 'tools/ci/actions/firefox/action.yml').read_text()
     assert f'Playwright {playwright.group(1)}' in action, action
 
