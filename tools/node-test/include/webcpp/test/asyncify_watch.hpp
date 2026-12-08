@@ -51,33 +51,43 @@ namespace webcpp::test {
 /** The unwinds seen since the last reset, and the stack Asyncify saves each in. */
 struct unwinds {
     static void reset() {
+        // clang-format off
         EM_ASM({
             globalThis.webcppAsyncifyWatch.deepest = 0;
             globalThis.webcppAsyncifyWatch.unwinds = 0;
             globalThis.webcppAsyncifyWatch.waits = 0;
         });
+        // clang-format on
     }
 
     /** The bytes the deepest unwind since the last reset wrote. */
     static std::size_t deepest() {
+        // clang-format off
         return static_cast<std::size_t>(
             EM_ASM_INT({ return globalThis.webcppAsyncifyWatch.deepest; }));
+        // clang-format on
     }
 
     static std::size_t count() {
+        // clang-format off
         return static_cast<std::size_t>(
             EM_ASM_INT({ return globalThis.webcppAsyncifyWatch.unwinds; }));
+        // clang-format on
     }
 
     /** Polls that can wait, excluding the initial nonblocking reactor poll. */
     static std::size_t waits() {
+        // clang-format off
         return static_cast<std::size_t>(
             EM_ASM_INT({ return globalThis.webcppAsyncifyWatch.waits; }));
+        // clang-format on
     }
 
     /** ASYNCIFY_STACK_SIZE, as the program was linked with it. */
     static std::size_t stack_size() {
+        // clang-format off
         return static_cast<std::size_t>(EM_ASM_INT({ return Asyncify.StackSize; }));
+        // clang-format on
     }
 };
 

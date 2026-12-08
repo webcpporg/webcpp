@@ -402,23 +402,29 @@ function boxedTables(html) {
 const TOC = /<div id="toc"[\s\S]*?(?=<div id="content">)/;
 const TOC_LINK = /(<a href="#[^"]*">)([\s\S]*?)(<\/a>)/g;
 
-// An entry of the table of contents, about 14em wide at the side of the page,
+// An entry of the table of contents, 14em or 18em wide at the side of the page,
 // breaks a name of the reference after each `::`, as the name's heading does,
 // rather than between two of its letters where it must: its text outside its
-// inline code, whose breaks wordsOfCode marked, and only after a `::`, which
-// the style keeps at every width.
+// inline code, and its inline code marked whole, a name short enough for a
+// phone's line but not for the column once indented, `webcpp::crypto::ciphers`,
+// only after a `::`; inline code that is not whole has its breaks already
+// (wordsOfCode). The style keeps the breaks of its code in the table at every
+// width (docinfo.html).
 function scopesOfContents(html) {
   return html.replace(TOC, (toc) =>
     toc.replace(TOC_LINK, (_link, open, inner, close) => {
       let code = false;
+      let whole = false;
       const broken = inner
         .split(TAG)
         .map((part, index) => {
           if (index % 2 === 1) {
-            code = /^<code\b/.test(part) || (code && !/^<\/code>/.test(part));
+            const opens = /^<code\b/.test(part);
+            code = opens || (code && !/^<\/code>/.test(part));
+            whole = opens ? /\bclass="whole"/.test(part) : whole && code;
             return part;
           }
-          return code ? part : breakable(part, [BREAKS[0]]);
+          return code && !whole ? part : breakable(part, [BREAKS[0]]);
         })
         .join('');
       return open + broken + close;

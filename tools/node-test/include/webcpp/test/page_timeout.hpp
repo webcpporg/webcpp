@@ -24,6 +24,7 @@ namespace webcpp::test {
 */
 class page_timeout {
 public:
+    // clang-format off
     page_timeout()
         : id_(EM_ASM_INT({
               const state = {ran : false};
@@ -32,10 +33,13 @@ public:
               setTimeout(function() { state.ran = true; }, 0);
               return id;
           })) {}
+    // clang-format on
 
     /** Whether the timeout has run. */
     [[nodiscard]] bool ran() const {
+        // clang-format off
         return EM_ASM_INT({ return globalThis.webcppTimeouts[$0].ran ? 1 : 0; }, id_) != 0;
+        // clang-format on
     }
 
 private:
@@ -63,6 +67,7 @@ private:
     // Every MessagePort message posted so far, counted from the first call.
     static int posted() {
 #ifdef __EMSCRIPTEN__
+        // clang-format off
         return EM_ASM_INT({
             if (!globalThis.webcppYieldsCounted) {
                 globalThis.webcppYieldsCounted = true;
@@ -75,6 +80,7 @@ private:
             }
             return globalThis.webcppYields;
         });
+        // clang-format on
 #else
         return 0;
 #endif

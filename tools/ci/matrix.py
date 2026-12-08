@@ -38,10 +38,12 @@ says, "name", what the CI shows for the job, Own lane (L, N) or Own lane (L, N, 
 and "emsdk" of the lane whose setup it shares, and "node", true for a lane of the kind original,
 whose original runs with the CI's Node, and for one whose shared lane has Node, the emscripten
 lane's, which runs its programs; a served lane on wasip2 or wasip3 has none; "cc" and "cxx", the
-compilers of the lane it shares; "external", as a lane's; and "chrome", true for a lane of
+compilers of the lane it shares; "external", as a lane's; "chrome", true for a lane of
 CHROME_LANES, whose driver meets a browser, which its job gives the pinned chrome-headless-shell as
-CHROME; and "apt", the packages of OWN_LANE_PACKAGES for its library, lane and target, which its
-job installs on Linux, [] for every other. One that names no target runs as
+CHROME; "firefox", true for a lane of FIREFOX_LANES, whose driver opens its pages in Firefox too,
+which its job gives the Firefox its Playwright pins as FIREFOX; and "apt", the packages of
+OWN_LANE_PACKAGES for its library, lane and target, which its job installs on Linux, [] for every
+other. One that names no target runs as
 `b2 -a toolset=clang-18 D//N ...`, whose exit status is its verdict: it writes no XML, so it is
 no column of the report. One that names targets is an entry per target T, which adds
 "platform": T and the "id" <T>.<L>.<N> (wasip2.wasi.http), and shares T's own lane, or the
@@ -180,7 +182,8 @@ EXTERNAL_VARIABLES: tuple[str, ...] = ()
 
 # The own lanes whose driver meets a browser, (library, lane), which the CI's chrome action gives
 # its pinned chrome-headless-shell, as CHROME: trystero's interop, natively and on emscripten, and
-# document's js, whose examples Playwright runs in Chrome, and the browser and
+# document's js, whose examples Playwright runs in Chrome, crypto's browser, whose oracle,
+# audio worklet and throughput pages Playwright opens, and the browser and
 # chat applications whose fixture connects Chrome to native or WASI servers.
 CHROME_LANES = {('asio', 'browser'), ('asio', 'browser-workers'),
                 ('asio', 'browser-worker-exceptions'), ('asio', 'browser-concurrency-hint'),
@@ -188,9 +191,14 @@ CHROME_LANES = {('asio', 'browser'), ('asio', 'browser-workers'),
                 ('beast', 'applications-chat'),
                 ('cobalt', 'browser-workers'), ('cobalt', 'browser-runtime-probes'),
                 ('cobalt', 'browser-pages'), ('cobalt', 'browser-worker-pages'),
-                ('cobalt', 'browser-network-counterparts'),
+                ('cobalt', 'browser-network-counterparts'), ('crypto', 'browser'),
                 ('document', 'js'), ('trystero', 'interop'),
                 ('webrtc', 'browser'), ('webrtc', 'interop')}
+
+# The own lanes whose driver opens its pages in Firefox too, (library, lane), which the CI's
+# firefox action gives the Firefox build their Playwright pins, as FIREFOX: crypto's browser, whose
+# oracle, audio worklet and throughput pages run in Chromium and Firefox. Each meets Chrome too.
+FIREFOX_LANES = {('crypto', 'browser')}
 
 # The packages an own lane needs from the runner's apt, by (library, lane, target): an own lane
 # runs on its runner, never in the container, so they come with its entry ("apt"), which the
@@ -547,6 +555,8 @@ OWN_LANE_OPTIONS = {
         ('webcpp-suspend=jspi,asyncify', 'exception-handling=on,off'),
     ('asio', 'browser-worker-exceptions', 'emscripten'):
         ('webcpp-suspend=jspi,asyncify', 'exception-handling=on'),
+    # The browser tests, which name their variants, built for threads.
+    ('asio', 'browser-threads', 'emscripten'): ('threading=multi',),
     ('asio', 'wasip2-tls', 'wasip2'): ('exception-handling=on,off',),
     ('beast', 'browser', 'emscripten'):
         ('exception-handling=on,off', 'webcpp-beast-unsupported=error,ignore'),
@@ -664,6 +674,7 @@ def own_lane_entry(own: OwnLane) -> dict[str, object]:
     entry.update(kind=own.kind, name=own.name, os=base.os, wasm=base.wasm, emsdk=base.emsdk,
                  node=node, cc=base.cc, cxx=base.cxx, external=needs_external(own.library),
                  chrome=(own.library, own.lane) in CHROME_LANES,
+                 firefox=(own.library, own.lane) in FIREFOX_LANES,
                  apt=list(OWN_LANE_PACKAGES.get((own.library, own.lane, own.target or ''),
                                                 ())))
     return entry

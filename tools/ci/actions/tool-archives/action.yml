@@ -12,7 +12,7 @@ inputs:
     description: The pinned tool action whose installer runs.
     required: true
   variant:
-    description: The Chrome product, or empty for another tool.
+    description: The Chrome product, or empty for another tool (Firefox among them).
     default: ''
 
 runs:

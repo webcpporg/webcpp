@@ -23,7 +23,7 @@ case "${operation}" in
     *) printf 'cache.sh: unknown operation: %s\n' "${operation}" >&2; exit 2 ;;
 esac
 case "${tool}:${variant}" in
-    wasi-sdk:|wasmtime:|wit-bindgen:|wasi-wit:|mrdocs:|chrome:chrome|chrome:chrome-headless-shell) ;;
+    wasi-sdk:|wasmtime:|wit-bindgen:|wasi-wit:|mrdocs:|chrome:chrome|chrome:chrome-headless-shell|firefox:) ;;
     *) printf 'cache.sh: unsupported tool or variant: %s %s\n' "${tool}" "${variant}" >&2; exit 2 ;;
 esac
 
@@ -43,7 +43,9 @@ case "${operation}" in
         ;;
     install)
         export WEBCPP_DOWNLOAD_CACHE="${directory}"
-        if [ "${tool}" != chrome ] && [ "${RUNNER_OS}-${RUNNER_ARCH}" = Linux-X64 ] && \
+        # The browsers are in no prepared environment: they download where the cache misses.
+        if [ "${tool}" != chrome ] && [ "${tool}" != firefox ] && \
+                [ "${RUNNER_OS}-${RUNNER_ARCH}" = Linux-X64 ] && \
                 [ "${WEBCPP_PREPARE_ENVIRONMENT-}" != 1 ]; then
             export WEBCPP_DOWNLOAD_OFFLINE=1
         fi

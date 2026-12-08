@@ -106,6 +106,17 @@ PRESENTATION = {'sort-members', 'sort-members-by', 'sort-namespace-members-by',
 COLLECTION = 'config'
 
 
+# The refusal a public header that builds on Emscripten alone opens its body with, as crypto's
+# backends/browser.hpp does: a reference read for another target leaves the header out, since
+# the parse would stop at its #error, and what it declares is an Emscripten reference's to read.
+# Only where the body opens, matched from the file's start: comments and blank lines, the include
+# guard's #ifndef and #define, blank lines, then #ifndef __EMSCRIPTEN__ and #error; a refusal
+# further in is a branch of a header that builds natively.
+EMSCRIPTEN_ALONE = re.compile(
+    r'\A(?:[ \t]*(?://[^\n]*)?\n|[ \t]*/\*.*?\*/[ \t]*\n)*'
+    r'#ifndef[ \t]+(\w+)[ \t]*\n#define[ \t]+\1\b[^\n]*\n(?:[ \t]*\n)*'
+    r'#ifndef[ \t]+__EMSCRIPTEN__[ \t]*\n#error\b', re.DOTALL)
+
 # The section of a macro in MrDocs's reference, by its anchor, the macro's name.
 MACRO_SECTION = re.compile(r'^\[#(WEBCPP_\w+)\]$', re.MULTILINE)
 
@@ -472,6 +483,9 @@ def reference(options: argparse.Namespace) -> int:
         # This public header lives outside config's headers-alone family.
         # Its dedicated version test already compiles it independently.
         headers.append('webcpp/version.hpp')
+    if not options.emsdk:
+        headers = [header for header in headers
+                   if not EMSCRIPTEN_ALONE.match((include / header).read_text(encoding='utf-8'))]
     if not headers:
         raise Broken(f'{include} holds neither webcpp/{library}.hpp nor a header under '
                      f'webcpp/{library}/')

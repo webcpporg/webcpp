@@ -97,6 +97,24 @@ span.wbr::after { content: "\200B"; content: "\200B" / ""; }
 @media screen and (min-width: 37.5em) {
   #content :not(pre):not([class^=L]) > code span.wbr, span.wbr.part { display: none; }
 }
+/* In the table of contents, a column 14em or 18em wide, an entry's code wraps at every width
+   at the breaks postprocess.mjs marks, after a :: and between the parts of a name: kept on one
+   line, as the content keeps it, `webcpp::crypto::secret_key_encryption` ran past the column's
+   edge and scrolled the table sideways. A part still wider than the column breaks where it must. */
+#toc :not(pre):not([class^=L]) > code { white-space: normal; overflow-wrap: break-word; }
+#toc code.words > span { white-space: normal; }
+#toc span.wbr.part { display: inline; }
+/* Where the table is a column at the side of the page, from 768px, and there alone (on a phone it
+   stands above the content, on the page's white, and its code keeps the grey box of all inline
+   code): its code paints no background, as the column's own colour is the entry's; and a name
+   short enough for a phone's line, marked whole, is a box as wide as the column at most, which
+   moves to the next line whole rather than split at its first ::, and breaks inside the box only
+   where the column is narrower than the name, with no vertical padding, which an inline block,
+   unlike inline code, adds to its line's height. */
+@media screen and (min-width: 48em) {
+  #toc.toc2 :not(pre):not([class^=L]) > code { background: none; }
+  #toc.toc2 code.whole { display: inline-block; max-width: 100%; padding-top: 0; padding-bottom: 0; }
+}
 /* In a table, a name of code breaks only where the page's script finds the table too wide for
    its box with its names whole, and then in two steps: first only after a :: and between two
    names, never inside a word, such as at the _ of `aes256_gcm` or the - of an example's name;

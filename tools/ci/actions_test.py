@@ -1508,6 +1508,98 @@ def test_chrome_refuses_a_shell_it_does_not_pin_or_a_runner_it_has_none_for(scra
                 f'{processor}') in result.stderr, result.stderr
 
 
+FIREFOX = CI / 'actions/firefox/install.sh'
+FIREFOX_BASE = 'https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1511'
+FIREFOX_BUILDS = {
+    'X64': ('firefox-ubuntu-24.04.zip',
+            '525d33daba755317d75b9fad1cfadce78336ef40f1225440493cc4045023c2e6'),
+    'ARM64': ('firefox-ubuntu-24.04-arm64.zip',
+              '6ffef33c2b6abd7454d33b7ad120433019cd83887f57f43d8c88998c118a8d90'),
+}
+
+
+# The Ubuntu 24.04 packages of the libraries Firefox 1511 loads, which a runner image need not
+# have: each library ldd finds missing in a plain ubuntu:24.04, by its package (Task 12 fix
+# round 2, n1; the drives ran there with these alone).
+FIREFOX_PACKAGES = (
+    'libasound2t64 libatk1.0-0t64 libcairo-gobject2 libcairo2 libdbus-1-3 libfontconfig1 '
+    'libfreetype6 libgdk-pixbuf-2.0-0 libglib2.0-0t64 libgtk-3-0t64 libpango-1.0-0 '
+    'libpangocairo-1.0-0 libx11-6 libx11-xcb1 libxcb-shm0 libxcb1 libxcomposite1 libxcursor1 '
+    'libxdamage1 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1')
+
+# A stand-in sudo that logs its arguments.
+LOGGING_SUDO = '#!/bin/sh\necho "sudo $*" >> "$STAND_IN_LOG"\n'
+
+
+def firefox_archive(scratch: Path, asset: str) -> Path:
+    """A stand-in of Playwright's Firefox zip: its firefox directory, a program that prints its
+    arguments, and a file beside it."""
+    archive = scratch / asset
+    with zipfile.ZipFile(archive, 'w') as zipped:
+        program = zipfile.ZipInfo('firefox/firefox')
+        program.external_attr = 0o755 << 16
+        zipped.writestr(program, '#!/bin/sh\necho "firefox $*"\n')
+        zipped.writestr('firefox/application.ini', 'ini\n')
+    return archive
+
+
+def test_firefox_installs_playwright_s_pinned_build(scratch: Path) -> None:
+    # The Firefox build Playwright 1.59.0 pins, checked against the SHA-256 recorded for the
+    # runner's build, in .local/firefox, and FIREFOX its program; the libraries it loads come from
+    # apt, an explicit list without recommends, each download retried, never Playwright's
+    # install-deps.
+    for processor, (asset, digest) in FIREFOX_BUILDS.items():
+        root = scratch / processor
+        root.mkdir()
+        url = f'{FIREFOX_BASE}/{asset}'
+        script = serving_tree(root, 'firefox', FIREFOX, {url: firefox_archive(root, asset)})
+        stale = root / '.local/firefox/stale'
+        stale.parent.mkdir(parents=True)
+        stale.write_text('stale\n')
+        runner = dependency_runner(root, 'Linux', processor,
+                                   stand_ins(root, {'sudo': LOGGING_SUDO}))
+        result = dependency_step(root, script, runner)
+        assert result.returncode == 0, (processor, result.returncode, result.stderr)
+        assert downloads(root) == [(url, digest)], downloads(root)
+        assert logged(root) == [
+            'sudo apt-get -o Acquire::Retries=5 -o APT::Update::Error-Mode=any update',
+            'sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends '
+            f'{FIREFOX_PACKAGES}'], logged(root)
+        assert 'install-deps' not in FIREFOX.read_text()
+        assert not stale.exists() and list((root / 'temp').iterdir()) == []
+        program = root.resolve() / '.local/firefox/firefox/firefox'
+        assert (root / 'github-env').read_text() == f'FIREFOX={program}\n'
+        ran = subprocess.run([str(program), '-headless'], capture_output=True, text=True,
+                             check=False)
+        assert (ran.returncode, ran.stdout) == (0, 'firefox -headless\n'), ran
+        assert 'Firefox 1511 of Playwright 1.59.0' in result.stdout, result.stdout
+
+
+def test_firefox_refuses_a_build_it_does_not_pin_or_a_runner_it_has_none_for(
+        scratch: Path) -> None:
+    asset, digest = FIREFOX_BUILDS['X64']
+    url = f'{FIREFOX_BASE}/{asset}'
+    archive = firefox_archive(scratch, asset)
+    script = serving_tree(scratch, 'firefox', FIREFOX, {url: archive})
+    # The real download.sh, given the stand-in: its SHA-256 is not the pinned one.
+    (scratch / 'tools/ci/download.sh').write_text(
+        f'#!/bin/sh\nexec bash "{DOWNLOAD}" "{archive.as_uri()}" "$2" "$3"\n')
+    runner = dependency_runner(scratch, 'Linux', 'X64', stand_ins(scratch, {'sudo': LOGGING_SUDO}))
+    result = dependency_step(scratch, script, runner)
+    assert result.returncode == 1, (result.returncode, result.stderr)
+    assert f'and {digest} is pinned' in result.stderr, result.stderr
+    # Nothing is installed from apt for a build that is not the pinned one.
+    assert logged(scratch) == [], logged(scratch)
+    assert not (scratch / '.local/firefox').exists()
+    assert not (scratch / 'github-env').exists()
+    for system, processor in (('macOS', 'ARM64'), ('Windows', 'X64'), ('Linux', 'ARM'), ('', '')):
+        result = dependency_step(scratch, script, {**runner, 'RUNNER_OS': system,
+                                                   'RUNNER_ARCH': processor})
+        assert result.returncode == 1, (system, processor, result.returncode)
+        assert (f'install.sh: no Firefox 1511 of Playwright 1.59.0 is pinned for {system} on '
+                f'{processor}') in result.stderr, result.stderr
+
+
 CONTAINER = CI / 'actions/container/install.sh'
 
 # A controlled Docker boundary: ordinary actions may inspect and pull, never build.
@@ -1727,6 +1819,8 @@ CASES: list[Callable[[Path], None]] = [
     test_chrome_installs_the_pinned_headless_shell,
     test_chrome_installs_full_chrome_for_isolated_certificate_trust,
     test_chrome_refuses_a_shell_it_does_not_pin_or_a_runner_it_has_none_for,
+    test_firefox_installs_playwright_s_pinned_build,
+    test_firefox_refuses_a_build_it_does_not_pin_or_a_runner_it_has_none_for,
 ]
 
 

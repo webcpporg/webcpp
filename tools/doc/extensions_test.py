@@ -750,7 +750,8 @@ def test_style_breaks_names_in_a_table_in_steps(_: None) -> None:
     assert rules.get((None, f'{table} code span.wbr')) == \
         {'display': 'none', 'white-space': 'normal'}, rules
     live = {selector for (media, selector), declarations in rules.items()
-            if declarations == {'display': 'inline'} and 'wbr' in selector and media is None}
+            if declarations == {'display': 'inline'} and 'wbr' in selector and media is None
+            and 'table' in selector}
     assert live == {
         '#content .table-scroll.names>table.tableblock code span.wbr:not(.part)',
         '#content .table-scroll.names>table.tableblock code span.wbr.path',
@@ -888,15 +889,52 @@ def test_a_key_column_keeps_room_for_its_words(_: None) -> None:
 
 
 def test_the_table_of_contents_breaks_a_name_after_its_scopes(_: None) -> None:
-    # An entry of the table of contents at the side, about 14em wide, breaks a name of the
+    # An entry of the table of contents at the side, 14em or 18em wide, breaks a name of the
     # reference after a ::, as the name's heading does, rather than between two of its letters,
-    # `webcpp::crypto::ciphers::ae` and `s256_gcm`. Its other parts and its code stay as written.
+    # `webcpp::crypto::ciphers::ae` and `s256_gcm`; and so does its inline code, a name short enough
+    # for a phone's line among it, `webcpp::crypto::ciphers`, which the column, narrower than a
+    # phone's line once indented, held only by breaking between two letters. Its other parts
+    # stay as written.
     page = convert('== webcpp::crypto::ciphers::aes256_gcm\n\n'
                    '== Ciphers: `webcpp::crypto::ciphers`\n\n== Boost.Hash2 and a_b\n', 'toc=left')
     toc = page[page.index('<div id="toc"'):page.index('<div id="content">')]
     assert f'>webcpp::{SCOPE}crypto::{SCOPE}ciphers::{SCOPE}aes256_gcm</a>' in toc, toc
-    assert '>Ciphers: <code class="whole">webcpp::crypto::ciphers</code></a>' in toc, toc
+    assert (f'>Ciphers: <code class="whole">webcpp::{SCOPE}crypto::{SCOPE}ciphers</code></a>'
+            in toc), toc
     assert '>Boost.Hash2 and a_b</a>' in toc, toc
+    # The heading itself keeps its short code whole.
+    content = body(page)
+    assert '<code class="whole">webcpp::crypto::ciphers</code>' in content, content
+
+
+def test_the_table_of_contents_wraps_its_code_inside_its_column(_: None) -> None:
+    # The style lets an entry's code wrap in the table of contents at every width, at the breaks
+    # postprocess.mjs marks, after a :: and between the parts of a name, and breaks a part still
+    # wider than the column where it must: `webcpp::crypto::secret_key_encryption` kept on one line
+    # ran past the column's edge and scrolled the table sideways.
+    rules = {selector: declarations for media, selectors, declarations in page_style()
+             if media is None for selector in selectors if selector.startswith('#toc')}
+    code = rules.get('#toc :not(pre):not([class^=L])>code', {})
+    assert code.get('white-space') == 'normal', rules
+    assert code.get('overflow-wrap') == 'break-word', rules
+    assert rules.get('#toc code.words>span', {}).get('white-space') == 'normal', rules
+    assert rules.get('#toc span.wbr.part', {}).get('display') == 'inline', rules
+    # Where the table is a column at the side of the page, from 768px, and there alone: on a
+    # phone it stands above the content, on the page's white, and its code keeps the grey box of
+    # every other inline code, as before the column's rules.
+    assert 'background' not in code and '#toc code.whole' not in rules, rules
+    side = {selector: declarations for media, selectors, declarations in page_style()
+            if media == 'screen and (min-width: 48em)' for selector in selectors
+            if selector.startswith('#toc.toc2')}
+    # No box of its own on the column's background: a whole name's inline block would otherwise
+    # paint a rectangle as wide as the column behind a name that wraps inside it.
+    assert side.get('#toc.toc2 :not(pre):not([class^=L])>code') == {'background': 'none'}, side
+    # A name short enough for a phone's line, marked whole, moves to the next line whole rather
+    # than split at its first ::, `webcpp::` then `crypto`, and breaks inside its box only where
+    # the column is narrower than the name. The box keeps the line's height: no padding above or
+    # below it, which an inline block, unlike inline code, adds to its line.
+    assert side.get('#toc.toc2 code.whole') == {'display': 'inline-block', 'max-width': '100%',
+                                                'padding-top': '0', 'padding-bottom': '0'}, side
 
 
 def test_a_stacked_cell_breaks_a_word_wider_than_its_line(_: None) -> None:
@@ -978,6 +1016,7 @@ CASES: list[Callable[[None], None]] = [
     test_a_table_too_wide_stacks_as_on_a_phone,
     test_a_key_column_keeps_room_for_its_words,
     test_the_table_of_contents_breaks_a_name_after_its_scopes,
+    test_the_table_of_contents_wraps_its_code_inside_its_column,
     test_a_stacked_cell_breaks_a_word_wider_than_its_line,
     test_a_stacked_table_s_caption_is_as_wide_as_the_table,
     test_detail_macros_stay_out_of_the_reference,

@@ -1,0 +1,21 @@
+# Copyright (c) 2026 WebCpp.org
+#
+# Distributed under the Boost Software License, Version 1.0. (See
+# accompanying file LICENSE_1_0.txt or copy at
+# https://www.boost.org/LICENSE_1_0.txt)
+
+name: Firefox
+description: >-
+  Installs the Firefox build that Playwright 1.59.0 pins in .local/firefox, checked against its
+  SHA-256, and gives the later steps FIREFOX: the Firefox a driven test runs when its driver opens
+  its pages in Firefox too, as crypto's lane browser does. On Linux.
+
+runs:
+  using: composite
+  steps:
+    # Its archive cached by its SHA-256, as Chrome's is (tool-archives), so that a CDN outage
+    # does not turn the lane red once the cache holds it.
+    - name: Firefox of Playwright 1.59.0
+      uses: ./tools/ci/actions/tool-archives
+      with:
+        tool: firefox

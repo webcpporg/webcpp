@@ -257,7 +257,8 @@ def action_tree(scratch: Path) -> None:
     for name in ('download.sh', 'helpers.sh'):
         shutil.copy2(CI / name, directory / name)
     (directory / 'environments.json').write_text('{"fixture": 1}\n')
-    for tool in ('wasi-sdk', 'wasmtime', 'wit-bindgen', 'wasi-wit', 'mrdocs', 'chrome'):
+    for tool in ('wasi-sdk', 'wasmtime', 'wit-bindgen', 'wasi-wit', 'mrdocs', 'chrome',
+                 'firefox'):
         action = directory / 'actions' / tool
         action.mkdir()
         (action / 'action.yml').write_text(f'name: {tool}\n')
@@ -315,7 +316,7 @@ def test_the_installer_runs_and_exports_its_environment_on_cache_hits(scratch: P
     action_tree(scratch)
     source = fixture(scratch)
     variables = {'ARCHIVE_URL': source.as_uri(), 'ARCHIVE_DIGEST': DIGEST}
-    for tool, variant in (('wasmtime', ''), ('chrome', 'chrome')):
+    for tool, variant in (('wasmtime', ''), ('chrome', 'chrome'), ('firefox', '')):
         source.write_bytes(BODY)
         outputs = cache_outputs(scratch, tool, variant)
         for offline in (False, True):
@@ -360,6 +361,19 @@ def test_other_hosts_can_download_their_own_pinned_archives(scratch: Path) -> No
     assert (Path(outputs['directory']) / DIGEST).read_bytes() == BODY
 
 
+def test_browsers_download_on_linux_without_prepared_archives(scratch: Path) -> None:
+    # The browsers are in no prepared environment: on Linux X64 their installers download and
+    # cache their pinned archives, Chrome's and Firefox's alike (final review C, m4).
+    action_tree(scratch)
+    source = fixture(scratch)
+    for tool, variant in (('chrome', 'chrome'), ('firefox', '')):
+        outputs = cache_outputs(scratch, tool, variant)
+        result = run_action(scratch, 'install', tool, variant, ARCHIVE_URL=source.as_uri(),
+                            ARCHIVE_DIGEST=DIGEST)
+        assert result.returncode == 0, (tool, result.stderr)
+        assert (Path(outputs['directory']) / DIGEST).read_bytes() == BODY
+
+
 def test_unknown_tools_and_unsafe_variants_are_rejected(scratch: Path) -> None:
     action_tree(scratch)
     for tool, variant in (('../wasmtime', ''), ('unknown', ''), ('wasmtime', 'chrome'),
@@ -384,6 +398,7 @@ CASES: list[Callable[[Path], None]] = [
     test_the_installer_runs_and_exports_its_environment_on_cache_hits,
     test_linux_consumers_require_prepared_archives,
     test_other_hosts_can_download_their_own_pinned_archives,
+    test_browsers_download_on_linux_without_prepared_archives,
     test_unknown_tools_and_unsafe_variants_are_rejected,
 ]
 

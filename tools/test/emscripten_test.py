@@ -302,6 +302,21 @@ def test_suspend_variants_build_apart(root):
     assert '/webcpp-suspend-asyncify/' in result.stdout, result.stdout[-4000:]
 
 
+def test_position_independent_code_builds_apart(root):
+    # A program that links dynamically (-sMAIN_MODULE) needs every object position-independent,
+    # its libraries' too: webcpp-position-independent=on compiles each with -fPIC and builds in a
+    # directory of its own; the default adds neither.
+    result = harness.run_b2(root, '-a', '-n', '-d+2', *EMSCRIPTEN,
+                            'libs/browser_demo/test//catches')
+    harness.expect(result, True)
+    assert '-fPIC' not in result.stdout, result.stdout[-4000:]
+    result = harness.run_b2(root, '-a', '-n', '-d+2', *EMSCRIPTEN,
+                            'webcpp-position-independent=on', 'libs/browser_demo/test//catches')
+    harness.expect(result, True)
+    assert '-fPIC' in compile_line(result, 'catches_test.cpp'), result.stdout[-4000:]
+    assert '/webcpp-position-independent-on/' in result.stdout, result.stdout[-4000:]
+
+
 def test_a_native_build_ignores_the_variant(root):
     # The feature exists on every toolset; natively its default adds nothing.
     harness.without_emscripten(root)
@@ -722,6 +737,7 @@ CASES = [prepared(case) for case in (
     test_programs_are_wasm32,
     test_a_link_is_optimized_as_its_compile,
     test_suspend_variants_build_apart,
+    test_position_independent_code_builds_apart,
     test_a_native_build_ignores_the_variant,
     test_a_test_ends_as_its_main_ends,
     test_every_test_and_example_links_the_support,

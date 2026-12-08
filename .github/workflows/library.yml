@@ -46,8 +46,9 @@
 #               emscripten, is set up as that target's lane is, with Node when it runs the
 #               original, runs b2 -a --dump-tests --out-xml with its toolset, and uploads the
 #               XML, which the report reads as a lane's. One whose driver meets a browser has
-#               the pinned chrome-headless-shell (CHROME), and one whose library needs them the
-#               external libraries, as its entry says. A library that declares none, as xactor, has no such job.
+#               the pinned chrome-headless-shell (CHROME), one whose driver opens its pages in
+#               Firefox too the Firefox its Playwright pins (FIREFOX), and one whose library
+#               needs them the external libraries, as its entry says. A library that declares none, as xactor, has no such job.
 #   docs        the library's page, or every page and the index, with MrDocs on Linux x86-64,
 #               wit-bindgen and the WASI WIT, for a reference that parses a component's
 #               bindings, and, when a library declares emscripten (the plan's has-emscripten),
@@ -348,6 +349,11 @@ jobs:
         uses: ./tools/ci/actions/chrome
         with:
           product: ${{ (matrix.library == 'beast' || matrix.library == 'cobalt') && 'chrome' || 'chrome-headless-shell' }}
+
+      # The Firefox build the lane's Playwright pins, as FIREFOX, for a lane whose driver opens
+      # its pages in Firefox too (its entry's firefox), as crypto's browser does.
+      - if: matrix.firefox
+        uses: ./tools/ci/actions/firefox
 
       # The packages the lane needs from apt (its entry's apt, tools/ci/matrix.py's
       # OWN_LANE_PACKAGES): crypto's constant-time lane natively has Valgrind, llvm-18 and

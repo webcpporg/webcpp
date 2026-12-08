@@ -157,6 +157,20 @@ feature.feature webcpp-suspend : jspi asyncify : propagated composite ;
 feature.compose <webcpp-suspend>asyncify : <exception-handling-method>js ;
 # end::suspend[]
 
+# Position-independent code: every object of a program and of each library it
+# uses compiled with -fPIC, an option of GCC, Clang and emscripten. MSVC has
+# none (its warning D9002) and its code needs none, and a composite feature
+# cannot depend on the toolset: a program asks for it on the toolsets that link
+# dynamically, as in <toolset>emscripten:<webcpp-position-independent>on, or
+# on a target only those build. A program that links dynamically
+# needs it: on emscripten one linked with -sMAIN_MODULE, whose objects take a
+# function's address (JavaScript exception handling's invoke_*, under
+# Asyncify), which wasm-ld refuses otherwise; natively a shared library or a
+# position-independent executable. Propagated, so that each library is built
+# so; a value other than the default builds in a directory of its own.
+feature.feature webcpp-position-independent : off on : propagated composite ;
+feature.compose <webcpp-position-independent>on : <cflags>-fPIC <cxxflags>-fPIC ;
+
 # What links tools/throw_exception.cpp, the handler Boost calls in place of
 # a throw, into a program a user builds with exception-handling=off, on any
 # target. Every library supports a build without exceptions; webcpp builds
@@ -779,7 +793,8 @@ rule compile-fail ( name : sources + : requirements * : targets * )
 # found and included, and its error raised there. A compile-fail test
 # passes on any error, the wrong one included; this one only on the one it
 # states. -verify is clang's: on a toolset other than
-# b2's clang (native clang, clang-wasip2, clang-wasip3), the test is
+# b2's clang (native clang, clang-wasip2, clang-wasip3) and emscripten, whose
+# em++ drives clang and passes -verify and -MJ to it, the test is
 # skipped, as a program is for a target it does not declare, rather than
 # refused, which would turn red every lane of gcc or msvc for a declaration
 # that holds; the report shows it there as not built. With `alone` last, the
@@ -805,10 +820,10 @@ rule compile-diagnostic ( name : sources + : requirements * : targets * : alone 
 }
 
 # The conditional requirement of compile-diagnostic: <build>no on a toolset
-# other than clang, read from <toolset> alone.
+# other than clang and emscripten, read from <toolset> alone.
 rule clang-only ( properties * )
 {
-    if [ feature.get-values <toolset> : $(properties) ] != clang
+    if ! ( [ feature.get-values <toolset> : $(properties) ] in clang emscripten )
     {
         return <build>no ;
     }
@@ -822,7 +837,15 @@ rule clang-only ( properties * )
 # output, exists only when the two are equal.
 rule example ( source : requirements * : targets * )
 {
-    local name = $(source:B) ;
+    example-named $(source:B) : $(source) : $(requirements) : $(targets) ;
+}
+
+# An example under another name than its source's stem, as example builds
+# one: a twin of an example with other requirements (another suspension
+# variant, exceptions off), whose output is compared with the same
+# <stem>.expected and read from the same <stem>.input.
+rule example-named ( name : source : requirements * : targets * )
+{
     local only = [ program example : $(name) : $(targets) ] ;
     node-runnable webcpp.example $(name) : $(requirements) ;
     exe $(name) : $(source) : $(requirements) $(only) $(.handler) $(.node-raw-fs)
