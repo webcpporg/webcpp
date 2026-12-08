@@ -158,18 +158,24 @@ feature.compose <webcpp-suspend>asyncify : <exception-handling-method>js ;
 # end::suspend[]
 
 # Position-independent code: every object of a program and of each library it
-# uses compiled with -fPIC, an option of GCC, Clang and emscripten. MSVC has
-# none (its warning D9002) and its code needs none, and a composite feature
-# cannot depend on the toolset: a program asks for it on the toolsets that link
-# dynamically, as in <toolset>emscripten:<webcpp-position-independent>on, or
-# on a target only those build. A program that links dynamically
-# needs it: on emscripten one linked with -sMAIN_MODULE, whose objects take a
-# function's address (JavaScript exception handling's invoke_*, under
-# Asyncify), which wasm-ld refuses otherwise; natively a shared library or a
-# position-independent executable. Propagated, so that each library is built
-# so; a value other than the default builds in a directory of its own.
-feature.feature webcpp-position-independent : off on : propagated composite ;
-feature.compose <webcpp-position-independent>on : <cflags>-fPIC <cxxflags>-fPIC ;
+# uses compiled with -fPIC on the toolsets of GCC's family (GCC, Clang,
+# emscripten); MSVC has no such option (its warning D9002) and its code needs
+# none, so that on msvc the feature adds nothing. A program that links
+# dynamically needs it: on emscripten one linked with -sMAIN_MODULE, whose
+# objects take a function's address (JavaScript exception handling's invoke_*,
+# under Asyncify), which wasm-ld refuses otherwise; natively a shared library
+# or a position-independent executable. Propagated, so that each library is
+# built so; a value other than the default builds in a directory of its own.
+feature.feature webcpp-position-independent : off on : propagated ;
+# The flag of each compile rule by name: a toolset copies its parent's flags
+# when it is loaded, which user-config.jam does before this file, so that a
+# flag of gcc.compile alone would never reach clang's or emscripten's.
+for local compile in gcc.compile clang-linux.compile clang-darwin.compile
+    emscripten.compile
+{
+    toolset.flags $(compile) OPTIONS <webcpp-position-independent>on : -fPIC
+      : unchecked ;
+}
 
 # What links tools/throw_exception.cpp, the handler Boost calls in place of
 # a throw, into a program a user builds with exception-handling=off, on any

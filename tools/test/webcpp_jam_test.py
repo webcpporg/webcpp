@@ -31,7 +31,8 @@ two directories, linked with the same flags, the linker's removal of unused sect
 exceptions on or off, and fails naming both files and their sizes when the library's code is
 called; and webcpp.program-sizes sizes webcpp.link's programs against a baseline from release
 builds alone, whatever variant is asked for, and refuses a program it cannot size on each of its
-targets. Each case builds a scratch superproject with the fixture library demo. Run with the
+targets; and webcpp-position-independent=on adds its -fPIC on gcc and clang. Each case builds a
+scratch superproject with the fixture library demo. Run with the
 names of some cases to run only those."""
 
 from __future__ import annotations
@@ -1258,6 +1259,33 @@ def test_a_users_build_without_exceptions_links_the_handler(root):
                    "cannot use 'throw' with exceptions disabled")
 
 
+def pass_compile_line(result):
+    """The command line b2 (-d+2) compiled libs/demo/test/pass.cpp with."""
+    lines = [line for line in result.stdout.splitlines()
+             if line.rstrip().endswith('/pass.cpp"') and ' -c ' in line]
+    assert len(lines) == 1, (lines, result.stdout[-4000:])
+    return lines[0]
+
+
+def test_position_independent_code_on_each_toolset_of_gccs_family(root):
+    # webcpp-position-independent=on adds its -fPIC on b2's gcc and clang (natively), as on
+    # emscripten (emscripten_test.py), beside the one b2's own native toolsets may give: a flag of
+    # each toolset's compile rule, since a toolset copies its parent's when user-config.jam loads
+    # it; msvc gets none (no D9002, the MSVC lane).
+    stand_in_gcc(root)
+    for toolset in ((), ('toolset=gcc-standin',)):
+        result = harness.run_b2(root, '-a', '-n', '-d+2', *toolset, 'libs/demo/test//pass')
+        harness.expect(result, True)
+        own = pass_compile_line(result).count('-fPIC')
+        result = harness.run_b2(root, '-a', '-n', '-d+2', *toolset,
+                                'webcpp-position-independent=on', 'libs/demo/test//pass')
+        harness.expect(result, True)
+        assert pass_compile_line(result).count('-fPIC') == own + 1, (toolset,
+                                                                    result.stdout[-4000:])
+        assert '/webcpp-position-independent-on/' in result.stdout, (toolset,
+                                                                    result.stdout[-4000:])
+
+
 def test_no_variant_is_built_without_rtti(root):
     # On every target, and when a user turns exceptions off: no compile line turns RTTI off, and
     # no build directory says it is.
@@ -1621,6 +1649,7 @@ CASES = [
     test_boost_json_on_every_target,
     test_every_program_sees_cxx20_and_exceptions_on_every_target,
     test_a_users_build_without_exceptions_links_the_handler,
+    test_position_independent_code_on_each_toolset_of_gccs_family,
     test_no_variant_is_built_without_rtti,
     test_a_test_reads_its_data_on_every_target,
     test_without_its_data_a_wasi_test_reads_nothing,
