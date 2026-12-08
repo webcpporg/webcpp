@@ -2749,6 +2749,61 @@ def test_octal_escape_runs_into_a_digit(root):
                          at(root, path, 'escaped_backslash'), at(root, path, ' hex')))
 
 
+def test_javascript_macros_are_out_of_clang_format(root):
+    prepare(root)
+    # clang-format reads the JavaScript of EM_ASM or EM_JS as C++: () => becomes () = >, which
+    # no longer parses, and a regular expression /w+/ becomes / w + /, which still does.
+    path = 'libs/demo/test/generated/javascript.ipp'
+    write(root, path, CPP + '\n'
+          '// clang-format off\n'
+          'EM_JS(int, spared_line_regions, (), { return (() => 1)(); });\n'
+          '// clang-format on\n'
+          '\n'
+          'void calls() {\n'
+          '    EM_ASM({ unwrapped_call(); });\n'
+          '    int const second = MAIN_THREAD_EM_ASM_INT({ return unwrapped_int; });\n'
+          '    /* clang-format off */\n'
+          '    EM_ASM({ spared_block_region(); });\n'
+          '    /* clang-format on */\n'
+          '    auto const text = "EM_ASM(spared_literal)";\n'
+          '    // EM_ASM(spared_comment)\n'
+          '    // clang-format off: a reason after the colon\n'
+          '    EM_ASM({ spared_colon_region(); });\n'
+          '    // clang-format on\n'
+          # clang-format obeys exactly // clang-format off, then the end or a colon, and
+          # /* clang-format off */: it formats JavaScript behind any other spelling.
+          '    // clang-format off because\n'
+          '    EM_ASM({ unwrapped_trailing_word(); });\n'
+          '    // clang-format on\n'
+          '    //  clang-format  off\n'
+          '    EM_ASM({ unwrapped_double_spaces(); });\n'
+          '    // clang-format on\n'
+          '    //clang-format off\n'
+          '    EM_ASM({ unwrapped_no_space(); });\n'
+          '    // clang-format on\n'
+          '    /* clang-format off - js */\n'
+          '    EM_ASM({ unwrapped_block_words(); });\n'
+          '    /* clang-format on */\n'
+          # Emscripten's deprecated spellings are its macros too.
+          '    EM_ASM_ARGS({ deprecated_args($0); }, 1);\n'
+          '    int const third = EM_ASM_INT_V({ return deprecated_int_v; });\n'
+          '}\n')
+    expect_alone(lint(root), 'javascript unformatted',
+                 [f'{at(root, path, "unwrapped_call")} EM_ASM outside a // clang-format off '
+                  'region',
+                  f'{at(root, path, "unwrapped_int")} MAIN_THREAD_EM_ASM_INT outside',
+                  f'{at(root, path, "unwrapped_trailing_word")} EM_ASM outside',
+                  f'{at(root, path, "unwrapped_double_spaces")} EM_ASM outside',
+                  f'{at(root, path, "unwrapped_no_space")} EM_ASM outside',
+                  f'{at(root, path, "unwrapped_block_words")} EM_ASM outside',
+                  f'{at(root, path, "deprecated_args")} EM_ASM_ARGS outside',
+                  f'{at(root, path, "deprecated_int_v")} EM_ASM_INT_V outside'],
+                 spared=(at(root, path, 'spared_line_regions'),
+                         at(root, path, 'spared_block_region'),
+                         at(root, path, 'spared_colon_region'),
+                         at(root, path, 'spared_literal'), at(root, path, 'spared_comment')))
+
+
 def test_shards_split_clang_tidy(root):
     prepare(root)
     total = TIDY_CLEAN.search(lint(root).stdout)
@@ -2963,6 +3018,7 @@ CASES = [
     test_jam_comment_width,
     test_path_exists_takes_a_native_path,
     test_octal_escape_runs_into_a_digit,
+    test_javascript_macros_are_out_of_clang_format,
     test_shards_split_clang_tidy,
 ]
 
