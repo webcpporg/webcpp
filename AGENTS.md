@@ -1006,16 +1006,20 @@ that suspends.
 
 **Position-independent code.** The feature `webcpp-position-independent`,
 propagated as `webcpp-suspend` is, compiles every object of a program and of
-each library it uses with `-fPIC` when `on` on the toolsets of GCC's family
-(GCC, Clang, emscripten), a flag of each one's compile rule; on msvc, which
-has no such option (warning D9002) and whose code needs none, it adds nothing.
-It builds in a directory of its own (`webcpp-position-independent-on/`). A
-program that links dynamically needs it: on emscripten one linked with
-`-sMAIN_MODULE`, whose objects take a function's address in the ordinary way,
-as JavaScript exception handling's `invoke_*` do under Asyncify, which wasm-ld
-refuses otherwise; natively a shared library or a position-independent
-executable. A program asks for it with the requirement
-`<webcpp-position-independent>on`. Its default adds nothing.
+each library it uses position-independent when `on`: `-fPIC` on the toolsets
+of GCC's family b2 ships (gcc, clang-linux, clang-darwin, clang-vxworks,
+emscripten, filc, darwin, intel-linux, intel-darwin, intel-vxworks, qcc,
+pathscale) and `-h pic` on cray, a flag of each one's compile rule. On
+Windows (msvc, clang-win, intel-win), where there is no such option (MSVC's
+warning D9002) and code needs none, it adds nothing; any other toolset stops
+the build, named (the Jamroot's `position-independent-check`). It builds in a
+directory of its own (`webcpp-position-independent-on/`). A program that links
+dynamically needs it: on emscripten one linked with `-sMAIN_MODULE`, whose
+objects take a function's address in the ordinary way, as JavaScript exception
+handling's `invoke_*` do under Asyncify, which wasm-ld refuses otherwise;
+natively a shared library or a position-independent executable. A program asks
+for it with the requirement `<webcpp-position-independent>on`. Its default adds
+nothing.
 
 **A test under node ends as its main ends.** Every program that node runs,
 `webcpp.run`'s, `webcpp.run-fail`'s and `webcpp.example`'s, links
