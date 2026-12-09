@@ -31,9 +31,9 @@ two directories, linked with the same flags, the linker's removal of unused sect
 exceptions on or off, and fails naming both files and their sizes when the library's code is
 called; and webcpp.program-sizes sizes webcpp.link's programs against a baseline from release
 builds alone, whatever variant is asked for, and refuses a program it cannot size on each of its
-targets; and webcpp-position-independent=on adds its -fPIC on gcc, clang, darwin and qcc and stops
-the build on a toolset it gives no option to. Each case builds a scratch superproject with the
-fixture library demo. Run with the names of some cases to run only those."""
+targets; and webcpp-position-independent=on adds its -fPIC on gcc, clang, darwin and qcc and -KPIC
+on sun, and stops the build on a toolset it gives no option to. Each case builds a scratch
+superproject with the fixture library demo. Run with the names of some cases to run only those."""
 
 from __future__ import annotations
 
@@ -1270,10 +1270,20 @@ def pass_compile_line(result):
 def stand_in_toolsets(root, *usings):
     """Configures the scratch superproject root with each of b2's toolsets in usings (the words of
     a using statement before the compiler), version standin, whose compiler is a stand-in that runs
-    clang++."""
+    clang++, leaving out the options of Sun's compiler that clang does not take (-KPIC, -erroff,
+    +d and the like)."""
     cxx = root / 'stand-in toolsets/c++'
     cxx.parent.mkdir()
-    cxx.write_text('#!/bin/sh\nexec clang++ "$@"\n')
+    cxx.write_text('#!/bin/bash\n'
+                   'arguments=()\n'
+                   'for argument in "$@"; do\n'
+                   '    case "$argument" in\n'
+                   '        -KPIC|-erroff*|-errwarn*|+d|-mt|-x[A-Za-z]*|-library=*|-compat=*'
+                   '|-features=*) ;;\n'
+                   '        *) arguments+=("$argument") ;;\n'
+                   '    esac\n'
+                   'done\n'
+                   'exec clang++ "${arguments[@]}"\n')
     cxx.chmod(0o755)
     config = root / '.local/user-config.jam'
     config.write_text(config.read_text() +
@@ -1282,32 +1292,32 @@ def stand_in_toolsets(root, *usings):
 
 def test_position_independent_code_on_each_toolset_of_gccs_family(root):
     # webcpp-position-independent=on adds its -fPIC on b2's gcc and clang (natively), darwin and
-    # qcc, as on emscripten (emscripten_test.py), beside the one b2's own native toolsets may give:
-    # a flag of each toolset's compile rule, since a toolset copies its parent's when
-    # user-config.jam loads it; msvc gets none (no D9002, the MSVC lane). A toolset it gives no
-    # option to stops the build, named (sun, como-linux), rather than build objects a dynamic
-    # link refuses.
+    # qcc, as on emscripten (emscripten_test.py), and Sun's -KPIC on sun, beside the one b2's own
+    # native toolsets may give: a flag of each toolset's compile rule, since a toolset copies its
+    # parent's when user-config.jam loads it; msvc gets none (no D9002, the MSVC lane). A toolset
+    # it gives no option to stops the build, named (como-linux), rather than build objects a
+    # dynamic link refuses.
     stand_in_gcc(root)
     stand_in_toolsets(root, 'darwin', 'qcc', 'sun', 'como-linux')
-    for toolset in ((), ('toolset=gcc-standin',), ('toolset=darwin-standin',),
-                    ('toolset=qcc-standin',)):
+    for toolset, option in (((), '-fPIC'), (('toolset=gcc-standin',), '-fPIC'),
+                            (('toolset=darwin-standin',), '-fPIC'),
+                            (('toolset=qcc-standin',), '-fPIC'),
+                            (('toolset=sun-standin',), '-KPIC')):
         result = harness.run_b2(root, '-a', '-n', '-d+2', *toolset, 'libs/demo/test//pass')
         harness.expect(result, True)
-        own = pass_compile_line(result).count('-fPIC')
+        own = pass_compile_line(result).split().count(option)
         result = harness.run_b2(root, '-a', '-n', '-d+2', *toolset,
                                 'webcpp-position-independent=on', 'libs/demo/test//pass')
         harness.expect(result, True)
-        assert pass_compile_line(result).count('-fPIC') == own + 1, (toolset,
-                                                                    result.stdout[-4000:])
+        assert pass_compile_line(result).split().count(option) == own + 1, (
+            toolset, result.stdout[-4000:])
         assert '/webcpp-position-independent-on/' in result.stdout, (toolset,
                                                                     result.stdout[-4000:])
-    for toolset in ('sun-standin', 'como-linux-standin'):
-        result = harness.run_b2(root, '-n', f'toolset={toolset}', 'webcpp-position-independent=on',
-                                'libs/demo/test//pass')
-        harness.expect(result, False)
-        named = (f'webcpp-position-independent=on: webcpp gives no position-independent option '
-                 f'to the toolset {toolset.removesuffix("-standin")};')
-        assert named in result.stdout, (toolset, result.stdout[-4000:])
+    result = harness.run_b2(root, '-n', 'toolset=como-linux-standin',
+                            'webcpp-position-independent=on', 'libs/demo/test//pass')
+    harness.expect(result, False)
+    assert ('webcpp-position-independent=on: webcpp gives no position-independent option to the '
+            'toolset como-linux;') in result.stdout, result.stdout[-4000:]
 
 
 def test_no_variant_is_built_without_rtti(root):

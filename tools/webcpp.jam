@@ -160,8 +160,9 @@ feature.compose <webcpp-suspend>asyncify : <exception-handling-method>js ;
 # Position-independent code: every object of a program and of each library it
 # uses compiled position-independent, -fPIC on the toolsets of GCC's family
 # that b2 ships (gcc, clang-linux, clang-darwin, clang-vxworks, emscripten,
-# filc, darwin, intel-linux, intel-darwin, intel-vxworks, qcc, pathscale) and
-# -h pic on cray. On Windows (msvc, clang-win, intel-win) code needs none and
+# filc, darwin, intel-linux, intel-darwin, intel-vxworks, qcc, pathscale), -h
+# pic on cray and -KPIC on sun, as b2's own cray.jam and sun.jam give for
+# <link>shared. On Windows (msvc, clang-win, intel-win) code needs none and
 # there is no such option (MSVC's warning D9002): the feature adds nothing.
 # On any other toolset the build stops, naming it (position-independent-check),
 # rather than build objects a dynamic link would refuse. A program that links
@@ -183,6 +184,8 @@ for local toolset in $(.position-independent-fpic)
 }
 toolset.flags cray.compile OPTIONS <webcpp-position-independent>on : "-h pic"
   : unchecked ;
+toolset.flags sun.compile OPTIONS <webcpp-position-independent>on : -KPIC
+  : unchecked ;
 .position-independent-none = msvc clang-win intel-win ;
 
 # The Jamroot's requirement for every target: stops the build when
@@ -200,12 +203,12 @@ rule position-independent-check ( properties * )
         {
             toolset = $(toolset)-$(platform) ;
         }
-        if ! $(toolset) in $(.position-independent-fpic) cray
+        if ! $(toolset) in $(.position-independent-fpic) cray sun
             $(.position-independent-none)
         {
             errors.user-error "webcpp-position-independent=on: webcpp gives no"
               "position-independent option to the toolset $(toolset); it knows"
-              "$(.position-independent-fpic:J=, ), cray and the Windows"
+              "$(.position-independent-fpic:J=, ), cray, sun and the Windows"
               "toolsets $(.position-independent-none:J=, ), which need none" ;
         }
     }
