@@ -31,6 +31,7 @@ namespace webcpp::test {
 */
 [[nodiscard]] inline int exit_status(int status) {
 #ifdef __EMSCRIPTEN__
+    // clang-format off
     EM_ASM(
         {
             if (Module['webcppTestFinished']) {
@@ -38,6 +39,7 @@ namespace webcpp::test {
             }
         },
         status);
+    // clang-format on
 #endif
     return status;
 }
@@ -49,6 +51,7 @@ namespace webcpp::test {
 */
 inline void bound(std::chrono::seconds limit) {
 #ifdef __EMSCRIPTEN__
+    // clang-format off
     EM_ASM(
         {
             if (Module['webcppTestBound']) {
@@ -56,6 +59,7 @@ inline void bound(std::chrono::seconds limit) {
             }
         },
         static_cast<double>(limit.count()));
+    // clang-format on
 #else
     (void)limit;
 #endif

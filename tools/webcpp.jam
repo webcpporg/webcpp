@@ -157,6 +157,63 @@ feature.feature webcpp-suspend : jspi asyncify : propagated composite ;
 feature.compose <webcpp-suspend>asyncify : <exception-handling-method>js ;
 # end::suspend[]
 
+# Position-independent code: every object of a program and of each library it
+# uses compiled position-independent, -fPIC on the toolsets of GCC's family
+# that b2 ships (gcc, clang-linux, clang-darwin, clang-vxworks, emscripten,
+# filc, darwin, intel-linux, intel-darwin, intel-vxworks, qcc, pathscale), -h
+# pic on cray and -KPIC on sun, as b2's own cray.jam and sun.jam give for
+# <link>shared. On Windows (msvc, clang-win, intel-win) code needs none and
+# there is no such option (MSVC's warning D9002): the feature adds nothing.
+# On any other toolset the build stops, naming it (position-independent-check),
+# rather than build objects a dynamic link would refuse. A program that links
+# dynamically needs it: on emscripten one linked with -sMAIN_MODULE, whose
+# objects take a function's address (JavaScript exception handling's invoke_*,
+# under Asyncify), which wasm-ld refuses otherwise; natively a shared library
+# or a position-independent executable. Propagated, so that each library is
+# built so; a value other than the default builds in a directory of its own.
+feature.feature webcpp-position-independent : off on : propagated ;
+# The flag of each compile rule by name: a toolset copies its parent's flags
+# when it is loaded, which user-config.jam does before this file, so that a
+# flag of gcc.compile alone would never reach clang's or emscripten's.
+.position-independent-fpic = gcc clang-linux clang-darwin clang-vxworks
+  emscripten filc darwin intel-linux intel-darwin intel-vxworks qcc pathscale ;
+for local toolset in $(.position-independent-fpic)
+{
+    toolset.flags $(toolset).compile OPTIONS <webcpp-position-independent>on
+      : -fPIC : unchecked ;
+}
+toolset.flags cray.compile OPTIONS <webcpp-position-independent>on : "-h pic"
+  : unchecked ;
+toolset.flags sun.compile OPTIONS <webcpp-position-independent>on : -KPIC
+  : unchecked ;
+.position-independent-none = msvc clang-win intel-win ;
+
+# The Jamroot's requirement for every target: stops the build when
+# webcpp-position-independent=on asks a toolset webcpp gives no option for.
+rule position-independent-check ( properties * )
+{
+    if <webcpp-position-independent>on in $(properties)
+    {
+        # clang and intel name their module by a platform subfeature:
+        # clang-linux, clang-darwin, clang-win, intel-linux and so on.
+        local toolset = [ feature.get-values <toolset> : $(properties) ] ;
+        local platform = [ feature.get-values <toolset-$(toolset):platform>
+            : $(properties) ] ;
+        if $(platform)
+        {
+            toolset = $(toolset)-$(platform) ;
+        }
+        if ! $(toolset) in $(.position-independent-fpic) cray sun
+            $(.position-independent-none)
+        {
+            errors.user-error "webcpp-position-independent=on: webcpp gives no"
+              "position-independent option to the toolset $(toolset); it knows"
+              "$(.position-independent-fpic:J=, ), cray, sun and the Windows"
+              "toolsets $(.position-independent-none:J=, ), which need none" ;
+        }
+    }
+}
+
 # What links tools/throw_exception.cpp, the handler Boost calls in place of
 # a throw, into a program a user builds with exception-handling=off, on any
 # target. Every library supports a build without exceptions; webcpp builds
@@ -779,7 +836,8 @@ rule compile-fail ( name : sources + : requirements * : targets * )
 # found and included, and its error raised there. A compile-fail test
 # passes on any error, the wrong one included; this one only on the one it
 # states. -verify is clang's: on a toolset other than
-# b2's clang (native clang, clang-wasip2, clang-wasip3), the test is
+# b2's clang (native clang, clang-wasip2, clang-wasip3) and emscripten, whose
+# em++ drives clang and passes -verify and -MJ to it, the test is
 # skipped, as a program is for a target it does not declare, rather than
 # refused, which would turn red every lane of gcc or msvc for a declaration
 # that holds; the report shows it there as not built. With `alone` last, the
@@ -805,10 +863,10 @@ rule compile-diagnostic ( name : sources + : requirements * : targets * : alone 
 }
 
 # The conditional requirement of compile-diagnostic: <build>no on a toolset
-# other than clang, read from <toolset> alone.
+# other than clang and emscripten, read from <toolset> alone.
 rule clang-only ( properties * )
 {
-    if [ feature.get-values <toolset> : $(properties) ] != clang
+    if ! ( [ feature.get-values <toolset> : $(properties) ] in clang emscripten )
     {
         return <build>no ;
     }
@@ -822,7 +880,15 @@ rule clang-only ( properties * )
 # output, exists only when the two are equal.
 rule example ( source : requirements * : targets * )
 {
-    local name = $(source:B) ;
+    example-named $(source:B) : $(source) : $(requirements) : $(targets) ;
+}
+
+# An example under another name than its source's stem, as example builds
+# one: a twin of an example with other requirements (another suspension
+# variant, exceptions off), whose output is compared with the same
+# <stem>.expected and read from the same <stem>.input.
+rule example-named ( name : source : requirements * : targets * )
+{
     local only = [ program example : $(name) : $(targets) ] ;
     node-runnable webcpp.example $(name) : $(requirements) ;
     exe $(name) : $(source) : $(requirements) $(only) $(.handler) $(.node-raw-fs)

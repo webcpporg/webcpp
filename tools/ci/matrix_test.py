@@ -311,17 +311,17 @@ def test_own_lanes_of_every_library_and_of_one(root):
               'kind': 'programs', 'name': 'Own lane (alpha, browser)', 'os': 'ubuntu-24.04',
               'wasm': False, 'emsdk': False, 'node': False,
               'cc': 'clang-18', 'cxx': 'clang++-18', 'external': False,
-              'chrome': False, 'apt': []},
+              'chrome': False, 'firefox': False, 'apt': []},
              {'library': 'alpha', 'lane': 'http', 'directories': ['libs/alpha/test'],
               'kind': 'programs', 'name': 'Own lane (alpha, http)', 'os': 'ubuntu-24.04',
               'wasm': False, 'emsdk': False, 'node': False,
               'cc': 'clang-18', 'cxx': 'clang++-18', 'external': False,
-              'chrome': False, 'apt': []}]
+              'chrome': False, 'firefox': False, 'apt': []}]
     beta = [{'library': 'beta', 'lane': 'oracle', 'directories': ['libs/beta/test/oracle'],
              'kind': 'original', 'name': 'Own lane (beta, oracle)', 'os': 'ubuntu-24.04',
              'wasm': False, 'emsdk': False, 'node': True,
              'cc': 'clang-18', 'cxx': 'clang++-18', 'external': False,
-             'chrome': False, 'apt': []}]
+             'chrome': False, 'firefox': False, 'apt': []}]
     assert own_lanes(root) == alpha + beta
     assert own_lanes(root, '--library', 'beta') == beta
     assert own_lanes(root, '--library', 'demo') == []
@@ -377,30 +377,30 @@ def test_own_lanes_on_targets(root):
               'name': 'Own lane (alpha, http, native)', 'os': 'ubuntu-24.04', 'wasm': False,
               'emsdk': False, 'node': False,
               'cc': 'clang-18', 'cxx': 'clang++-18', 'external': False,
-              'chrome': False, 'apt': []},
+              'chrome': False, 'firefox': False, 'apt': []},
              {'library': 'alpha', 'lane': 'http',
               'directories': ['libs/alpha/example', 'libs/alpha/test'], 'platform': 'wasip2',
               'id': 'wasip2.alpha.http', 'kind': 'programs', 'name': 'Own lane (alpha, http, '
               'wasip2)', 'os': 'ubuntu-24.04', 'wasm': True, 'emsdk': False, 'node': False,
               'cc': '', 'cxx': '', 'external': False,
-              'chrome': False, 'apt': []},
+              'chrome': False, 'firefox': False, 'apt': []},
              {'library': 'alpha', 'lane': 'http', 'directories': ['libs/alpha/test'],
               'platform': 'wasip3', 'id': 'wasip3.alpha.http', 'kind': 'programs',
               'name': 'Own lane (alpha, http, wasip3)', 'os': 'ubuntu-24.04', 'wasm': True,
               'emsdk': False, 'node': False, 'cc': '', 'cxx': '', 'external': False,
-              'chrome': False, 'apt': []}]
+              'chrome': False, 'firefox': False, 'apt': []}]
     beta = {'library': 'beta', 'lane': 'oracle', 'directories': ['libs/beta/test/oracle'],
             'kind': 'original', 'name': 'Own lane (beta, oracle)', 'os': 'ubuntu-24.04',
             'wasm': False, 'emsdk': False, 'node': True,
             'cc': 'clang-18', 'cxx': 'clang++-18', 'external': False,
-            'chrome': False, 'apt': []}
+            'chrome': False, 'firefox': False, 'apt': []}
     assert own_lanes(root) == [*alpha, beta]
     assert own_lanes(root, '--library', 'alpha') == alpha
     assert run(root, 'own-lanes', '--library', 'beta').stdout == (
         '{"include":[{"library":"beta","lane":"oracle","directories":["libs/beta/test/oracle"],'
         '"kind":"original","name":"Own lane (beta, oracle)","os":"ubuntu-24.04","wasm":false,'
         '"emsdk":false,"node":true,"cc":"clang-18","cxx":"clang++-18","external":false,'
-        '"chrome":false,"apt":[]}]}\n')
+        '"chrome":false,"firefox":false,"apt":[]}]}\n')
     # Each entry is read back as the lane it is, and runs in each of its directories.
     for entry in alpha:
         own = matrix.parsed_own_lane(json.dumps(entry))
@@ -423,18 +423,18 @@ def test_own_lanes_on_targets(root):
               'platform': 'emscripten', 'id': 'emscripten.gamma.browser', 'kind': 'programs',
               'name': 'Own lane (gamma, browser, emscripten)', 'os': 'ubuntu-24.04',
               'wasm': False, 'emsdk': True, 'node': True, 'cc': '', 'cxx': '', 'external': False,
-              'chrome': False, 'apt': []},
+              'chrome': False, 'firefox': False, 'apt': []},
              {'library': 'gamma', 'lane': 'driver', 'directories': ['libs/gamma/test'],
               'platform': 'emscripten', 'id': 'emscripten.gamma.driver', 'kind': 'original',
               'name': 'Own lane (gamma, driver, emscripten)', 'os': 'ubuntu-24.04',
               'wasm': False, 'emsdk': True, 'node': True, 'cc': '', 'cxx': '', 'external': False,
-              'chrome': False, 'apt': []},
+              'chrome': False, 'firefox': False, 'apt': []},
              {'library': 'gamma', 'lane': 'driver', 'directories': ['libs/gamma/test'],
               'platform': 'native', 'id': 'native.gamma.driver', 'kind': 'original',
               'name': 'Own lane (gamma, driver, native)', 'os': 'ubuntu-24.04', 'wasm': False,
               'emsdk': False, 'node': True,
               'cc': 'clang-18', 'cxx': 'clang++-18', 'external': False,
-              'chrome': False, 'apt': []}]
+              'chrome': False, 'firefox': False, 'apt': []}]
     assert own_lanes(root) == [*alpha, beta, *gamma]
     assert own_lanes(root, '--library', 'gamma') == gamma
     for entry in gamma:
@@ -1291,8 +1291,9 @@ def test_cobalt_browser_lanes_receive_chrome_and_all_profiles(root):
 
 
 def test_a_browser_lane_has_the_pinned_chrome(root):
-    # An own lane whose driver meets a browser, asio's browser, trystero's interop, document's js
-    # and webrtc's browser and interop (CHROME_LANES), says chrome, on every target it runs on,
+    # An own lane whose driver meets a browser, asio's browser, crypto's browser, trystero's
+    # interop, document's js and webrtc's browser and interop (CHROME_LANES), says chrome, on
+    # every target it runs on,
     # and its job installs the pinned chrome-headless-shell, which gives CHROME; no other own lane
     # does, and no job names the image's Chrome.
     assert matrix.CHROME_LANES == {
@@ -1302,7 +1303,7 @@ def test_a_browser_lane_has_the_pinned_chrome(root):
         ('beast', 'applications-chat'),
         ('cobalt', 'browser-workers'), ('cobalt', 'browser-runtime-probes'),
         ('cobalt', 'browser-pages'), ('cobalt', 'browser-worker-pages'),
-        ('cobalt', 'browser-network-counterparts'), ('document', 'js'),
+        ('cobalt', 'browser-network-counterparts'), ('crypto', 'browser'), ('document', 'js'),
         ('trystero', 'interop'), ('webrtc', 'browser'),
         ('webrtc', 'interop')}, matrix.CHROME_LANES
     boost_only(root)
@@ -1328,6 +1329,57 @@ def test_a_browser_lane_has_the_pinned_chrome(root):
     assert 'Chrome 154' not in agents and 'google-chrome' not in agents
     action = (matrix.ROOT / 'tools/ci/actions/chrome/action.yml').read_text()
     assert set(re.findall(r'\d+\.\d+\.\d+\.\d+', action)) == {pinned.group(1)}, action
+
+
+def firefox_pin_holds(root: Path, declared: bool, playwright: str) -> None:
+    """Where crypto declares its lane browser (declared), its package-lock.json is there and pins
+    playwright, the firefox action's Playwright; else the pin is not checked."""
+    if not declared:
+        return
+    pinned = root / 'libs/crypto/test/browser/package-lock.json'
+    assert pinned.is_file(), f'crypto declares its lane browser and {pinned} is missing'
+    lock = json.loads(pinned.read_text())
+    assert playwright == lock['packages']['node_modules/playwright']['version'], playwright
+
+
+def test_a_firefox_lane_has_the_pinned_firefox(root):
+    # An own lane whose driver opens its pages in Firefox too, crypto's browser (FIREFOX_LANES),
+    # says firefox, and its job installs the Firefox that the lane's Playwright pins, which gives
+    # FIREFOX: the action's Playwright version is the one the lane's package-lock.json pins. Every
+    # such lane meets Chrome too; no other own lane says firefox.
+    assert matrix.FIREFOX_LANES == {('crypto', 'browser')}, matrix.FIREFOX_LANES
+    assert matrix.FIREFOX_LANES <= matrix.CHROME_LANES
+    boost_only(root)
+    external_library(root)
+    oracle_library(root, 'beta')
+    assert not any(entry['firefox'] for entry in own_lanes(root)), own_lanes(root)
+    steps = job_steps(workflow_jobs()['own-lanes'])
+    firefox = [step for step in steps if 'uses: ./tools/ci/actions/firefox' in step]
+    assert len(firefox) == 1 and 'if: matrix.firefox\n' in firefox[0], firefox
+    script = (matrix.ROOT / 'tools/ci/actions/firefox/install.sh').read_text()
+    playwright = re.search(r'^playwright=(\S+)$', script, re.MULTILINE)
+    assert playwright, script
+    # Where crypto declares the lane browser, its lockfile pins the action's Playwright; the tools
+    # land before crypto's browser backend (the merge order), when crypto declares no such lane.
+    declared = any(own.lane == 'browser' for own in
+                   matrix.own_lanes(matrix.ROOT / '.local/user-config.jam', 'crypto'))
+    firefox_pin_holds(matrix.ROOT, declared, playwright.group(1))
+    # The rule itself, on the scratch root: a declared lane without its lockfile fails, by name;
+    # a declared lane's lockfile must match; an undeclared lane is not checked.
+    try:
+        firefox_pin_holds(root, True, playwright.group(1))
+    except AssertionError as missing:
+        assert 'package-lock.json' in str(missing), missing
+    else:
+        raise AssertionError('a declared lane browser without its lockfile passed')
+    pinned = root / 'libs/crypto/test/browser/package-lock.json'
+    pinned.parent.mkdir(parents=True)
+    pinned.write_text(json.dumps(
+        {'packages': {'node_modules/playwright': {'version': playwright.group(1)}}}))
+    firefox_pin_holds(root, True, playwright.group(1))
+    firefox_pin_holds(root, False, 'any')
+    action = (matrix.ROOT / 'tools/ci/actions/firefox/action.yml').read_text()
+    assert f'Playwright {playwright.group(1)}' in action, action
 
 
 APT_RETRIES = '-o Acquire::Retries=5'
@@ -1659,6 +1711,7 @@ CASES = [
     test_asio_browser_lane_receives_chrome,
     test_cobalt_browser_lanes_receive_chrome_and_all_profiles,
     test_a_browser_lane_has_the_pinned_chrome,
+    test_a_firefox_lane_has_the_pinned_firefox,
     test_an_own_lane_installs_its_packages,
     test_the_lint_installs_the_own_lanes_packages,
     test_every_apt_get_of_the_workflow_retries,

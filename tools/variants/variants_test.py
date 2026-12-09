@@ -185,6 +185,37 @@ def test_programs_size_emscripten_s_wasm_and_its_glue(root: Path) -> None:
         ('sealed', 'js', 5120, 2560), ('sealed', 'wasm', 5120, 2560)], rows
 
 
+def test_programs_know_a_program_built_in_a_suspension_variant(root: Path) -> None:
+    # A program that links webcpp::asio's suspension variant on emscripten (crypto's browser
+    # backend) is named Boost's way, its version and variant after -program:
+    # sealed-program-60-jspi.js, as webcpp.jam's suspend-tag names it; it is the program sealed.
+    programs = linked(root, 'emscripten', {'baseline': 2560, 'sealed': 5120})
+    tagged = programs[1].with_name('sealed-program-60-jspi.js')
+    programs[1].rename(tagged)
+    programs[1].with_suffix('.wasm').rename(tagged.with_suffix('.wasm'))
+    result = program_sizes(root, 'emscripten', programs[0], tagged)
+    assert result.returncode == 0, result.stderr
+    rows = json.loads((root / 'p.sizes.json').read_text())['programs']
+    assert [(r['program'], r['file'], r['over_baseline']) for r in rows] == [
+        ('baseline', 'js', 0), ('baseline', 'wasm', 0),
+        ('sealed', 'js', 2560), ('sealed', 'wasm', 2560)], rows
+
+
+def test_programs_know_a_threaded_program_built_in_a_suspension_variant(root: Path) -> None:
+    # A threaded program's tags hold -mt before the debug and variant tags, Boost's way:
+    # sealed-program-60-mt-asyncify.js (final review C, m2).
+    programs = linked(root, 'emscripten', {'baseline': 2560, 'sealed': 5120})
+    tagged = programs[1].with_name('sealed-program-60-mt-asyncify.js')
+    programs[1].rename(tagged)
+    programs[1].with_suffix('.wasm').rename(tagged.with_suffix('.wasm'))
+    result = program_sizes(root, 'emscripten', programs[0], tagged)
+    assert result.returncode == 0, result.stderr
+    rows = json.loads((root / 'p.sizes.json').read_text())['programs']
+    assert [(r['program'], r['file'], r['over_baseline']) for r in rows] == [
+        ('baseline', 'js', 0), ('baseline', 'wasm', 0),
+        ('sealed', 'js', 2560), ('sealed', 'wasm', 2560)], rows
+
+
 def test_programs_strip_a_native_executable(root: Path) -> None:
     if not shutil.which('strip'):
         raise AssertionError('strip is not on PATH: a native size is that of a stripped program')
@@ -269,6 +300,8 @@ CASES: list[Callable[[Path], None]] = [
     test_programs_size_each_wasm_against_the_baseline,
     test_programs_size_emscripten_s_wasm_and_its_glue,
     test_programs_strip_a_native_executable,
+    test_programs_know_a_program_built_in_a_suspension_variant,
+    test_programs_know_a_threaded_program_built_in_a_suspension_variant,
     test_programs_refuse_a_program_not_given,
     test_programs_are_sized_only_from_release_builds,
     test_programs_table_is_the_json_s,

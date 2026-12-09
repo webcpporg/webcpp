@@ -48,6 +48,7 @@ import gzip
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -177,9 +178,17 @@ def format_of(path: Path, target: str) -> str:
     raise Refused(f'{path}: not an executable of a known format (ELF, PE, Mach-O)')
 
 
+# The tags webcpp.jam's suspend-tag gives a program on emscripten after its name, Boost's way:
+# the toolset's version, mt for a threaded build, d for a debug build, and the suspension
+# variant: -60-jspi, -60-mt-d-asyncify.
+SUSPEND_TAGS = re.compile(r'-[0-9]+(?:-mt)?(?:-d)?-(?:jspi|asyncify)$')
+
+
 def name_of(path: Path) -> str:
-    """The webcpp.link program a file is of: its name less its suffix and -program."""
+    """The webcpp.link program a file is of: its name less its suffix, the tags of a program
+    built in a suspension variant, and -program."""
     stem = path.name if path.suffix not in ('.js', '.wasm', '.exe') else path.stem
+    stem = SUSPEND_TAGS.sub('', stem)
     return stem[:-len(PROGRAM)] if stem.endswith(PROGRAM) else stem
 
 

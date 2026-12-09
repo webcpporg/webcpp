@@ -868,6 +868,47 @@ def test_a_native_parse_of_a_header_for_wasm32_fails(root):
                    'page.hpp is read for wasm32')
 
 
+def test_native_reference_leaves_out_a_header_of_emscripten_alone(root):
+    # A public header that refuses every target but Emscripten, as crypto's backends/browser.hpp
+    # does, is left out of a reference read natively, which would stop at its #error; what it
+    # declares is the Emscripten reference's to read.
+    prepare(root)
+    alone = 'libs/demo/include/webcpp/demo/browser_only.hpp'
+    (root / alone).write_text('#ifndef WEBCPP_DEMO_BROWSER_ONLY_HPP\n'
+                              '#define WEBCPP_DEMO_BROWSER_ONLY_HPP\n\n'
+                              '#ifndef __EMSCRIPTEN__\n'
+                              '#error "webcpp::demo: browser_only.hpp is on Emscripten only"\n'
+                              '#else\n\nnamespace webcpp::demo {\n\n'
+                              '/** Read on Emscripten alone. @return 7. */\n'
+                              'constexpr int browser_only() noexcept {\n    return 7;\n}\n\n'
+                              '}  // namespace webcpp::demo\n\n#endif\n\n#endif\n')
+    harness.expect(harness.run_b2(root, 'libs/demo/doc//reference'), True)
+    reference = next((root / 'bin/libs/demo/doc').rglob('reference.adoc')).read_text()
+    assert '[#webcpp-demo-answer]' in reference, reference
+    assert 'browser_only' not in reference, reference
+
+
+def test_native_reference_keeps_a_header_whose_refusal_is_not_its_opening(root):
+    # Only a refusal that opens the header's body, after its include guard, leaves the header out
+    # of a native reference: one further in, here under a macro a native build never defines, is
+    # a branch of a header that builds natively, which the reference reads.
+    prepare(root)
+    later = 'libs/demo/include/webcpp/demo/later_refusal.hpp'
+    (root / later).write_text('#ifndef WEBCPP_DEMO_LATER_REFUSAL_HPP\n'
+                              '#define WEBCPP_DEMO_LATER_REFUSAL_HPP\n\n'
+                              'namespace webcpp::demo {\n\n'
+                              '/** Read natively. @return 8. */\n'
+                              'constexpr int later_refusal() noexcept {\n    return 8;\n}\n\n'
+                              '}  // namespace webcpp::demo\n\n'
+                              '#ifdef WEBCPP_DEMO_NEVER_DEFINED\n'
+                              '#ifndef __EMSCRIPTEN__\n'
+                              '#error "webcpp::demo: never compiled"\n'
+                              '#endif\n#endif\n\n#endif\n')
+    harness.expect(harness.run_b2(root, 'libs/demo/doc//reference'), True)
+    reference = next((root / 'bin/libs/demo/doc').rglob('reference.adoc')).read_text()
+    assert 'later_refusal' in reference, reference
+
+
 def fake_emsdk(root: Path, version: str) -> Path:
     """An emsdk of root's own whose em++ and clang++ are there, and whose
     emscripten-version.txt names version."""
@@ -1169,6 +1210,8 @@ CASES = [
     test_reference_checks_each_branch_of_a_header,
     test_reference_reads_headers_of_one_target,
     test_a_native_parse_of_a_header_for_wasm32_fails,
+    test_native_reference_leaves_out_a_header_of_emscripten_alone,
+    test_native_reference_keeps_a_header_whose_refusal_is_not_its_opening,
     test_tools_given_at_paths_with_spaces,
     test_page_outside_git,
     test_counts_warn_and_fail_through_the_build,

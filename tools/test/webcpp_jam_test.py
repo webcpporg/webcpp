@@ -31,8 +31,9 @@ two directories, linked with the same flags, the linker's removal of unused sect
 exceptions on or off, and fails naming both files and their sizes when the library's code is
 called; and webcpp.program-sizes sizes webcpp.link's programs against a baseline from release
 builds alone, whatever variant is asked for, and refuses a program it cannot size on each of its
-targets. Each case builds a scratch superproject with the fixture library demo. Run with the
-names of some cases to run only those."""
+targets; and webcpp-position-independent=on adds its -fPIC on gcc, clang, darwin and qcc and -KPIC
+on sun, and stops the build on a toolset it gives no option to. Each case builds a scratch
+superproject with the fixture library demo. Run with the names of some cases to run only those."""
 
 from __future__ import annotations
 
@@ -80,6 +81,17 @@ def stand_in_emscripten(root):
     emcc.chmod(0o755)
     config = root / '.local/user-config.jam'
     config.write_text(config.read_text() + f'using emscripten : : "{emcc}" ;\n')
+
+
+def stand_in_gcc(root):
+    """Configures the scratch superproject root with b2's toolset gcc, version standin, whose
+    compiler is a stand-in that runs clang++: a toolset that is not b2's clang by name."""
+    gxx = root / 'stand-in gcc/g++'
+    gxx.parent.mkdir()
+    gxx.write_text('#!/bin/sh\nexec clang++ "$@"\n')
+    gxx.chmod(0o755)
+    config = root / '.local/user-config.jam'
+    config.write_text(config.read_text() + f'using gcc : standin : "{gxx}" ;\n')
 
 
 def leb128(data, offset):
@@ -299,10 +311,16 @@ def test_compile_diagnostic_passes_only_on_its_diagnostic(root):
     result = harness.run_b2(root, *WASIP2, 'libs/diagnostic/test//stated')
     harness.expect(result, True)
     assert passed(result) == {'stated'}, (passed(result), result.stdout[-4000:])
-    # A toolset that is not b2's clang skips it, as any toolset skips a program not built for its
-    # target: -verify is clang's.
+    # On emscripten, whose em++ drives clang (here a stand-in that runs clang++), it runs as
+    # natively.
     stand_in_emscripten(root)
-    result = harness.run_b2(root, *EMSCRIPTEN, 'libs/diagnostic/test')
+    result = harness.run_b2(root, *EMSCRIPTEN, 'libs/diagnostic/test//stated')
+    harness.expect(result, True)
+    assert passed(result) == {'stated'}, (passed(result), result.stdout[-4000:])
+    # A toolset that is neither b2's clang nor emscripten skips it, as any toolset skips a program
+    # not built for its target: -verify is clang's (a gcc stand-in, which runs clang++ too).
+    stand_in_gcc(root)
+    result = harness.run_b2(root, 'toolset=gcc-standin', 'libs/diagnostic/test')
     harness.expect(result, True)
     assert not passed(result), result.stdout[-4000:]
     assert 'stated' not in result.stdout, result.stdout[-4000:]
@@ -1241,6 +1259,67 @@ def test_a_users_build_without_exceptions_links_the_handler(root):
                    "cannot use 'throw' with exceptions disabled")
 
 
+def pass_compile_line(result):
+    """The command line b2 (-d+2) compiled libs/demo/test/pass.cpp with."""
+    lines = [line for line in result.stdout.splitlines()
+             if line.rstrip().endswith('/pass.cpp"') and ' -c ' in line]
+    assert len(lines) == 1, (lines, result.stdout[-4000:])
+    return lines[0]
+
+
+def stand_in_toolsets(root, *usings):
+    """Configures the scratch superproject root with each of b2's toolsets in usings (the words of
+    a using statement before the compiler), version standin, whose compiler is a stand-in that runs
+    clang++, leaving out the options of Sun's compiler that clang does not take (-KPIC, -erroff,
+    +d and the like)."""
+    cxx = root / 'stand-in toolsets/c++'
+    cxx.parent.mkdir()
+    cxx.write_text('#!/bin/bash\n'
+                   'arguments=()\n'
+                   'for argument in "$@"; do\n'
+                   '    case "$argument" in\n'
+                   '        -KPIC|-erroff*|-errwarn*|+d|-mt|-x[A-Za-z]*|-library=*|-compat=*'
+                   '|-features=*) ;;\n'
+                   '        *) arguments+=("$argument") ;;\n'
+                   '    esac\n'
+                   'done\n'
+                   'exec clang++ "${arguments[@]}"\n')
+    cxx.chmod(0o755)
+    config = root / '.local/user-config.jam'
+    config.write_text(config.read_text() +
+                      ''.join(f'using {using} : standin : "{cxx}" ;\n' for using in usings))
+
+
+def test_position_independent_code_on_each_toolset_of_gccs_family(root):
+    # webcpp-position-independent=on adds its -fPIC on b2's gcc and clang (natively), darwin and
+    # qcc, as on emscripten (emscripten_test.py), and Sun's -KPIC on sun, beside the one b2's own
+    # native toolsets may give: a flag of each toolset's compile rule, since a toolset copies its
+    # parent's when user-config.jam loads it; msvc gets none (no D9002, the MSVC lane). A toolset
+    # it gives no option to stops the build, named (como-linux), rather than build objects a
+    # dynamic link refuses.
+    stand_in_gcc(root)
+    stand_in_toolsets(root, 'darwin', 'qcc', 'sun', 'como-linux')
+    for toolset, option in (((), '-fPIC'), (('toolset=gcc-standin',), '-fPIC'),
+                            (('toolset=darwin-standin',), '-fPIC'),
+                            (('toolset=qcc-standin',), '-fPIC'),
+                            (('toolset=sun-standin',), '-KPIC')):
+        result = harness.run_b2(root, '-a', '-n', '-d+2', *toolset, 'libs/demo/test//pass')
+        harness.expect(result, True)
+        own = pass_compile_line(result).split().count(option)
+        result = harness.run_b2(root, '-a', '-n', '-d+2', *toolset,
+                                'webcpp-position-independent=on', 'libs/demo/test//pass')
+        harness.expect(result, True)
+        assert pass_compile_line(result).split().count(option) == own + 1, (
+            toolset, result.stdout[-4000:])
+        assert '/webcpp-position-independent-on/' in result.stdout, (toolset,
+                                                                    result.stdout[-4000:])
+    result = harness.run_b2(root, '-n', 'toolset=como-linux-standin',
+                            'webcpp-position-independent=on', 'libs/demo/test//pass')
+    harness.expect(result, False)
+    assert ('webcpp-position-independent=on: webcpp gives no position-independent option to the '
+            'toolset como-linux;') in result.stdout, result.stdout[-4000:]
+
+
 def test_no_variant_is_built_without_rtti(root):
     # On every target, and when a user turns exceptions off: no compile line turns RTTI off, and
     # no build directory says it is.
@@ -1604,6 +1683,7 @@ CASES = [
     test_boost_json_on_every_target,
     test_every_program_sees_cxx20_and_exceptions_on_every_target,
     test_a_users_build_without_exceptions_links_the_handler,
+    test_position_independent_code_on_each_toolset_of_gccs_family,
     test_no_variant_is_built_without_rtti,
     test_a_test_reads_its_data_on_every_target,
     test_without_its_data_a_wasi_test_reads_nothing,
