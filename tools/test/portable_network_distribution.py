@@ -304,6 +304,8 @@ def main() -> int:
             for include in asio_profile["private_include"]:
                 command += ["-I", str(asio / include)]
             links: list[str] = []
+            for library in asio_profile["js_library"]:
+                links += ["--js-library", str(asio / library)]
             if args.target.startswith("wasi"):
                 if not args.wasi_sdk or not args.runtime:
                     parser.error("WASI requires --wasi-sdk and --runtime")
