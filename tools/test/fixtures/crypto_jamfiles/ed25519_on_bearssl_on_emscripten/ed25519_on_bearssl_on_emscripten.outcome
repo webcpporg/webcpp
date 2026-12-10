@@ -12,5 +12,5 @@
 targets: emscripten
 build: fails
 # tag::messages[]
-contains: webcpp::crypto: bearssl has no Ed25519. The backends that have it: sodium (native, wasip2, wasip3, emscripten).
+contains: webcpp::crypto: bearssl has no Ed25519. The backends that have it: sodium (native, wasip2, wasip3, emscripten), browser (emscripten, at run time).
 # end::messages[]

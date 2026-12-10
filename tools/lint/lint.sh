@@ -774,6 +774,18 @@ else
     fail 'an octal escape runs into a decimal digit, which MSVC refuses'
 fi
 
+# 14c. Each call of an Emscripten JavaScript macro (EM_JS, EM_ASYNC_JS, EM_ASM and its _INT, _PTR,
+#      _DOUBLE and MAIN_THREAD_ forms) lies between a // clang-format off and a // clang-format
+#      on: clang-format reads the JavaScript as C++ and breaks it, () => into () = >, === into
+#      == =, a regular expression /w+/ into / w + /, which still parses and means another thing.
+#      WhitespaceSensitiveMacros does not reach a braced argument (tools/lint/rules.py).
+rule 'javascript unformatted'
+if python3 tools/lint/rules.py javascript-unformatted < "${work_directory}/files"; then
+    printf 'every call of an Emscripten JavaScript macro is out of clang-format'"'"'s reach\n'
+else
+    fail 'an Emscripten JavaScript macro is called where clang-format reformats its JavaScript'
+fi
+
 # 15. A library's include boundaries: libs/<name>/meta/include-boundaries.json, when a library
 #     has one, names boundaries, each a set of headers (a headers glob, less an except glob,
 #     each anchored to the whole path relative to libs/<name>/ and matched segment by segment
