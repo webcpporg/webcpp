@@ -461,6 +461,8 @@ JAVASCRIPT_MACROS = frozenset({
     'EM_JS', 'EM_ASYNC_JS', 'EM_ASM', 'EM_ASM_INT', 'EM_ASM_PTR', 'EM_ASM_DOUBLE',
     'MAIN_THREAD_EM_ASM', 'MAIN_THREAD_EM_ASM_INT', 'MAIN_THREAD_EM_ASM_PTR',
     'MAIN_THREAD_EM_ASM_DOUBLE', 'MAIN_THREAD_ASYNC_EM_ASM',
+    # Deprecated spellings, still defined by em_asm.h.
+    'EM_ASM_', 'EM_ASM_ARGS', 'EM_ASM_INT_V', 'EM_ASM_DOUBLE_V',
 })
 
 
@@ -595,6 +597,44 @@ def octal_escapes(path: str, text: str) -> Iterator[Finding]:
                 yield (path, line, f'an octal escape runs into the digit {following}; write the '
                        'digit as an escape too, or end the literal there')
             position += 1 + digits
+
+
+# The comments clang-format obeys, as its isClangFormatOff and isClangFormatOn read them: a line
+# comment exactly // clang-format off, or followed by a colon and a reason, and a block comment
+# exactly /* clang-format off */, the same for on. clang-format formats behind any other spelling.
+LINE_FORMAT_SWITCH = re.compile(r' clang-format (off|on)(:.*)?')
+BLOCK_FORMAT_SWITCH = re.compile(r' clang-format (off|on) ')
+
+
+def format_switch(kind: str, text: str) -> str | None:
+    """'off' or 'on' where the comment of `kind` and `text` (a token of cpp_tokens) is one
+    clang-format obeys, else None."""
+    if kind == 'line-comment':
+        switch = LINE_FORMAT_SWITCH.fullmatch(text.rstrip('\r\n'))
+    else:
+        switch = BLOCK_FORMAT_SWITCH.fullmatch(text)
+    return switch.group(1) if switch else None
+
+
+def javascript_unformatted(path: str, text: str) -> Iterator[Finding]:
+    """Each call of a macro of JAVASCRIPT_MACROS lies between a // clang-format off and a
+    // clang-format on: clang-format reads the JavaScript as C++ and breaks it, () => into
+    () = >, === into == =, a template literal across lines, a regular expression /w+/ into
+    / w + /, which still parses and means another thing."""
+    if not path.endswith(C_FAMILY):
+        return
+    tokens = list(cpp_tokens(text))
+    formatted = True
+    for index, (kind, word, line) in enumerate(tokens):
+        if kind.endswith('-comment'):
+            switch = format_switch(kind, word)
+            if switch:
+                formatted = switch == 'on'
+            continue
+        opens = tokens[index + 1:index + 2] and tokens[index + 1][1] == '('
+        if formatted and kind == 'word' and word in JAVASCRIPT_MACROS and opens:
+            yield (path, line, f'{word} outside a // clang-format off region; clang-format '
+                   'reads its JavaScript as C++ and breaks it (() => becomes () = >)')
 
 
 def native_exists(path: str, text: str) -> Iterator[Finding]:
@@ -1140,6 +1180,7 @@ PER_FILE_RULES: dict[str, Callable[[str, str], Iterator[Finding]]] = {
     'jam-comments': jam_comments,
     'native-exists': native_exists,
     'octal-escapes': octal_escapes,
+    'javascript-unformatted': javascript_unformatted,
     'changelog': changelog_lines,
 }
 

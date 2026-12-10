@@ -30,7 +30,10 @@ PINS = ROOT / 'tools/ci/environments.json'
 PACKAGE = 'ghcr.io/webcpporg/ci-environment'
 HEX = re.compile(r'[0-9a-f]{64}')
 IMAGE = re.compile(re.escape(PACKAGE) + r'@sha256:[0-9a-f]{64}')
-TOOLS = ('wasi-sdk', 'wasmtime', 'wit-bindgen', 'wasi-wit', 'mrdocs', 'chrome')
+# The browsers, in no prepared environment: each installer downloads its official build and
+# checks it, through the archive cache.
+BROWSERS = {'chrome': 'Chrome', 'firefox': 'Firefox'}
+TOOLS = ('wasi-sdk', 'wasmtime', 'wit-bindgen', 'wasi-wit', 'mrdocs', *BROWSERS)
 PREPARE = 'run the trusted prepare-environments workflow and promote its verified manifest'
 
 
@@ -165,8 +168,9 @@ def restore(artifact: Artifact, cache: Path) -> None:
 
 def restore_tool(tool: str, variant: str, cache: Path) -> None:
     identity(tool, variant)
-    if tool == 'chrome':
-        print('environment: Chrome uses its official download and verified archive cache')
+    if tool in BROWSERS:
+        print(f'environment: {BROWSERS[tool]} uses its official download and verified archive '
+              'cache')
         return
     host = (os.environ.get('RUNNER_OS'), os.environ.get('RUNNER_ARCH'))
     if host != ('Linux', 'X64'):
@@ -199,8 +203,9 @@ def publish(tool: str, variant: str, cache: Path | None, output: Path) -> None:
             or os.environ.get('GITHUB_REPOSITORY') != 'webcpporg/webcpp'
             or os.environ.get('WEBCPP_PREPARE_ENVIRONMENT') != '1'):
         raise Failure('publication requires a trusted workflow_dispatch in webcpporg/webcpp')
-    if tool == 'chrome':
-        raise Failure('Chrome binaries are not published; use the official download cache')
+    if tool in BROWSERS:
+        raise Failure(f'{BROWSERS[tool]} binaries are not published; use the official download '
+                      'cache')
     source = os.environ.get('GITHUB_SHA', '')
     if re.fullmatch(r'[0-9a-f]{40}', source) is None:
         raise Failure('publication requires GITHUB_SHA of the reviewed source')
@@ -270,7 +275,7 @@ def verify_candidate(candidate: Path, tool: str, variant: str, cache: Path | Non
 
 def merge(directory: Path, output: Path) -> None:
     """Assemble the complete verified workflow artifacts; never invent missing pins."""
-    selections = [('', ''), *((tool, '') for tool in TOOLS if tool != 'chrome')]
+    selections = [('', ''), *((tool, '') for tool in TOOLS if tool not in BROWSERS)]
     expected = {identity(tool, variant): (tool, variant) for tool, variant in selections}
     artifacts: dict[str, Artifact] = {}
     for path in sorted(directory.glob('*.json')):
