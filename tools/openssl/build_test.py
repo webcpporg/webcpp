@@ -209,6 +209,28 @@ class UpstreamResultsTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'missing recipes.*02-test_errstr.t'):
             build.suite_result(log, ['01-test_sanity.t', '02-test_errstr.t'])
 
+    def test_a_recipe_left_out_is_recorded_and_must_not_have_run(self) -> None:
+        log = ('01-test_sanity.t .. ok\nAll tests successful.\n'
+               'Files=1, Tests=6, 1 wallclock secs\nResult: PASS\n')
+        recipes = ['01-test_sanity.t', '70-test_quic_radix.t']
+        proof = build.suite_result(log, recipes, ('70-test_quic_radix.t',))
+        self.assertEqual(proof['omitted'], ['70-test_quic_radix.t'])
+        self.assertEqual(proof['recipes'], 1)
+        with self.assertRaisesRegex(RuntimeError, 'ran what it leaves out.*01-test_sanity.t'):
+            build.suite_result(log, recipes, ('01-test_sanity.t', '70-test_quic_radix.t'))
+
+    def test_a_recipe_left_out_that_upstream_no_longer_has_is_refused(self) -> None:
+        log = ('01-test_sanity.t .. ok\nAll tests successful.\n'
+               'Files=1, Tests=6, 1 wallclock secs\nResult: PASS\n')
+        with self.assertRaisesRegex(RuntimeError, 'no recipe.*70-test_quic_radix.t'):
+            build.suite_result(log, ['01-test_sanity.t'], ('70-test_quic_radix.t',))
+
+    def test_quic_s_scripts_are_left_out_without_threads_alone(self) -> None:
+        self.assertEqual(build.omitted_recipes('single'), ('70-test_quic_radix.t',))
+        self.assertEqual(build.suite_selection('single'), 'TESTS=alltests -test_quic_radix')
+        self.assertEqual(build.omitted_recipes('multi'), ())
+        self.assertEqual(build.suite_selection('multi'), 'TESTS=alltests')
+
 
 class WindowsBuildTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -294,7 +316,13 @@ class WindowsBuildTest(unittest.TestCase):
         self.assertEqual(log.read_text(), 'last compiler output\n')
 
     def test_windows_suite_failure_does_not_publish_libraries(self) -> None:
-        output = self.root / 'failed-suite'
+        for threading, selection in (('multi', 'TESTS=alltests'),
+                                     ('single', 'TESTS=alltests -test_quic_radix')):
+            with self.subTest(threading=threading):
+                self.fail_the_suite(threading, selection)
+
+    def fail_the_suite(self, threading: str, selection: str) -> None:
+        output = self.root / f'failed-suite-{threading}'
 
         def command(command: list[str], *, cwd: Path, env: dict, log: Path,
                     timeout: float = 600) -> None:
@@ -305,12 +333,12 @@ class WindowsBuildTest(unittest.TestCase):
                 (cwd / 'libssl.lib').write_bytes(b'ssl')
                 (cwd / 'libcrypto.lib').write_bytes(b'crypto')
             if 'test' in command:
-                self.assertEqual(command, ['nmake', '/nologo', 'test', 'TESTS=alltests'])
+                self.assertEqual(command, ['nmake', '/nologo', 'test', selection])
                 self.assertEqual(env['HARNESS_JOBS'], '2')
                 raise RuntimeError('upstream Windows test failed')
 
         args = ['build.py', '--source', str(self.source), '--output', str(output),
-                '--platform', 'windows', '--threading', 'multi', '--cc', str(self.compiler),
+                '--platform', 'windows', '--threading', threading, '--cc', str(self.compiler),
                 '--test']
         with patch.object(build, 'HERE', self.root), patch.object(sys, 'argv', args), \
                 patch.object(build, 'run', side_effect=command), \
