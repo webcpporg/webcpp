@@ -8499,7 +8499,10 @@ The `tls-integration` own lane drives real TLS, embedded trust, Cobalt state and
 cancellation fixtures on native and WASIp3 profiles. The native
 `openssl-upstream` lane opts into `webcpp-openssl-tests=on`, which runs the full
 upstream `alltests` suite against the exact archive configuration before linking
-the consumer. The `openssl-upstream-msvc-14.3` and
+the consumer, but for `70-test_quic_radix.t` without threads, whose QUIC scripts
+fail there at random (`omitted_recipes()` of `tools/openssl/build.py` says why);
+they run with threads. webcpp does not use OpenSSL's QUIC yet: code that comes to
+use it without threads must first settle that gap of `SSL_poll()`. The `openssl-upstream-msvc-14.3` and
 `openssl-upstream-msvc-14.5` aliases select the matching Windows CI toolsets;
 real execution on the final Windows candidate remains a validation gate.
 OpenSSL's upstream harness is unavailable on WASIp3, and the integration
@@ -11048,7 +11051,8 @@ adopted. Chapter 5 rule 7's existing exact-archive exception stays in force.
   `docs/superpowers/plans/2026-11-03-asio-beast-closure.md`. Keep 0.1.0 in
   preparation until a separately authorized release.
 - **Upstream dependency test coverage.** Native `openssl-upstream` runs
-  upstream's full suite when `webcpp-openssl-tests=on`. WASIp3 cannot execute
+  upstream's full suite when `webcpp-openssl-tests=on`, less QUIC's scripts
+  without threads (`70-test_quic_radix.t`). WASIp3 cannot execute
   that upstream harness; real TLS/entropy integration is narrower evidence.
   This is an explicit remaining limit against chapter 5 rule 11, not a claim
   that the rule has been satisfied on WASI or an approved general exemption.
