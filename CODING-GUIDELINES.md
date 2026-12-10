@@ -1039,7 +1039,7 @@ pinned release until upstream fixes it, each changing only sources
 each under the licence of the files it changes (libdatachannel's MPL-2.0,
 usrsctp's BSD-3-Clause), and each an input of the configuration's key. A patch
 the sources hold already, or one that no longer applies, fails the build by
-name, so that it is removed or updated rather than skipped. They correct what
+name, so that it is removed or updated rather than skipped. Four correct what
 webcpp::webrtc's native tests met on 2026-11-23: two connection races,
 `dtls-mtu-before-incoming.patch` (the DTLS server answered a ClientHello kept
 before its start while its MTU was unset, and failed) and `sctp-init-once.patch`
@@ -1050,7 +1050,10 @@ forever for a cleanup that could not finish while usrsctp held an endpoint:
 leaves usrsctp initialized for the next runtime) and
 `usrsctp-iterator-restart.patch` (after a first cleanup, usrsctp's iterator
 thread exited as soon as it started, and an iterator queued later held its
-endpoint forever).
+endpoint forever). The fifth, `sctp-buffered-amount-callback.patch`,
+corrects the crash webcpp::webrtc's lifetime test met on 2026-12-10, a third
+race: destroying a connection freed the SCTP transport's buffered-amount
+callback while a thread sending the queued messages called it.
 
 The CA bundle is an authorized exception to the source-submodule rule: curl
 publishes dated PEM artifacts, preserved byte-for-byte with source URL, SHA-256,
@@ -8780,9 +8783,13 @@ trystero on it (built, trystero's branch `webrtc-backend`, in its
   implementation. The patches (2026-11-23, pending the owner's approval) correct
   two races of the pinned release that failed a native connection about once in
   300 runs under load, and two defects, of its SCTP cleanup and of its usrsctp,
-  that hung a process making a second runtime about once in 3000 runs on MSVC;
-  each is under the licence of the files it changes and is removed once upstream
-  carries its fix.
+  that hung a process making a second runtime about once in 3000 runs on MSVC.
+  A fifth (2026-12-10, approved by the owner as an explicit exception to the
+  rule that webcpp never modifies third-party code, chapter 5, rule 1, for that
+  one race) corrects a use after free that crashed a program destroying a
+  connection with messages still queued, about once in 100 runs of the lifetime
+  test on Linux. Each is under the licence of the files it changes and is
+  removed once upstream carries its fix.
   Source: `libraries/webrtc/openspec/changes/genesis/design.md` D16 (proposals).
 - **webcpp::webrtc knows nothing of xactor: an actor that needs a peer holds a
   `peer_connection` made on the executor its driver runs on, and turns each

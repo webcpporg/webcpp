@@ -152,6 +152,9 @@ class PatchTest(unittest.TestCase):
         sctp = connection[connection.index('PeerConnection::initSctpTransport() {'):]
         self.assertLess(sctp.index('std::lock_guard lock(mSctpTransportInitMutex);'),
                         sctp.index('std::atomic_load(&mSctpTransport)'))
+        transport = (self.staged / 'src/impl/sctptransport.hpp').read_text()
+        self.assertIn('\tsynchronized_callback<uint16_t, size_t> mBufferedAmountCallback;\n',
+                      transport)
         iterator = (self.staged / 'deps/usrsctp/usrsctplib/netinet/sctp_bsd_addr.c').read_text()
         startup = iterator[iterator.index('sctp_startup_iterator(void)'):]
         self.assertLess(startup.index('sctp_it_ctl.iterator_flags = 0;'),
