@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -204,20 +205,43 @@ class EnvironmentTest(unittest.TestCase):
         self.assertIn('inputs.prepare-environment != true', caller)
         self.assertIn('uses: ./.github/workflows/prepare-environments.yml', caller)
 
-    def test_chrome_remains_on_the_official_download_path(self) -> None:
-        result = self.run_cli('restore-tool', '--tool', 'chrome', '--variant', 'chrome',
-                              '--cache', str(self.cache))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('official', result.stdout)
-        self.assertFalse(self.log.exists())
-        self.env.update(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REPOSITORY='webcpporg/webcpp',
-                        WEBCPP_PREPARE_ENVIRONMENT='1', GITHUB_SHA='b' * 40)
-        result = self.run_cli('publish', '--tool', 'chrome', '--variant', 'chrome',
-                              '--cache', str(self.cache),
-                              '--out', str(self.root / 'candidate.json'))
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('not published', result.stderr)
-        self.assertFalse(self.log.exists())
+    def test_browsers_remain_on_the_official_download_path(self) -> None:
+        for tool, variant, name in (('chrome', 'chrome', 'Chrome'), ('firefox', '', 'Firefox')):
+            with self.subTest(tool=tool):
+                selection = ('--tool', tool, '--variant', variant, '--cache', str(self.cache))
+                result = self.run_cli('restore-tool', *selection)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f'{name} uses its official download', result.stdout)
+                self.assertFalse(self.log.exists())
+                self.env.update(GITHUB_EVENT_NAME='workflow_dispatch',
+                                GITHUB_REPOSITORY='webcpporg/webcpp',
+                                WEBCPP_PREPARE_ENVIRONMENT='1', GITHUB_SHA='b' * 40)
+                result = self.run_cli('publish', *selection,
+                                      '--out', str(self.root / 'candidate.json'))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f'{name} binaries are not published', result.stderr)
+                self.assertFalse(self.log.exists())
+
+    def test_manifest_promotion_expects_no_browser(self) -> None:
+        directory = self.root / 'candidates'
+        directory.mkdir()
+        output = self.root / 'promoted.json'
+        result = self.run_cli('merge', '--directory', str(directory), '--out', str(output))
+        self.assertIn('wasi-sdk-linux-x64', result.stderr)
+        for browser in ('chrome', 'firefox'):
+            self.assertNotIn(browser, result.stderr)
+
+    def test_every_action_s_archives_are_a_tool_this_restores(self) -> None:
+        tools = {tool for action in (HERE / 'actions').glob('*/action.yml')
+                 if 'uses: ./tools/ci/actions/tool-archives' in action.read_text()
+                 for tool in re.findall(r'^ +tool: ([a-z-]+)$', action.read_text(), re.MULTILINE)}
+        self.assertIn('wasi-sdk', tools)
+        self.assertIn('firefox', tools)
+        for tool in sorted(tools):
+            with self.subTest(tool=tool):
+                variant = 'chrome' if tool == 'chrome' else ''
+                result = self.run_cli('recipe', '--tool', tool, '--variant', variant)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_native_publication_smokes_before_push_and_records_digest(self) -> None:
         self.env.update(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REPOSITORY='webcpporg/webcpp',
