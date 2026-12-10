@@ -7905,10 +7905,11 @@ Asio's first library-main CI and the final joint candidate remain separate gates
 - **The limit counts every handler completed by `poll_one` or `run_one` in
   the same turn, and is no time budget.** At most `max_handlers_per_turn`
   handlers run between explicit cooperative yields. Only that yield resets
-  the budget: a wait can suspend only to microtasks, so resetting after each
-  wait can starve browser events and worker proxy messages. A blocking wait
-  may give the host an earlier opportunity to run, and a long handler is never
-  interrupted. Stop, expiry and exhaustion of work still return before a yield.
+  the budget: a wait for a timer that has already expired suspends only to
+  microtasks, so resetting after each wait can starve browser events and
+  worker proxy messages. A blocking wait may give the host an earlier
+  opportunity to run, and a long handler is never interrupted. Stop, expiry
+  and exhaustion of work still return before a yield.
   Source: `doc/run.adoc`, `test/turn_limit_test.cpp` (asio).
 - **The browser lane stops the work for the owner's decision when a turn's
   95th percentile exceeds 8 ms in any of three runs, and its driver fails when
@@ -8123,6 +8124,17 @@ Asio's first library-main CI and the final joint candidate remain separate gates
   holds the reactor's one `setTimeout`, of at most 300 s, and schedules nothing else.
   Its code resumes when the browser delivers an event, never by polling.
   Source: `genesis/specs/asio/spec.md`, Timers and Browser (proposals).
+- **On Emscripten an `io_context` sleeps whole milliseconds, rounded up, through
+  a timer queue of its own that holds no timer (`detail::browser_waits`).**
+  Emscripten 6.0.11's `select` rounds a wait down to `poll`'s milliseconds, so
+  one under 1 ms polled over and over, 2,000 times for a 1 ms timer in release,
+  and the page's event loop never turned. The owner approved the fix on
+  2026-12-10. The reactor asks its queues in turn, and the first added answers
+  last, so that no link flag, no edit of the generated backend and no change to
+  a program's own `select` is needed, where `-Wl,--wrap=select` would have been
+  a breaking change and would have changed every program's `select`.
+  Source: `doc/timers.adoc`, `include/webcpp/asio/detail/browser_waits.hpp`
+  (asio).
 - **`async_await(executor, promise, token)` and
   `async_wait_event(executor, target, type, token)` initiate through
   `async_initiate` as bridge registrations: the settlement or the event posts
