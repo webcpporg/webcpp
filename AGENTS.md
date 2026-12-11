@@ -79,7 +79,7 @@ for web developers and for AI developers (`CODING-GUIDELINES.md` chapter 16).
 | codecs | one contract for converting bytes and values to text and back, and any data through streams; eight formats (hex, base32, z-base-32, base58, base64, bech32, percent, RFC 7468's armor); header-only, percent over Boost.URL; webcpp's own | native, wasip2, wasip3, emscripten; its own lanes `constant-time` and `fuzz` | a submodule at `libs/codecs`; depends on config and secure, percent also on Boost.URL |
 | cbor | Native CBOR encoding, incremental events and borrowed views, with optional codecs and DOM adapters; webcpp's own | native, emscripten, wasip2, wasip3 | a submodule at `libs/cbor`; core depends on config and Boost headers |
 | config | webcpp's configuration, which every library includes first: the target, exceptions and webcpp's version, as Boost.Config is Boost's; webcpp's own | native, wasip2, wasip3, emscripten | a submodule at `libs/config` |
-| crypto | AES-GCM, the AES block cipher, random_device and secp256k1 over C libraries built from source (BearSSL, OpenSSL, libsecp256k1, ctaes), webcpp's own | native, wasip2, wasip3, emscripten (OpenSSL not on emscripten); its own lane `c-suites` | a submodule at `libs/crypto`; depends on hash and secure |
+| crypto | AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, P-256, secp256k1, HPKE, the AES block cipher and random_device over C libraries built from source (BearSSL, OpenSSL, libsodium, libsecp256k1, ctaes), and on Emscripten the browser's WebCrypto as the backend `backends::browser`, webcpp's own | native, wasip2, wasip3, emscripten (OpenSSL not on emscripten); its own lanes `c-suites`, `constant-time`, `fuzz`, `sizes`, `asyncify` and `browser` | a submodule at `libs/crypto`; depends on codecs, hash and secure, and `/webcpp/crypto//browser` on asio |
 | hash | hashing and key derivation: Boost.Hash2's algorithms by alias, Keccak-256, BLAKE3, HKDF, PBKDF2, Argon2 and scrypt over C backends (XKCP, BLAKE3, libsodium, BearSSL, OpenSSL, Botan) and a browser backend; a wrapper | native, wasip2, wasip3, emscripten (by backend); its own lane `c-suites` | a submodule at `libs/hash`; depends on config and secure |
 | secure | the side-channel and secret-in-memory primitives crypto, hash and codecs share (the DIT timing guard, `erase_secret`, `secret<N>`, `constant_time_equal`, `declassify` and constant-time building blocks); no algorithm; webcpp's own | native, wasip2, wasip3, emscripten; its own lane `constant-time` | a submodule at `libs/secure`; header-only, depends on config alone |
 | xactor | a deterministic actor system, webcpp's own | native, wasip2, wasip3 (`xactor_asio` native only) | a submodule at `libs/xactor`; the model for every port |
@@ -1018,8 +1018,8 @@ links dynamically needs it: on emscripten one linked with `-sMAIN_MODULE`, whose
 objects take a function's address in the ordinary way, as JavaScript exception
 handling's `invoke_*` do under Asyncify, which wasm-ld refuses otherwise;
 natively a shared library or a position-independent executable. A program asks
-for it with the requirement `<webcpp-position-independent>on`. Its default adds
-nothing.
+for it with the requirement `<webcpp-position-independent>on`, as crypto's
+`browser_main_module` does. Its default adds nothing.
 
 **A test under node ends as its main ends.** Every program that node runs,
 `webcpp.run`'s, `webcpp.run-fail`'s and `webcpp.example`'s, links

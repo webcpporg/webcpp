@@ -63,8 +63,12 @@ def test_native_upstream_suite_checks_the_consumed_archives(root: Path) -> None:
         assert 'no-tests' not in config['configure'], config
         assert 'no-apps' not in config['configure'], config
         assert 'All tests successful.' in log, log[-3000:]
+        # Without threads, QUIC's scripts are left out (omitted_recipes() of
+        # tools/openssl/build.py).
+        omitted = ['70-test_quic_radix.t'] if config['threading'] == 'single' else []
+        assert proof['omitted'] == omitted, proof
         for recipe in (root / 'third_party/libs/openssl/test/recipes').glob('*.t'):
-            assert recipe.name in log, recipe.name
+            assert (recipe.name in log) == (recipe.name not in omitted), recipe.name
         assert proof['sha256'] == config['sha256'], proof
         for name, digest in proof['sha256'].items():
             assert hashlib.sha256((path.parent / name).read_bytes()).hexdigest() == digest

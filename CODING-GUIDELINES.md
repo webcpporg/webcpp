@@ -1039,7 +1039,7 @@ pinned release until upstream fixes it, each changing only sources
 each under the licence of the files it changes (libdatachannel's MPL-2.0,
 usrsctp's BSD-3-Clause), and each an input of the configuration's key. A patch
 the sources hold already, or one that no longer applies, fails the build by
-name, so that it is removed or updated rather than skipped. They correct what
+name, so that it is removed or updated rather than skipped. Four correct what
 webcpp::webrtc's native tests met on 2026-11-23: two connection races,
 `dtls-mtu-before-incoming.patch` (the DTLS server answered a ClientHello kept
 before its start while its MTU was unset, and failed) and `sctp-init-once.patch`
@@ -1050,7 +1050,10 @@ forever for a cleanup that could not finish while usrsctp held an endpoint:
 leaves usrsctp initialized for the next runtime) and
 `usrsctp-iterator-restart.patch` (after a first cleanup, usrsctp's iterator
 thread exited as soon as it started, and an iterator queued later held its
-endpoint forever).
+endpoint forever). The fifth, `sctp-buffered-amount-callback.patch`,
+corrects the crash webcpp::webrtc's lifetime test met on 2026-12-10, a third
+race: destroying a connection freed the SCTP transport's buffered-amount
+callback while a thread sending the queued messages called it.
 
 The CA bundle is an authorized exception to the source-submodule rule: curl
 publishes dated PEM artifacts, preserved byte-for-byte with source URL, SHA-256,
@@ -7051,9 +7054,12 @@ since that change); what is decided and not built is in chapter 17.
   Source: `libraries/crypto/openspec/changes/uniform-types/design.md` owner
   decision 13, D11, owner decision 14, D12 (proposals).
 - **Hashing and HMAC stay with Boost.Hash2, and HKDF, when a program needs
-  it, is written on `boost::hash2::hmac`; every call is synchronous, and
-  WebCrypto is not a backend.** The owner's amendment C1 of 2026-10-10; with C
-  code on every target nothing waits.
+  it, is written on `boost::hash2::hmac`; every call is synchronous on the
+  native backends, and WebCrypto is a backend only where a program names it
+  in the type.** The owner's amendment C1 of 2026-10-10; with C code on every
+  target nothing waits. After 0.1 the browser-backend change made WebCrypto a
+  backend of its own on Emscripten, `backends::browser`, named in the type and
+  never a family's default (chapter 17).
   Source: `libraries/crypto/openspec/changes/genesis/reference/spec.md`
   sections 1.1 and 1.2 (proposals).
 
@@ -7860,6 +7866,19 @@ Asio's first library-main CI and the final joint candidate remain separate gates
 
 **The run family and the turn limit.**
 
+- **On Emscripten the run family runs only on its entry stack alone: called
+  from an export while `main` or another export is suspended or runs below it,
+  it is refused (an assertion, else no handler run), since the module's entry
+  stacks share one C stack in linear memory, which neither JSPI nor Asyncify
+  switches.** An export that suspended above a suspended `main` had its frames
+  overwritten once `main` resumed first. The JavaScript library
+  `src/browser/entry_stacks.js` answers through the `noexcept` import
+  `webcpp_asio_entry_stack_alone`, which never throws into C++: where its
+  Emscripten lacks what it reads, it says so once and refuses the run.
+  webcpp::crypto's synchronous browser forms ask the same of their own
+  detector (chapter 17).
+  Source: `doc/run.adoc`, `src/browser/entry_stacks.js`,
+  `test/suspended_entry_test.cpp` (asio).
 - **On Emscripten the six members of the run family hide the backend's and compose
   `poll_one` and `run_one`: a turn of ready handlers, a return if stopped or
   expired, a yield if the turn reached the limit, else one `run_one` whose
@@ -8511,7 +8530,10 @@ The `tls-integration` own lane drives real TLS, embedded trust, Cobalt state and
 cancellation fixtures on native and WASIp3 profiles. The native
 `openssl-upstream` lane opts into `webcpp-openssl-tests=on`, which runs the full
 upstream `alltests` suite against the exact archive configuration before linking
-the consumer. The `openssl-upstream-msvc-14.3` and
+the consumer, but for `70-test_quic_radix.t` without threads, whose QUIC scripts
+fail there at random (`omitted_recipes()` of `tools/openssl/build.py` says why);
+they run with threads. webcpp does not use OpenSSL's QUIC yet: code that comes to
+use it without threads must first settle that gap of `SSL_poll()`. The `openssl-upstream-msvc-14.3` and
 `openssl-upstream-msvc-14.5` aliases select the matching Windows CI toolsets;
 real execution on the final Windows candidate remains a validation gate.
 OpenSSL's upstream harness is unavailable on WASIp3, and the integration
@@ -8792,9 +8814,13 @@ trystero on it (built, trystero's branch `webrtc-backend`, in its
   implementation. The patches (2026-11-23, pending the owner's approval) correct
   two races of the pinned release that failed a native connection about once in
   300 runs under load, and two defects, of its SCTP cleanup and of its usrsctp,
-  that hung a process making a second runtime about once in 3000 runs on MSVC;
-  each is under the licence of the files it changes and is removed once upstream
-  carries its fix.
+  that hung a process making a second runtime about once in 3000 runs on MSVC.
+  A fifth (2026-12-10, approved by the owner as an explicit exception to the
+  rule that webcpp never modifies third-party code, chapter 5, rule 1, for that
+  one race) corrects a use after free that crashed a program destroying a
+  connection with messages still queued, about once in 100 runs of the lifetime
+  test on Linux. Each is under the licence of the files it changes and is
+  removed once upstream carries its fix.
   Source: `libraries/webrtc/openspec/changes/genesis/design.md` D16 (proposals).
 - **webcpp::webrtc knows nothing of xactor: an actor that needs a peer holds a
   `peer_connection` made on the executor its driver runs on, and turns each
@@ -8900,9 +8926,10 @@ What webcpp does not have yet, and the chapters that mention it:
   webcpp::asio (chapter 15's trystero entry). Authenticated encryption and
   randomness are webcpp::crypto's, and the relays' WebSockets Beast's.
   Trystero can then retain its protocol over those shared facilities.
-- **crypto after 0.1** (chapter 17): the browser lane, the CI's nightly
-  level, NIST CAVP's vectors and Botan; the raw ChaCha20 and Poly1305 are
-  built, not merged. Its constant-time lane, its sizes and throughput, and
+- **crypto after 0.1** (chapter 17): the CI's nightly level, NIST CAVP's
+  vectors and Botan; the raw ChaCha20 and Poly1305, and the browser's WebCrypto
+  as a backend with its lanes `asyncify` and `browser`, are merged.
+  Its constant-time lane, its sizes and throughput, and
   ChaCha20-Poly1305 merged with the foundation's increment 1, and its key
   formats on codecs with the formats change.
 - **The libraries web developers use most,** brought to C++: a JavaScript
@@ -8963,13 +8990,13 @@ The proposals the owner accepted whose decisions are not yet in chapter 14 or
 15, each with its decisions as decided and its heading saying how much of it the
 superproject's `main` holds: wasi's redesign and the site's increments 4 and 5
 are not built, codecs and secure are merged, crypto's foundation is merged in
-part, its formats change is merged with hash's Base58Check and its primitives
-change is built and not merged; hash is merged. While a proposal is open,
+part, its formats change is merged with hash's Base58Check, and its primitives
+and browser-backend changes are merged; hash is merged. While a proposal is open,
 its own `design.md` and specification hold it in full and rule over this
 summary; the change that builds it moves its decisions into chapter 14 or 15.
 Their conflicts with chapters 1 to 13 are in chapter 19.
 
-### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change merged; the primitives change built, not merged)
+### crypto, after 0.1 (genesis accepted 2026-10-11, foundation accepted 2026-11-14; the foundation's increments 1 and 2, increment 3's P-256 and increment 4's asynchronous family merged; the formats change merged; the primitives and browser-backend changes merged)
 
 The genesis's plan (`reference/plan.md`, revised on 2026-11-14) built version
 0.1 from its increments 1 and 2, and OpenSSL's memory option after it. The
@@ -9149,7 +9176,7 @@ Tasks 3.1 to 3.6, merged 2026-11-22).**
   D1 to D4 (proposals); `doc/use-cases/cryptocurrencies.adoc` (libs/hash).
 
 **The primitives change (branch `crypto/primitives` of the library and of
-the superproject; built, not merged).**
+the superproject; merged).**
 
 - **RFC 8439's raw ChaCha20 is `ciphers::chacha20<Backend>`, of the family
   `families::chacha20` and the template `ciphers::basic_chacha20`, in the
@@ -9191,6 +9218,64 @@ the superproject; built, not merged).**
   webcpp::hash's HKDF and HMAC. Throughput is not measured yet.
   Source: `libraries/crypto/openspec/changes/primitives/design.md` D9, D16
   and D17 (proposals); `doc/tables/sizes.json` (libs/crypto).
+
+**The browser-backend change (branch `crypto/browser-backend` of the library
+and of the superproject; merged).**
+
+- **On Emscripten the browser's WebCrypto is a backend of its own,
+  `backends::browser`, which a program names in the type and links with
+  `/webcpp/crypto//browser`; it is never a family's default (owner decisions
+  of 2026-11-23).** It has AES-GCM with 16- and 32-byte keys (24 a run-time
+  cell, which Chromium refuses), Ed25519, X25519, P-256's ECDSA and ECDH, and
+  HPKE's suites over them; what WebCrypto lacks keeps its native backends, and
+  naming the browser for it stops the build with a message naming them. Its
+  keys are non-extractable `CryptoKey`s, bound to the thread that made them
+  (`error::key_on_another_thread`); `exports_secret_keys_v` is false for it,
+  so `secret()` and the private encodes stop the build. A browser key needs
+  its family's native default line where the public key is computed in C++:
+  every P-256 key, and an Ed25519 or X25519 key made from its secret, by
+  `from_secret` or by decoding a private format, which is `from_secret`.
+  Source: `libraries/crypto/openspec/changes/browser-backend/design.md` D1,
+  D2, D6, D10, D12, D16 (proposals); `doc/browser.adoc` (libs/crypto).
+- **Each operation is one function of crypto's JavaScript library, whose
+  promise always fulfils with an envelope, and no JavaScript exception ever
+  crosses a C++ frame; the four forms differ only in how they wait.** The
+  synchronous forms suspend the WebAssembly stack (JSPI, or Asyncify through
+  webcpp::asio's variant); the `async_` forms await the promise through
+  webcpp::asio's `async_await` on an `io_context`'s executor; every import C++
+  calls is `noexcept` and catches what it could throw.
+  Source: `libraries/crypto/openspec/changes/browser-backend/design.md` D3,
+  D4, D9, R1, R2 (proposals).
+- **A synchronous form first asks whether the stack can suspend, as
+  webcpp::asio's run family asks whether its entry stack is alone (chapter
+  15), and refuses with `error::cannot_suspend` before reading its inputs
+  where it cannot: a static initializer, a plain export called from a
+  JavaScript event, an export called while `main` or another export is
+  suspended, an export called from JavaScript that a running one called
+  (under JSPI only an export listed for suspension; under Asyncify any), a
+  `main_thread_context` handler, a worker thread, and `main`'s stack of a
+  program linked with `-sMAIN_MODULE` under Asyncify.** The detector is a
+  JavaScript library of its own, `src/browser/suspension.js`, counting the
+  module's own activations; the module's entry stacks share one C stack,
+  which neither variant switches (R16). Three cases it cannot see are
+  documented, not guarded (R6): under JSPI a plain export called
+  synchronously from JavaScript that a running export called, which fails
+  with JSPI's `SuspendError`; under Asyncify a `dynCall_*` export that
+  JavaScript calls through a function pointer while another export runs;
+  and in both variants the window after a call that may suspend returns,
+  until its promise settles.
+  Source: `libraries/crypto/openspec/changes/browser-backend/design.md` D5,
+  R4 to R7, R16 (proposals); `doc/browser.adoc` (libs/crypto).
+- **crypto's own lanes `asyncify` and `browser` test it beyond node: every
+  browser test and the Cobalt test (`async_cobalt_test`) under Asyncify, the
+  deepest unwind of a synchronous call measured against half of the Asyncify
+  stack, and in Chromium, chrome-headless-shell and Firefox (Firefox in
+  Asyncify alone, on macOS through Playwright's pinned Linux image) an oracle
+  against the native backends on Wycheproof's files and seeded random inputs,
+  the audio worklet's refusals and a throughput page.** The CI gives the lane browser the pinned Chrome and
+  the Firefox build its Playwright pins (`CHROME_LANES`, `FIREFOX_LANES`).
+  Source: `libraries/crypto/openspec/changes/browser-backend/design.md` D15,
+  R13 (proposals); `test/browser/Jamfile` (libs/crypto).
 
 **Constant time (increment 1, Task 14; merged).**
 
@@ -9241,7 +9326,7 @@ the superproject; built, not merged).**
   Source: `libraries/crypto/openspec/changes/foundation/design.md` D32 and
   `reference/plan.md` Task 11' (proposals).
 
-**The browser lane (plan Task 23).**
+**The browser lane (plan Task 23; merged with the browser-backend change, above).**
 
 - **WebCrypto in node and in Chrome is an outside oracle for AES-GCM, random
   messages under 16-byte IVs included.** Those are the IVs trystero exchanges
@@ -11060,7 +11145,8 @@ adopted. Chapter 5 rule 7's existing exact-archive exception stays in force.
   `docs/superpowers/plans/2026-11-03-asio-beast-closure.md`. Keep 0.1.0 in
   preparation until a separately authorized release.
 - **Upstream dependency test coverage.** Native `openssl-upstream` runs
-  upstream's full suite when `webcpp-openssl-tests=on`. WASIp3 cannot execute
+  upstream's full suite when `webcpp-openssl-tests=on`, less QUIC's scripts
+  without threads (`70-test_quic_radix.t`). WASIp3 cannot execute
   that upstream harness; real TLS/entropy integration is narrower evidence.
   This is an explicit remaining limit against chapter 5 rule 11, not a claim
   that the rule has been satisfied on WASI or an approved general exemption.

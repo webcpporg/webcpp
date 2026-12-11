@@ -1,0 +1,30 @@
+libdatachannel 0.24.6's SctpTransport keeps its buffered-amount callback in a plain std::function,
+where the transport's other two callbacks are synchronized. PeerConnection::closeTransports()
+clears it, through onBufferedAmount(nullptr), while a thread of the pool may be calling it from
+SctpTransport::flush(), once for each message of the send queue that goes out: that thread then
+runs a callable the first has freed. rtcDeletePeerConnection() provokes both at once, since it
+closes the connection, which queues flush() on the pool, and then destroys it, which runs
+closeTransports() on the calling thread: a program that destroys a connection with messages still
+waiting in libdatachannel's queue can crash. webcpp::webrtc's lifetime test, which floods a
+channel and destroys the connections, met it (2026-12-10): 33 of 2000 runs crashed on Linux arm64,
+36 of 2000 failed there under AddressSanitizer, and ThreadSanitizer reported the race in 5 of 10
+runs on macOS; with this patch none did. The patch makes the callback a synchronized_callback, as
+the other two are: calling it and clearing it lock the same mutex, so clearing it waits for the
+call in flight. Remove this file once the libdatachannel that tools/libdatachannel/pin.json pins
+synchronizes that callback: build.py then fails, saying so.
+
+This patch changes files of libdatachannel, which the Mozilla Public License 2.0 covers, and is
+itself under that licence.
+
+diff --git a/src/impl/sctptransport.hpp b/src/impl/sctptransport.hpp
+--- a/src/impl/sctptransport.hpp
++++ b/src/impl/sctptransport.hpp
+@@ -109,7 +109,7 @@ private:
+ 	Queue<message_ptr> mSendQueue;
+ 	bool mSendShutdown = false;
+ 	std::map<uint16_t, size_t> mBufferedAmount;
+-	amount_callback mBufferedAmountCallback;
++	synchronized_callback<uint16_t, size_t> mBufferedAmountCallback;
+ 
+ 	std::mutex mWriteMutex;
+ 	std::condition_variable mWrittenCondition;

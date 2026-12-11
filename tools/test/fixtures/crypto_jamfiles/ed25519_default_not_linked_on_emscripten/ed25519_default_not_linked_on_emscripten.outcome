@@ -5,12 +5,13 @@
 # https://www.boost.org/LICENSE_1_0.txt)
 
 # The compiler's line of the refusal starts with the header's path on the machine, so the message is
-# a contains: line. wasip2 and wasip3 have the same message in a compile-diagnostic
-# (test/messages/ed25519_default_not_linked); compile-diagnostic is clang's and skips Emscripten, so
-# this fixture is the Emscripten one.
+# a contains: line. Here the browser's backend has the family too, and does not replace the
+# default, which the list says; wasip2 and wasip3, where the default is the one backend, have
+# their message in a compile-diagnostic (test/messages/ed25519_default_not_linked), which is
+# clang's and skips Emscripten, so this fixture is the Emscripten one.
 [all]
 targets: emscripten
 build: fails
 # tag::messages[]
-contains: webcpp::crypto: Ed25519's default backend on this target is libsodium, which is not linked, and the one backend that has it there. Add /webcpp/crypto//ed25519-default, the default's library on every target, to the program's Jamfile, as in: exe app : app.cpp /webcpp/crypto//crypto /webcpp/crypto//ed25519-default ; (without b2: define WEBCPP_CRYPTO_HAS_SODIUM=1 and link libsodium built with webcpp's src/canary_sodium.c)
+contains: webcpp::crypto: Ed25519's default backend on this target is libsodium, which is not linked, and no other backend there replaces it. Add /webcpp/crypto//ed25519-default, the default's library on every target, to the program's Jamfile, as in: exe app : app.cpp /webcpp/crypto//crypto /webcpp/crypto//ed25519-default ; The backends that have it: sodium (native, wasip2, wasip3, emscripten), browser (emscripten, at run time). (without b2: define WEBCPP_CRYPTO_HAS_SODIUM=1 and link libsodium built with webcpp's src/canary_sodium.c)
 # end::messages[]
