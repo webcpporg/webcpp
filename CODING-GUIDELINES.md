@@ -8143,16 +8143,20 @@ Asio's first library-main CI and the final joint candidate remain separate gates
   holds the reactor's one `setTimeout`, of at most 300 s, and schedules nothing else.
   Its code resumes when the browser delivers an event, never by polling.
   Source: `genesis/specs/asio/spec.md`, Timers and Browser (proposals).
-- **On Emscripten an `io_context` sleeps whole milliseconds, rounded up, through
-  a timer queue of its own that holds no timer (`detail::browser_waits`).**
-  Emscripten 6.0.11's `select` rounds a wait down to `poll`'s milliseconds, so
-  one under 1 ms polled over and over, 2,000 times for a 1 ms timer in release,
-  and the page's event loop never turned. The owner approved the fix on
-  2026-12-10. The reactor asks its queues in turn, and the first added answers
-  last, so that no link flag, no edit of the generated backend and no change to
-  a program's own `select` is needed, where `-Wl,--wrap=select` would have been
-  a breaking change and would have changed every program's `select`.
-  Source: `doc/timers.adoc`, `include/webcpp/asio/detail/browser_waits.hpp`
+- **On Emscripten every context sleeps whole milliseconds, rounded up: the
+  reactor each one gets (`detail::browser_reactor`) holds a timer queue with no
+  timer.** Emscripten 6.0.11's `select` rounds a wait down to `poll`'s
+  milliseconds, so one under 1 ms polled over and over, 2,000 times for a 1 ms
+  timer in release, and the event loop never turned. The owner approved the fix
+  on 2026-12-10, for `io_context`, and on 2026-12-11 for every context:
+  `thread_pool`, `system_context`, the backend's own `io_context` and
+  `cobalt::thread` reach their reactor through the backend's public
+  `use_service`, which asio's headers specialize, so that no generated file is
+  edited and no type changes. The reactor asks its queues in turn, and the
+  first added answers last, so that no link flag and no change to a program's
+  own `select` is needed, where `-Wl,--wrap=select` would have been a breaking
+  change and would have changed every program's `select`.
+  Source: `doc/timers.adoc`, `include/webcpp/asio/detail/browser_reactor.hpp`
   (asio).
 - **`async_await(executor, promise, token)` and
   `async_wait_event(executor, target, type, token)` initiate through
