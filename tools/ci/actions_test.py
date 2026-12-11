@@ -76,6 +76,7 @@ from pathlib import Path
 
 CI = Path(__file__).resolve().parent
 DOWNLOAD = CI / 'download.sh'
+APT_INSTALL = CI / 'apt-install.sh'
 BOOST = CI / 'actions/boost/install.sh'
 WIT_BINDGEN = CI / 'actions/wit-bindgen/install.sh'
 WASMTIME = CI / 'actions/wasmtime/install.sh'
@@ -586,6 +587,7 @@ def place_helpers(scratch: Path) -> None:
     """tools/ci/helpers.sh in the scratch superproject, where every action sources it."""
     (scratch / 'tools/ci').mkdir(parents=True, exist_ok=True)
     shutil.copy2(HELPERS, scratch / 'tools/ci/helpers.sh')
+    shutil.copy2(APT_INSTALL, scratch / 'tools/ci/apt-install.sh')
 
 
 def serving_tree(scratch: Path, action: str, script: Path, archives: dict[str, Path]) -> Path:
@@ -1563,7 +1565,7 @@ def test_firefox_installs_playwright_s_pinned_build(scratch: Path) -> None:
         assert downloads(root) == [(url, digest)], downloads(root)
         assert logged(root) == [
             'sudo apt-get -o Acquire::Retries=5 -o APT::Update::Error-Mode=any update',
-            'sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends '
+            'sudo apt-get -o Acquire::Retries=5 install --yes --no-install-recommends '
             f'{FIREFOX_PACKAGES}'], logged(root)
         assert 'install-deps' not in FIREFOX.read_text()
         assert not stale.exists() and list((root / 'temp').iterdir()) == []
@@ -1573,6 +1575,33 @@ def test_firefox_installs_playwright_s_pinned_build(scratch: Path) -> None:
                              check=False)
         assert (ran.returncode, ran.stdout) == (0, 'firefox -headless\n'), ran
         assert 'Firefox 1511 of Playwright 1.59.0' in result.stdout, result.stdout
+
+
+def test_apt_install_reads_the_distribution_s_sources_alone(scratch: Path) -> None:
+    # The runner's list of Microsoft's repository, which answered 403 on 2026-12-11 and failed every
+    # update, is taken out before the update; another list stays; the update fails rather than go
+    # on with partial lists, every download is retried, and a call without packages is refused.
+    sources = scratch / 'sources.list.d'
+    sources.mkdir()
+    (sources / 'microsoft-prod.list').write_text(
+        'deb [arch=amd64] https://packages.microsoft.com/ubuntu/24.04/prod noble main\n')
+    ubuntu = sources / 'ubuntu.sources'
+    ubuntu.write_text('Types: deb\nURIs: http://archive.ubuntu.com/ubuntu/\n')
+    removing_sudo = ('#!/bin/sh\necho "sudo $*" >> "$STAND_IN_LOG"\n'
+                     'if [ "$1" = rm ]; then shift; exec rm "$@"; fi\n')
+    runner = dependency_runner(scratch, 'Linux', 'X64',
+                               stand_ins(scratch, {'sudo': removing_sudo}))
+    runner = {**runner, 'WEBCPP_APT_SOURCES': str(sources)}
+    result = dependency_step(scratch, APT_INSTALL, runner, 'valgrind', 'llvm-18')
+    assert result.returncode == 0, (result.returncode, result.stderr)
+    assert logged(scratch) == [
+        f'sudo rm -f {sources}/microsoft-prod.list',
+        'sudo apt-get -o Acquire::Retries=5 -o APT::Update::Error-Mode=any update',
+        'sudo apt-get -o Acquire::Retries=5 install --yes --no-install-recommends valgrind llvm-18'
+    ], logged(scratch)
+    assert sorted(path.name for path in sources.iterdir()) == ['ubuntu.sources']
+    refused = dependency_step(scratch, APT_INSTALL, runner)
+    assert refused.returncode == 2 and 'no package given' in refused.stderr, refused
 
 
 def test_firefox_refuses_a_build_it_does_not_pin_or_a_runner_it_has_none_for(
@@ -1819,6 +1848,7 @@ CASES: list[Callable[[Path], None]] = [
     test_chrome_installs_the_pinned_headless_shell,
     test_chrome_installs_full_chrome_for_isolated_certificate_trust,
     test_chrome_refuses_a_shell_it_does_not_pin_or_a_runner_it_has_none_for,
+    test_apt_install_reads_the_distribution_s_sources_alone,
     test_firefox_installs_playwright_s_pinned_build,
     test_firefox_refuses_a_build_it_does_not_pin_or_a_runner_it_has_none_for,
 ]
