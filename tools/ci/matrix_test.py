@@ -1436,8 +1436,7 @@ def test_an_own_lane_installs_its_packages(root):
     installs = [step for step in steps if 'matrix.apt' in step]
     assert len(installs) == 1, installs
     assert "if: runner.os == 'Linux' && join(matrix.apt, ' ') != ''\n" in installs[0], installs
-    assert ("install --yes --no-install-recommends ${{ join(matrix.apt, ' ') }}"
-            in installs[0]), installs
+    assert "bash tools/ci/apt-install.sh ${{ join(matrix.apt, ' ') }}" in installs[0], installs
     assert steps.index(installs[0]) < next(index for index, step in enumerate(steps)
                                            if 'matrix.py own-lane' in step), steps
 
@@ -1454,21 +1453,24 @@ def test_the_lint_installs_the_own_lanes_packages(root):
     steps = job_steps(workflow_jobs()['lint'])
     installs = [step for step in steps if '$(python3 tools/ci/matrix.py lint-packages)' in step]
     assert len(installs) == 1, installs
-    assert 'install --yes --no-install-recommends' in installs[0], installs
+    assert 'bash tools/ci/apt-install.sh $(' in installs[0], installs
     assert steps.index(installs[0]) < next(index for index, step in enumerate(steps)
                                            if 'tools/lint/lint.sh' in step), steps
 
 
 def test_every_apt_get_of_the_workflow_retries(_):
     # A runner's apt mirror answers some requests with a transient error, as the container's
-    # snapshot does (test_container_apt_get_retries_transient_failures): every apt-get of
-    # library.yml retries a failed download, and its update fails rather than go on with
-    # partial lists.
+    # snapshot does (test_container_apt_get_retries_transient_failures): library.yml installs
+    # through tools/ci/apt-install.sh alone, whose every download is retried and whose update fails
+    # rather than go on with partial lists (tools/ci/actions_test.py holds what it runs).
     workflow = (matrix.ROOT / '.github/workflows/library.yml').read_text()
     code = ''.join(line for line in workflow.splitlines(keepends=True)
                    if not line.lstrip().startswith('#'))
-    calls = re.findall(r'apt-get[^\n]*', code)
-    assert len(calls) == 6, calls
+    assert re.findall(r'apt-get[^\n]*', code) == [], code
+    assert len(re.findall(r'bash tools/ci/apt-install\.sh ', code)) == 3, code
+    script = (matrix.ROOT / 'tools/ci/apt-install.sh').read_text()
+    calls = re.findall(r'apt-get[^\n]*', script)
+    assert len(calls) == 2, calls
     for call in calls:
         assert APT_RETRIES in call, call
         if re.search(r'\bupdate\b', call):

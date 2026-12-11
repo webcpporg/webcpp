@@ -57,10 +57,8 @@ program="$(cd .local/firefox && pwd -P)/firefox/firefox"
     rm -rf .local/firefox
     exit 1
 }
-# A mirror's transient error is retried, and an index that cannot be fetched fails the step.
-sudo apt-get -o Acquire::Retries=5 -o APT::Update::Error-Mode=any update
 # shellcheck disable=SC2086 # one word per package
-sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends ${packages}
+bash "${here}/../../apt-install.sh" ${packages}
 printf 'FIREFOX=%s\n' "${program}" >> "${GITHUB_ENV}"
 printf 'install.sh: Firefox %s of Playwright %s, FIREFOX=%s\n' "${revision}" "${playwright}" \
     "${program}"
