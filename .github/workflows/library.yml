@@ -588,9 +588,11 @@ jobs:
     # alike, each 1.2 to 1.7 times its own runner's database. A runner one in eight times
     # runs at half that speed, the database in 26 minutes, so its shard took 67 to 72 minutes,
     # and over 60 cancelled Lint (5/8) and Lint (2/8). Twelve shards cut the slice by a third:
-    # such a runner's shard takes about 57 minutes, the others 30 to 40; 90 leaves a third
-    # spare for the slower runner and the files to come.
-    timeout-minutes: 90
+    # such a runner's shard took about 57 minutes, the others 30 to 40. As the files grew, main's
+    # 909ebcb, on 2026-12-10, took 46 to 61 on ten runners and 81 and 87 on two slow ones, and
+    # that day 90 cancelled a Lint (4/12) that passed when run again. 130 leaves the slow ones
+    # half as much again.
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:

@@ -1003,7 +1003,7 @@ update --init third_party/libs/<name>`; a build that needs none never looks.
 | `libdatachannel` | libdatachannel 0.24.6 at `6b1e2e620f1e37f0eafeee702eaea0043cb305fd`, with pinned libjuice, libsrtp, plog and usrsctp sources; static native archives built by upstream CMake through B2 against the same source-built OpenSSL, from a staged copy the patches of `tools/libdatachannel/patches` correct | MPL-2.0 and the nested dependencies' own licences |
 | `nativejson-benchmark` | Milo Yip's nativejson-benchmark at `478d572` (2022-10-28), test data: document's benchmarks (`libs/document/bench`) read its `data/canada.json`, `data/citm_catalog.json` and `data/twitter.json` at run time under the directory its define `WEBCPP_TEST_NATIVEJSON_BENCHMARK` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when one of them changes; its own submodules are never checked out | MIT |
 | `nip44` | paulmillr/nip44 at `671a1f04` (2024-12-04), shallow, test data: crypto's tests read `nip44.vectors.json`, NIP-44 version 2's vectors, whose SHA-256 NIP-44's text states, at run time under the directory its define `WEBCPP_TEST_NIP44` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | public domain (the Unlicense of its JavaScript implementation, whose copy of the file is the same bytes) |
-| `openssl` | OpenSSL 3.5.9 at `45e844fa2a14ec92d146bd8f5778ac130b6625fb`; static libssl/libcrypto and matching generated headers, built by upstream Configure/Make through B2 for native Clang/GCC/MSVC, WASIp2 single and WASIp3 single/cooperative | Apache-2.0 |
+| `openssl` | OpenSSL 3.5.10 at `938b2b47eb2a7c2d12fd0f23aa14b560249883ca`; static libssl/libcrypto and matching generated headers, built by upstream Configure/Make through B2 for native Clang/GCC/MSVC, WASIp2 single and WASIp3 single/cooperative | Apache-2.0 |
 | `secp256k1` | libsecp256k1 v0.8.0 at `6e2c8bc`; a static library built file by file by `third_party/Jamfile` (`src/secp256k1.c` and its two precomputed tables, every module on) with webcpp::crypto's canary, on every target; its tables by `webcpp-secp256k1-tables` (`auto`: small on Emscripten, large elsewhere); `WEBCPP_CRYPTO_HAS_SECP256K1=1` | MIT |
 | `sodium` | libsodium 1.0.22 at `77e1ce5`, the submodule `third_party/libs/libsodium`; a static library built file by file by `third_party/Jamfile` (every `.c` of `src/libsodium/`, no assembly, the defines libsodium's configure finds on each target, upstream's `builds/msvc/version.h` copied into the build directory) with webcpp::hash's canary and webcpp::crypto's (`libs/crypto/src/canary_sodium.c`, configuration `portable`), on every target; `WEBCPP_HASH_HAS_SODIUM=1` and `WEBCPP_CRYPTO_HAS_SODIUM=1`; `sodium-test-config` gives a program its private headers and test defines; shared with webcpp::crypto | ISC |
 | `sodium_vectors` | libsodium's own tests' expected outputs, `test/default/*.exp` of the submodule `third_party/libs/libsodium` at `77e1ce5`, test data: hash's tests read `generichash3.exp`, `kdf.exp`, `pwhash_argon2i.exp`, `shorthash.exp` and `siphashx24.exp` at run time under the directory its define `WEBCPP_TEST_SODIUM_VECTORS` gives, on every target (wasmtime is given it, `webcpp.data`), and run again when it changes | ISC |
@@ -7428,7 +7428,7 @@ since that change); what is decided and not built is in chapter 17.
   x86-64.
   Source: `include/webcpp/crypto/backends/bearssl.hpp`,
   `test/agreement_gcm_portable_test.cpp` (libs/crypto).
-- **OpenSSL is the superproject's source-built OpenSSL 3.5.9, static,
+- **OpenSSL is the superproject's source-built OpenSSL 3.5.10, static,
   through crypto's alias `/webcpp/crypto//openssl`, which on native, wasip2
   and wasip3 links `/webcpp/third_party//openssl` and defines
   `WEBCPP_CRYPTO_HAS_OPENSSL=1`, and on Emscripten stops the compile with a
@@ -7924,10 +7924,11 @@ Asio's first library-main CI and the final joint candidate remain separate gates
 - **The limit counts every handler completed by `poll_one` or `run_one` in
   the same turn, and is no time budget.** At most `max_handlers_per_turn`
   handlers run between explicit cooperative yields. Only that yield resets
-  the budget: a wait can suspend only to microtasks, so resetting after each
-  wait can starve browser events and worker proxy messages. A blocking wait
-  may give the host an earlier opportunity to run, and a long handler is never
-  interrupted. Stop, expiry and exhaustion of work still return before a yield.
+  the budget: a wait for a timer that has already expired suspends only to
+  microtasks, so resetting after each wait can starve browser events and
+  worker proxy messages. A blocking wait may give the host an earlier
+  opportunity to run, and a long handler is never interrupted. Stop, expiry
+  and exhaustion of work still return before a yield.
   Source: `doc/run.adoc`, `test/turn_limit_test.cpp` (asio).
 - **The browser lane stops the work for the owner's decision when a turn's
   95th percentile exceeds 8 ms in any of three runs, and its driver fails when
@@ -8142,6 +8143,17 @@ Asio's first library-main CI and the final joint candidate remain separate gates
   holds the reactor's one `setTimeout`, of at most 300 s, and schedules nothing else.
   Its code resumes when the browser delivers an event, never by polling.
   Source: `genesis/specs/asio/spec.md`, Timers and Browser (proposals).
+- **On Emscripten an `io_context` sleeps whole milliseconds, rounded up, through
+  a timer queue of its own that holds no timer (`detail::browser_waits`).**
+  Emscripten 6.0.11's `select` rounds a wait down to `poll`'s milliseconds, so
+  one under 1 ms polled over and over, 2,000 times for a 1 ms timer in release,
+  and the page's event loop never turned. The owner approved the fix on
+  2026-12-10. The reactor asks its queues in turn, and the first added answers
+  last, so that no link flag, no edit of the generated backend and no change to
+  a program's own `select` is needed, where `-Wl,--wrap=select` would have been
+  a breaking change and would have changed every program's `select`.
+  Source: `doc/timers.adoc`, `include/webcpp/asio/detail/browser_waits.hpp`
+  (asio).
 - **`async_await(executor, promise, token)` and
   `async_wait_event(executor, target, type, token)` initiate through
   `async_initiate` as bridge registrations: the settlement or the event posts
@@ -8369,7 +8381,7 @@ The closure record distinguishes the baseline CI from validation of later change
   the driver verifies that outcome rather than assuming a native integer exit
   status is preserved by the component interface.
   Source: `test/cobalt_status_driver.mjs` (cobalt).
-- **OpenSSL 3.5.9 (`45e844f`) is a pinned, unmodified submodule at
+- **OpenSSL 3.5.10 (`938b2b4`) is a pinned, unmodified submodule at
   `third_party/libs/openssl`, built as static `libssl.a` and `libcrypto.a`
   with their generated headers by upstream Configure and `make build_libs`,
   driven by B2 as `/webcpp/third_party//openssl`, in a directory keyed by the
