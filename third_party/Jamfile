@@ -479,7 +479,7 @@ else
     # also links ctaes, resolve its AES symbols from Core first. A dependency
     # does not add ctaes or its public include path to a Hash consumer.
     local aes-order ;
-    if [ path.exists $(CRYPTO)/src/canary_ctaes.c ]
+    if [ path.exists [ path.native $(CRYPTO)/src/canary_ctaes.c ] ]
     {
         aes-order = <dependency>ctaes ;
     }
