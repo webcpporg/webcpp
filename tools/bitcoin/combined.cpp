@@ -32,6 +32,14 @@ int main() {
         !hash::digest_of<hash::digests::sha2_256, hash::backends::bitcoin_crypto>(digest, {}) ||
         digest.front() != 0xe3 || digest.back() != 0x55)
         return 1;
+    // Exercise MuHash arithmetic even when the linker drops unused sections.
+    auto const identity = accumulator->digest();
+    accumulator->insert(input);
+    if (accumulator->digest() == identity)
+        return 1;
+    accumulator->remove(input);
+    if (accumulator->digest() != identity)
+        return 1;
     auto cipher = aes::from_key(key);
     if (!cipher || !cbc::encrypt(key, iv, input, block) || !cipher->encrypt(input) ||
         input != block || !frame_cipher::seal(key, nonce, {}, frame) ||

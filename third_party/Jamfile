@@ -497,6 +497,7 @@ else
         <cxxflags>"-msse4.1 -msha" ;
     explicit bitcoin_arm_sha bitcoin_sse41 bitcoin_avx2 bitcoin_x86_sha ;
     lib bitcoin_crypto : libs/bitcoin/src/crypto/$(engines).cpp libs/bitcoin/src/support/cleanse.cpp
+        ../tools/bitcoin/assertion_fail.cpp
       : $(.bitcoin-options) $(aes-order) <conditional>@bitcoin-native
         <conditional>@bitcoin-isa
       : : $(.gc) ;

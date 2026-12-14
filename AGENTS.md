@@ -2273,6 +2273,10 @@ Initialize `third_party/libs/bitcoin` at the recorded gitlink. The static
 `bitcoin_crypto` own their bridges. Only the bridges and upstream code see
 Core's C++ headers. The C declarations of ctaes remain available to Crypto.
 
+The standalone archive implements the fatal assertion hook declared by
+Core's `util/check.h`. Unoptimized GCC builds of MuHash reference the hook.
+Kernel builds use the implementation already in the kernel archive.
+
 Run `bash tools/bitcoin/verify.sh` for the combined consumer, symbol ownership,
 unlinked headers and wrong canaries. For kernel coverage, pass the absolute
 path to a matching CMake build's `lib/libbitcoinkernel.a` as the first argument.
