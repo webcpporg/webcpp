@@ -409,7 +409,106 @@ rule bitcoin-checked-out ( properties * )
     }
 }
 
-lib ctaes : libs/bitcoin/src/crypto/ctaes/ctaes.c $(CRYPTO)/src/canary_ctaes.c
+# Bitcoin Core 31.1 (MIT, libs/bitcoin/COPYING), 9be056a. Keep this list in
+# step with src/crypto/CMakeLists.txt. The C++ include root stays private.
+import modules ;
+.bitcoin-kernel = [ modules.peek : WEBCPP_BITCOIN_KERNEL ] ;
+# The propagated property separates all object directories, including clients.
+feature.feature webcpp-bitcoin-owner : standalone kernel : propagated composite ;
+feature.compose <webcpp-bitcoin-owner>kernel : <define>WEBCPP_BITCOIN_KERNEL=1 ;
+.bitcoin-options = $(.c-sections) <exception-handling>on <rtti>on
+    <include>libs/bitcoin/src <cxxflags>"-include \"$(WEBCPP_ROOT)/tools/bitcoin/assertions.hpp\""
+    <cxxflags>"-ffunction-sections -fdata-sections"
+    <conditional>@bitcoin-checked-out ;
+
+rule bitcoin-isa ( properties * )
+{
+    if [ configure.builds /webcpp/third_party//blake3_probe_arm64 : $(properties)
+        : "Bitcoin Core targets arm64" ]
+    {
+        return <source>bitcoin_arm_sha <define>ENABLE_ARM_SHANI ;
+    }
+    if [ configure.builds /webcpp/third_party//blake3_probe_x86_64 : $(properties)
+        : "Bitcoin Core targets x86-64" ]
+    {
+        return <source>bitcoin_sse41 <source>bitcoin_avx2 <source>bitcoin_x86_sha
+            <define>ENABLE_SSE41 <define>ENABLE_AVX2 <define>ENABLE_X86_SHANI ;
+    }
+    errors.user-error "bitcoin_crypto requires arm64 or x86-64." ;
+}
+
+rule bitcoin-native ( properties * )
+{
+    if ( $(.bitcoin-kernel) && ! ( <webcpp-bitcoin-owner>kernel in $(properties) ) )
+        || ( ! $(.bitcoin-kernel) && <webcpp-bitcoin-owner>kernel in $(properties) )
+    {
+        errors.user-error "Specify webcpp-bitcoin-owner=kernel and"
+            "-sWEBCPP_BITCOIN_KERNEL=/absolute/path/to/libbitcoinkernel.a together." ;
+    }
+    if ! $(.bitcoin-verified)
+    {
+        local command = python3 \"$(WEBCPP_ROOT)/tools/bitcoin/check.py\" \"$(BITCOIN)\" ;
+        if $(.bitcoin-kernel)
+        {
+            command += \"$(.bitcoin-kernel)\" ;
+        }
+        local result = [ SHELL $(command:J=" ") : strip-eol : exit-status ] ;
+        if $(result[2]) != 0
+        {
+            errors.user-error "bitcoin_crypto:" $(result[1]) ;
+        }
+        .bitcoin-verified = true ;
+    }
+    if [ webcpp-target.target-of $(properties) ] != native
+        || ! ( <target-os>darwin in $(properties) || <target-os>linux in $(properties) )
+    {
+        errors.user-error "bitcoin_crypto requires native macOS or Linux." ;
+    }
+}
+
+if $(.bitcoin-kernel)
+{
+    # This archive already contains every crypto object. Consumers and both
+    # bridges must agree on the owner, including during global construction.
+    lib bitcoin_crypto : : <file>$(.bitcoin-kernel) <conditional>@bitcoin-native
+      : : $(.gc) ;
+}
+else
+{
+    # B2 orders a static library before its dependencies. When the application
+    # also links ctaes, resolve its AES symbols from Core first. A dependency
+    # does not add ctaes or its public include path to a Hash consumer.
+    local aes-order ;
+    if [ path.exists $(CRYPTO)/src/canary_ctaes.c ]
+    {
+        aes-order = <dependency>ctaes ;
+    }
+    local engines = aes chacha20 chacha20poly1305 hex_base hkdf_sha256_32
+        hmac_sha256 hmac_sha512 muhash poly1305 ripemd160 sha1 sha256
+        sha256_sse4 sha3 sha512 siphash ;
+    obj bitcoin_arm_sha : libs/bitcoin/src/crypto/sha256_arm_shani.cpp
+      : $(.bitcoin-options) <define>ENABLE_ARM_SHANI <cxxflags>-march=armv8-a+crypto ;
+    obj bitcoin_sse41 : libs/bitcoin/src/crypto/sha256_sse41.cpp
+      : $(.bitcoin-options) <define>ENABLE_SSE41 <cxxflags>-msse4.1 ;
+    obj bitcoin_avx2 : libs/bitcoin/src/crypto/sha256_avx2.cpp
+      : $(.bitcoin-options) <define>ENABLE_AVX2 <cxxflags>"-mavx2 -mbmi2" ;
+    obj bitcoin_x86_sha : libs/bitcoin/src/crypto/sha256_x86_shani.cpp
+      : $(.bitcoin-options) <define>ENABLE_X86_SHANI <define>ENABLE_SSE41
+        <cxxflags>"-msse4.1 -msha" ;
+    explicit bitcoin_arm_sha bitcoin_sse41 bitcoin_avx2 bitcoin_x86_sha ;
+    lib bitcoin_crypto : libs/bitcoin/src/crypto/$(engines).cpp libs/bitcoin/src/support/cleanse.cpp
+      : $(.bitcoin-options) $(aes-order) <conditional>@bitcoin-native
+        <conditional>@bitcoin-isa
+      : : $(.gc) ;
+}
+explicit bitcoin_crypto ;
+
+local ctaes-source = libs/bitcoin/src/crypto/ctaes/ctaes.c ;
+if $(.bitcoin-kernel)
+{
+    ctaes-source = bitcoin_crypto ;
+}
+lib ctaes : $(ctaes-source) $(CRYPTO)/src/canary_ctaes.c
   : $(.c-library) <conditional>@bitcoin-checked-out
     <include>libs/bitcoin/src/crypto/ctaes
   : : <include>libs/bitcoin/src/crypto/ctaes <define>WEBCPP_CRYPTO_HAS_CTAES=1 $(.gc) ;

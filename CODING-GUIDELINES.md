@@ -9884,6 +9884,23 @@ summary.
   `organization/openspec/changes/site-increments-4-5/specs/site/spec.md`
   (proposals).
 
+### Optional Bitcoin Core provider for Hash and Crypto
+
+The two explicit native targets share Bitcoin Core 31.1 at 9be056a, already
+pinned for ctaes. The standalone build follows Core's crypto source list
+with the CPU-specific options confined to their translation units. Both
+bridges retain assertions and exceptions independently of the caller.
+With a static kernel, its archive owns those objects and its context owns
+SHA dispatch. The owner is a propagated B2 property so objects cannot be
+reused between profiles. There is no shared-library ABI commitment.
+
+Hash owns multiset accumulation and the incremental HMACs used for HKDF.
+Core's fixed-length HKDF helper cannot serve the fragmented input contract.
+The 31.1 HMAC stack erasure limit is documented and these cells are opt-in.
+Crypto distinguishes the trailing-tag contract from detached AEAD and
+keeps unauthenticated whole-block CBC separate. Bitcoin protocols remain
+downstream consumers. Neither target changes any existing default.
+
 ### hash (hashing and key derivation over Boost.Hash2 and C backends; wrapper; accepted 2026-11-14, increments 1 to 7 and the changes data-independent-timing and hkdf-pieces merged)
 
 webcpp::hash is one entry point for hashing and key derivation in a C++20
