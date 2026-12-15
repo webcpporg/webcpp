@@ -621,7 +621,8 @@ def test_an_asynchronous_backend_is_said(scratch: Path) -> None:
     expect('| hkdf\n| webcrypto (asynchronous family only)' in backends, backends)
     hkdf = files['generated/backends-hkdf.adoc']
     expect('| `webcrypto` (asynchronous family only)' in hkdf, hkdf)
-    expect('`bearssl`, `botan`, `openssl`, `sodium` only where the call names it' in hkdf, hkdf)
+    expect('`bearssl`, `bitcoin_crypto`, `botan`, `openssl`, `sodium` only where the call names it'
+           in hkdf, hkdf)
     expect('`webcrypto` serves the asynchronous family alone, on Emscripten, where the type of '
            'its asynchronous call names it (<<hash-async-webcrypto>>).' in hkdf, hkdf)
     digests = files['generated/backends-md5-sha1-sha2.adoc']
@@ -672,7 +673,8 @@ def test_without_measurements_the_tables_say_so(scratch: Path) -> None:
            and 'The default of `hkdf`, `hkdf_extract` over pieces, `hkdf_expand` over pieces and '
            '`hkdf` over pieces: `hash2` on every target' in hkdf,
            f'the backends of HKDF do not name the default: {hkdf}')
-    expect('`bearssl`, `botan`, `openssl`, `sodium` only where the call names it' in hkdf, hkdf)
+    expect('`bearssl`, `bitcoin_crypto`, `botan`, `openssl`, `sodium` only where the call names it'
+           in hkdf, hkdf)
     expect('The default of `argon2id`: `sodium` on every target'
            in files['generated/backends-argon2id.adoc'], 'Argon2id\'s default')
     expect('One backend, `hash2`: the types take no backend.'

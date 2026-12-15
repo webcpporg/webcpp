@@ -2264,3 +2264,22 @@ Each of these was measured; each has cost time.
   variant `release` with a subfeature and stops before it builds anything
   (`"release-check" is not a known value of feature <variant>`); `debug-`
   and `profile-` likewise. The release check is `check-release`.
+
+### Optional Bitcoin Core provider
+
+Initialize `third_party/libs/bitcoin` at the recorded gitlink. The static
+`/webcpp/third_party//bitcoin_crypto` target uses Core 31.1 (MIT, see
+`third_party/libs/bitcoin/COPYING`). The Hash and Crypto targets named
+`bitcoin_crypto` own their bridges. Only the bridges and upstream code see
+Core's C++ headers. The C declarations of ctaes remain available to Crypto.
+
+The standalone archive implements the fatal assertion hook declared by
+Core's `util/check.h`. Unoptimized GCC builds of MuHash reference the hook.
+Kernel builds use the implementation already in the kernel archive.
+
+Run `bash tools/bitcoin/verify.sh` for the combined consumer, symbol ownership,
+unlinked headers and wrong canaries. For kernel coverage, pass the absolute
+path to a matching CMake build's `lib/libbitcoinkernel.a` as the first argument.
+Use `-DBUILD_KERNEL_LIB=ON -DBUILD_SHARED_LIBS=OFF` in that checkout. Select it
+for the whole program with `webcpp-bitcoin-owner=kernel` and
+`-sWEBCPP_BITCOIN_KERNEL=/absolute/path/to/libbitcoinkernel.a` together.

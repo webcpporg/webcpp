@@ -1,0 +1,33 @@
+# Copyright (c) 2026 WebCpp.org
+#
+# Distributed under the Boost Software License, Version 1.0. (See
+# accompanying file LICENSE_1_0.txt or copy at
+# https://www.boost.org/LICENSE_1_0.txt)
+
+# A downstream consumer of both adapters, including the existing ctaes target.
+project ;
+
+exe combined : combined.cpp /webcpp/hash//bitcoin_crypto
+    /webcpp/crypto//bitcoin_crypto /third_party//ctaes
+    : <webcpp-bitcoin-owner>kernel:<include>../../third_party/libs/bitcoin/src
+      <webcpp-bitcoin-owner>kernel:<define>BITCOINKERNEL_STATIC ;
+exe minimal : minimal.cpp : <library>/webcpp/hash//bitcoin_crypto ;
+
+# Only the consumer gets the wrong pin or ABI. Reuse the real archives.
+for local library in HASH CRYPTO
+{
+    for local field in COMMIT CONFIGURATION
+    {
+        obj consumer-$(library)-$(field) : combined.cpp
+          : <library>/webcpp/hash//bitcoin_crypto <library>/webcpp/crypto//bitcoin_crypto
+            <define>WEBCPP_$(library)_BITCOIN_CRYPTO_CANARY_$(field)=badprobe ;
+        explicit consumer-$(library)-$(field) ;
+        exe reject-$(library)-$(field) : consumer-$(library)-$(field) /webcpp/hash//bitcoin_crypto
+            /webcpp/crypto//bitcoin_crypto ;
+        explicit reject-$(library)-$(field) ;
+    }
+}
+
+obj missing-hash : minimal.cpp : <library>/webcpp/hash//hash ;
+obj missing-crypto : combined.cpp : <library>/webcpp/crypto//crypto ;
+explicit missing-hash missing-crypto ;
