@@ -140,6 +140,24 @@ def test_synopsis_keeps_its_links(_: None) -> None:
     assert '<span class="hljs-title">make_box</span>' in html and 'link:' not in html, html
 
 
+def test_reference_arguments_in_synopsis_links(_: None) -> None:
+    # MrDocs can leave the & of a reference raw beside the escaped closing angle.
+    # Both the raw and already escaped forms must link to the type and render once.
+    html = body(convert('[#result]\n== result\n\n'
+                        '[source,cpp,subs="verbatim,replacements,macros,-callouts"]\n'
+                        '----\n'
+                        'link:#result[result&lt;value&lowbar;type const&&gt;] read();\n'
+                        'link:#result[result&lt;T&amp;&gt;] get();\n'
+                        'link:#result[result&lt;T&&&gt;] take();\n'
+                        '----\n'))
+    assert '<a href="#result">result&lt;value_type const&amp;&gt;</a>' in html, html
+    assert '<a href="#result">result&lt;T&amp;&gt;</a>' in html, html
+    assert '<a href="#result">result&lt;T&amp;&amp;&gt;</a>' in html, html
+    assert code_text(html) == ['result<value_type const&> read();\n'
+                               'result<T&> get();\n'
+                               'result<T&&> take();'], code_text(html)
+
+
 def test_plain_listing_shows_what_it_holds(_: None) -> None:
     # A listing that is code, with no substitution but the special characters, shows a character
     # reference as written: an example that escapes HTML prints &lt;.
@@ -980,6 +998,7 @@ def test_detail_macros_stay_out_of_the_reference(_: None) -> None:
 CASES: list[Callable[[None], None]] = [
     test_prose_shows_what_mrdocs_read,
     test_synopsis_keeps_its_links,
+    test_reference_arguments_in_synopsis_links,
     test_plain_listing_shows_what_it_holds,
     test_inline_code_breaks_between_words,
     test_short_inline_code_stays_whole,
