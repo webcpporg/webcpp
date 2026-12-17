@@ -40,7 +40,7 @@ const require = createRequire(import.meta.url);
 const theme = readFileSync(require.resolve('highlight.js/styles/github.css'), 'utf8');
 
 // A link macro of a synopsis, its text holding no `]`.
-const LINK = /link:[^\s[\]]+\[[^\]]*\]/g;
+const LINK = /(link:[^\s[\]]+\[)([^\]]*)\]/g;
 
 // What stands for the n-th link while highlight.js reads the code: one word,
 // which it neither splits nor escapes.
@@ -83,10 +83,13 @@ class StaticHighlighter extends SyntaxHighlighterBase {
       return highlighted(source, lang);
     }
     const links = [];
-    const code = decodeEntities(
-      source.replace(LINK, (link) => placeholder(links.push(link) - 1)),
-      { markup: true }
-    );
+    // MrDocs can write a reference type as T&&gt; inside a link. Protect the
+    // label like the rest of the synopsis, keeping the link syntax readable.
+    const masked = source.replace(LINK, (_link, opening, label) => {
+      links.push(`${opening}${inert(label)}]`);
+      return placeholder(links.length - 1);
+    });
+    const code = decodeEntities(masked, { markup: true });
     return inert(highlighted(code, lang)).replace(PLACEHOLDER, (_match, index) => links[index]);
   }
 
