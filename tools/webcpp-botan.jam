@@ -16,7 +16,8 @@
 # configuration and b2 run, and does nothing for a directory that is
 # complete. b2 then compiles each listed source as an object of its own, in
 # the consumer's variant directory, with the consumer's properties (toolset,
-# variant, cxxstd, runtime, threading, exceptions): two consumers that differ
+# variant, runtime, threading, exceptions) and as C++20, Botan's own standard
+# (declare says why): two consumers that differ
 # in them share one configuration and get two sets of objects. Nothing of
 # upstream's compile flags is used, except, on MSVC, the three language flags
 # that change no ABI. The configured headers exist before b2 scans a source.
@@ -93,6 +94,13 @@ rule declare ( root : inputs * : requirements * : usage-requirements * )
     .inputs = $(inputs) ;
     local own =
         <link>static <warnings>off <warnings-as-errors>off
+        # Botan 3.14.1 is C++20, and its sources do not all compile as C++23:
+        # with libc++, src/lib/pk_pad/sig_padding/emsa_pssr/pssr.cpp fails on
+        # a std::unique_ptr of an incomplete Botan::HashFunction, whose
+        # destructor C++23 made constexpr. Its sources are compiled as C++20,
+        # whatever the consumer's standard; a consumer includes its public
+        # headers as its own standard, C++23.
+        <cxxstd>20
         # Every function and datum in a section of its own, as the C
         # libraries of third_party/Jamfile are compiled, so that a program
         # keeps only what it calls.

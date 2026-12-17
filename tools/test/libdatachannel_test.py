@@ -195,9 +195,9 @@ def test_headers_only_do_not_build_msvc_symbols(root: Path) -> None:
     compiler.write_text('')
     setup = compiler.parent / 'vcvarsall.bat'
     setup.write_text('')
-    harness.configure(root, f'using msvc : 14.3 : "{compiler.as_posix()}"\n'
+    harness.configure(root, f'using msvc : 14.5 : "{compiler.as_posix()}"\n'
                       f'  : <setup>"{setup.as_posix()}" <rewrite-setup-scripts>off ;\n')
-    provider_header_plan(root, ['toolset=msvc-14.3', 'target-os=windows', 'architecture=x86',
+    provider_header_plan(root, ['toolset=msvc-14.5', 'target-os=windows', 'architecture=x86',
                                'address-model=64', 'threading=multi', 'variant=debug',
                                'debug-store=database'])
 
@@ -208,7 +208,7 @@ def test_msvc_runtime_and_custom_cpp_flags_reach_both_dependencies(root: Path) -
     compiler.write_text('')
     setup = compiler.parent / 'vcvarsall.bat'
     setup.write_text('')
-    harness.configure(root, f'using msvc : 14.3 : "{compiler.as_posix()}"\n'
+    harness.configure(root, f'using msvc : 14.5 : "{compiler.as_posix()}"\n'
                       f'  : <setup>"{setup.as_posix()}" <rewrite-setup-scripts>off ;\n')
     (root / 'Jamroot').write_text(
         'import webcpp-openssl ;\nimport webcpp-libdatachannel ;\n'
@@ -221,7 +221,7 @@ def test_msvc_runtime_and_custom_cpp_flags_reach_both_dependencies(root: Path) -
     (root / 'provider.cpp').write_text(SOURCE)
     for runtime, flag in (('shared', '/MDd'), ('static', '/MTd')):
         result = harness.run_b2(
-            root, '-n', '-a', '-d+2', '-d+6', 'consumer', 'toolset=msvc-14.3', 'target-os=windows',
+            root, '-n', '-a', '-d+2', '-d+6', 'consumer', 'toolset=msvc-14.5', 'target-os=windows',
             'architecture=x86', 'address-model=64', 'threading=multi', 'variant=debug',
             'runtime-link=' + runtime, 'debug-store=database', 'cxxflags=/DWEBCPP_TEST_ABI=17',
             env_extra={'BOOST_BUILD_PATH': str(root / 'tools')})

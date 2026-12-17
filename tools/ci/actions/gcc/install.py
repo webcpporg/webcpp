@@ -51,7 +51,7 @@ def verify(prefix: Path) -> None:
         raise Failure(f'expected GCC {VERSION}, found {version}')
     with tempfile.TemporaryDirectory(prefix='webcpp-gcc-probe-') as temporary:
         executable = str(Path(temporary) / 'probe')
-        run([compiler, '-std=c++20', '-O0', '-Wall', '-Wextra', '-Werror',
+        run([compiler, '-std=c++23', '-O0', '-Wall', '-Wextra', '-Werror',
              str(Path(__file__).with_name('coroutine_probe.cpp')), '-o', executable], env=env)
         run([executable], env=env)
 

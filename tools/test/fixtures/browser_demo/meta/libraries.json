@@ -5,6 +5,6 @@
     "description": "A library that declares native and emscripten, which the tests of the build place in libs/browser_demo.",
     "category": ["Testing"],
     "maintainers": ["WebCpp.org"],
-    "cxxstd": "20",
+    "cxxstd": "23",
     "port-of": null
 }

@@ -728,7 +728,7 @@ def test_msvc_commands_preserve_native_header_identity(root: Path) -> None:
     libraries.mkdir()
     config = harness.USING_BOOST.sub('', config) + \
         f'using boost : 1.92 : <include>"{headers}" <library>"{libraries}" ;\n'
-    harness.configure(root, config + f'\nusing msvc : 14.3 : "{sys.executable}"'
+    harness.configure(root, config + f'\nusing msvc : 14.5 : "{sys.executable}"'
                       ' : <setup> <rewrite-setup-scripts>off ;\n')
     jamroot = root / 'Jamroot'
     original = jamroot.read_text()
@@ -736,7 +736,7 @@ def test_msvc_commands_preserve_native_header_identity(root: Path) -> None:
     # configuration checks. Restore those checks before the real native compile.
     jamroot.write_text(original.replace('<conditional>@boost-check', '<webcpp-boost-check>off'))
     try:
-        result = harness.run_b2(root, '-a', '-n', '-d+2', 'toolset=msvc-14.3',
+        result = harness.run_b2(root, '-a', '-n', '-d+2', 'toolset=msvc-14.5',
                                'target-os=windows', 'architecture=x86', 'address-model=64',
                                'exception-handling=off', 'libs/coroutines/test')
     finally:

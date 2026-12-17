@@ -1,7 +1,7 @@
 # webcpp
 
 webcpp brings to C++ the libraries that other languages use for the web.
-Each is a header-only C++20 library, ported with the help of coding agents
+Each is a header-only C++23 library, ported with the help of coding agents
 from a widely used original at an exact version, and proven against that
 original; or a library of webcpp's own. webcpp follows Boost's guidelines and
 model: this repository is the superproject, the equivalent of
@@ -43,7 +43,7 @@ library on every target are published at <https://webcpporg.github.io/>.
   Boost.Charconv, Boost.Locale, Boost.Cobalt or Boost.Context its sources, which `bash
   tools/ci/actions/boost/install.sh source .local/boost-source` fetches;
 - b2;
-- a C++20 compiler;
+- a C++23 compiler;
 - Python 3.9 or newer, which compares the examples with their expected output
   and runs the tests of the build itself;
 - for WebAssembly, wasi-sdk 34, whose clang builds for wasm32-wasip2 and

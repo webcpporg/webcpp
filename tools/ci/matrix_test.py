@@ -47,7 +47,7 @@ import harness
 import matrix
 import environment as prepared_environment
 
-NATIVE = ['gcc-14', 'gcc-15', 'clang-18', 'clang-22', 'apple-clang', 'msvc-14.3', 'msvc-14.5']
+NATIVE = ['gcc-14', 'gcc-15', 'clang-18', 'clang-22', 'apple-clang', 'msvc-14.5']
 
 
 def run(root: Path, *arguments: str,
@@ -91,7 +91,7 @@ def test_plan_of_one_library(root):
     # Named after the directory b2 builds them in, which the report checks.
     assert [by_id[name]['lane'] for name in NATIVE] == [
         'gcc-14', 'gcc-15', 'clang-linux-18', 'clang-linux-22', 'clang-darwin-{version}',
-        'msvc-14.3', 'msvc-14.5'], lanes
+        'msvc-14.5'], lanes
     assert by_id['apple-clang']['detect'] == 'clang++', by_id['apple-clang']
     assert by_id['wasip2']['toolset'] == 'clang-wasip2', by_id['wasip2']
     assert by_id['wasip2']['options'] == [
@@ -584,17 +584,15 @@ def test_asio_capability_lanes_cover_suspension_and_exception_modes(root):
 def test_openssl_upstream_lanes_use_the_windows_builds(root):
     # Exercise the public planner and command builder. A native-only lane used
     # to select Linux even when its purpose was to validate the MSVC recipe.
-    for version in ('14.3', '14.5'):
-        name = f'openssl-upstream-msvc-{version}'
-        own = matrix.parsed_own_lanes(
-            f'asio {name} libs/asio/test/tls native original')[0]
-        entry = own_lane_entry_of(own)
-        base = next(lane for lane in matrix.LANES if lane.id == f'msvc-{version}')
-        assert entry['os'] == base.os, entry
-        command = matrix.own_lane_command(own, root / 'config.jam', root / 'test.xml', [])
-        assert f'toolset={base.toolset}' in command, command
-        assert all(option in command for option in matrix.MSVC_OPTIONS), command
-        assert matrix.parsed_own_lane(json.dumps(entry)) == own
+    own = matrix.parsed_own_lanes(
+        'asio openssl-upstream-msvc-14.5 libs/asio/test/tls native original')[0]
+    entry = own_lane_entry_of(own)
+    base = next(lane for lane in matrix.LANES if lane.id == 'msvc-14.5')
+    assert entry['os'] == base.os, entry
+    command = matrix.own_lane_command(own, root / 'config.jam', root / 'test.xml', [])
+    assert f'toolset={base.toolset}' in command, command
+    assert all(option in command for option in matrix.MSVC_OPTIONS), command
+    assert matrix.parsed_own_lane(json.dumps(entry)) == own
     ordinary = matrix.parsed_own_lanes(
         'asio openssl-upstream libs/asio/test/tls native original')[0]
     assert own_lane_entry_of(ordinary)['os'] == 'ubuntu-24.04'
@@ -748,11 +746,11 @@ def test_a_lane_is_named_by_the_compiler_version(root):
 
 
 def test_abbreviated_paths_keep_the_lane_name(root):
-    # The MSVC lanes pass --abbreviate-paths, against Windows's MAX_PATH, and b2 then abbreviates
+    # The MSVC lane passes --abbreviate-paths, against Windows's MAX_PATH, and b2 then abbreviates
     # each word of the toolset directory (clang-darwin-21 is clng-drwn-21): the lane's name must
     # be what b2 makes of it, or the report refuses the lane.
     abbreviating = [lane for lane in matrix.LANES if '--abbreviate-paths' in lane.options]
-    assert [lane.id for lane in abbreviating] == ['msvc-14.3', 'msvc-14.5'], abbreviating
+    assert [lane.id for lane in abbreviating] == ['msvc-14.5'], abbreviating
     names = [lane.lane for lane in abbreviating]
     (root / 'probe').mkdir()
     (root / 'probe/Jamroot').write_text(
@@ -1040,7 +1038,7 @@ def test_the_lanes_name_their_compilers_and_their_container(_):
     assert {lane_id: (lane.cc, lane.cxx) for lane_id, lane in by_id.items()} == {
         'gcc-14': ('gcc-14', 'g++-14'), 'gcc-15': ('gcc-15', 'g++-15'),
         'clang-18': ('clang-18', 'clang++-18'), 'clang-22': ('clang-22', 'clang++-22'),
-        'apple-clang': ('clang', 'clang++'), 'msvc-14.3': ('', ''), 'msvc-14.5': ('', ''),
+        'apple-clang': ('clang', 'clang++'), 'msvc-14.5': ('', ''),
         'emscripten': ('', ''), 'wasip2': ('', ''), 'wasip3': ('', '')}, by_id
     assert [lane.id for lane in matrix.LANES if lane.container] == ['gcc-14', 'clang-18']
     assert all(by_id[lane_id].os == 'ubuntu-24.04' for lane_id in ('gcc-14', 'clang-18'))

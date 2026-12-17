@@ -278,7 +278,7 @@ def test_msvc_build_commands_preserve_the_consumers_configuration(root: Path) ->
     compiler.write_text('')
     setup = compiler.parent / 'vcvarsall.bat'
     setup.write_text('')
-    harness.configure(root, f'using msvc : 14.3 : "{compiler.as_posix()}"\n'
+    harness.configure(root, f'using msvc : 14.5 : "{compiler.as_posix()}"\n'
                       f'  : <setup>"{setup.as_posix()}" <rewrite-setup-scripts>off ;\n')
     (root / 'Jamroot').write_text(
         'import webcpp-openssl ;\n'
@@ -290,7 +290,7 @@ def test_msvc_build_commands_preserve_the_consumers_configuration(root: Path) ->
     for variant, runtime, flag in (('debug', 'shared', '/MDd'), ('debug', 'static', '/MTd'),
                                    ('release', 'shared', '/MD'), ('release', 'static', '/MT')):
         result = harness.run_b2(
-            root, '-n', '-a', 'consumer', 'toolset=msvc-14.3', 'target-os=windows',
+            root, '-n', '-a', 'consumer', 'toolset=msvc-14.5', 'target-os=windows',
             'architecture=x86', 'address-model=64', 'threading=multi', f'variant={variant}',
             f'runtime-link={runtime}', 'cflags=/DWEBCPP_TEST_OPENSSL_CONFIGURATION=17',
             env_extra={'BOOST_BUILD_PATH': str(root / 'tools')})
@@ -305,11 +305,11 @@ def test_msvc_build_commands_preserve_the_consumers_configuration(root: Path) ->
     # that path too, even though B2 uses direct setup calls on Unix hosts.
     harness.configure(root, 'import modules ;\nimport os ;\n'
                       'local host = [ os.name ] ;\nmodules.poke os : .name : NT ;\n'
-                      f'using msvc : 14.3 : "{compiler.as_posix()}"\n'
+                      f'using msvc : 14.5 : "{compiler.as_posix()}"\n'
                       f'  : <setup>"{setup.as_posix()}" ;\n'
                       'modules.poke os : .name : $(host) ;\n')
     result = harness.run_b2(
-        root, '-n', '-a', '-d2', '-d+6', 'consumer', 'toolset=msvc-14.3', 'target-os=windows',
+        root, '-n', '-a', '-d2', '-d+6', 'consumer', 'toolset=msvc-14.5', 'target-os=windows',
         'architecture=x86', 'address-model=64', 'debug-store=database',
         env_extra={'BOOST_BUILD_PATH': str(root / 'tools')})
     harness.expect(result, True, 'msvc-setup.bat', '--cc "cl"', '/Zi', 'ossl_static.pdb')
@@ -333,7 +333,7 @@ def test_msvc_tls_lanes_keep_distinct_openssl_thread_profiles(root: Path) -> Non
     for name in ('package.json', 'package-lock.json'):
         shutil.copyfile(harness.ROOT / 'libs/cobalt/test' / name, root / 'libs/cobalt/test' / name)
     config = harness.user_config(root).read_text()
-    for version in ('14.3', '14.5'):
+    for version in ('14.5',):
         config += f'\nusing msvc : {version} : "{sys.executable}"' \
                   ' : <setup> <rewrite-setup-scripts>off ;\n'
     harness.configure(root, config)
@@ -341,7 +341,7 @@ def test_msvc_tls_lanes_keep_distinct_openssl_thread_profiles(root: Path) -> Non
     # A foreign dry run cannot execute cmd.exe for Boost configuration checks.
     jamroot.write_text(jamroot.read_text().replace('<conditional>@boost-check',
                                                  '<webcpp-boost-check>off'))
-    for version in ('14.3', '14.5'):
+    for version in ('14.5',):
         lanes = (
             ('asio', f'openssl-upstream-msvc-{version}', 'release', ['tls_client.cpp']),
             ('asio', 'tls-integration', 'debug',

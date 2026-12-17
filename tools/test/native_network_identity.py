@@ -34,7 +34,7 @@ def main() -> int:
     environment = dict(os.environ)
     for name in ('CPATH', 'CPLUS_INCLUDE_PATH', 'C_INCLUDE_PATH'):
         environment.pop(name, None)
-    command = [str(arguments.compiler), '-std=c++20', '-O2', '-pthread',
+    command = [str(arguments.compiler), '-std=c++23', '-O2', '-pthread',
                '-Wall', '-Wextra', '-Werror', '-DBOOST_COBALT_NO_LIB=1',
                '-isystem', str(arguments.boost_include)]
     for library in ('config', 'asio', 'beast', 'cobalt'):

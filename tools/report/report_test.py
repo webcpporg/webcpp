@@ -908,52 +908,52 @@ def test_lanes_and_pages_work_alone(root: Path) -> None:
 MSVC_LINK_FAIL = r"""<?xml version="1.0" encoding="utf-8"?>
 <build format="1.0" version="5.5.3">
   <directory><![CDATA[W:\webcpp]]></directory>
-  <command><![CDATA["b2" "toolset=msvc-14.3" "libs/demo/test"]]></command>
+  <command><![CDATA["b2" "toolset=msvc-14.5" "libs/demo/test"]]></command>
   <test type="LINK_FAIL" name="demo/absent">
     <target><![CDATA[libs/demo/test//absent.test]]></target>
   </test>
   <targets>
     <target>
       <name><![CDATA[libs/demo/test//absent.obj]]></name>
-      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.3\dbg]]></path>
+      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.5\dbg]]></path>
     </target>
     <target>
       <name><![CDATA[libs/demo/test//absent.exe]]></name>
       <dependencies><dependency><![CDATA[libs/demo/test//absent.obj]]></dependency></dependencies>
-      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.3\dbg]]></path>
+      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.5\dbg]]></path>
     </target>
     <target>
       <name><![CDATA[libs/demo/test//absent.pdb]]></name>
       <dependencies><dependency><![CDATA[libs/demo/test//absent.obj]]></dependency></dependencies>
-      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.3\dbg]]></path>
+      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.5\dbg]]></path>
     </target>
     <target>
       <name><![CDATA[libs/demo/test//absent.test]]></name>
       <dependencies><dependency><![CDATA[libs/demo/test//absent.exe]]></dependency></dependencies>
-      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.3\dbg]]></path>
+      <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.5\dbg]]></path>
     </target>
   </targets>
   <action status="0">
     <name><![CDATA[msvc%msvc.compile.c++]]></name>
-    <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.3\dbg\absent.obj]]></path>
+    <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.5\dbg\absent.obj]]></path>
     <command><![CDATA[cl]]></command>
     <output><![CDATA[]]></output>
   </action>
   <action status="1">
     <name><![CDATA[msvc%msvc.link]]></name>
-    <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.3\dbg\absent.pdb]]></path>
+    <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.5\dbg\absent.pdb]]></path>
     <command><![CDATA[link]]></command>
     <output><![CDATA[absent.obj : error LNK2019: unresolved external symbol planted]]></output>
   </action>
   <action status="0">
     <name><![CDATA[testing%testing.expect-failure]]></name>
-    <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.3\dbg\absent.test]]></path>
+    <path><![CDATA[W:\build\bin\libs\demo\test\absent.test\msvc-14.5\dbg\absent.test]]></path>
     <command><![CDATA[]]></command>
     <output><![CDATA[]]></output>
   </action>
   <action status="1">
     <name><![CDATA[msvc%msvc.link]]></name>
-    <path><![CDATA[W:\build\bin\tools\msvc-14.3\dbg\helper.pdb]]></path>
+    <path><![CDATA[W:\build\bin\tools\msvc-14.5\dbg\helper.pdb]]></path>
     <command><![CDATA[link]]></command>
     <output><![CDATA[helper.obj : error LNK2019: unresolved external symbol planted]]></output>
   </action>
@@ -968,14 +968,14 @@ def test_a_failed_link_msvc_records_under_its_pdb_is_the_programs(root: Path) ->
     path = root / 'msvc-link-fail.xml'
     path.write_text(MSVC_LINK_FAIL)
     lane = lanes.read_lane('native', path)
-    assert lane.toolset == 'msvc-14.3', lane.toolset
+    assert lane.toolset == 'msvc-14.5', lane.toolset
     assert {row_id: row.verdict() for row_id, row in lane.rows.items()} == {
         'demo/absent': 'pass'}, lane.rows
     build = lane.rows['demo/absent'].builds[0]
     assert [action.path.rsplit('/', 1)[-1] for action in build.actions] == [
         'absent.obj', 'absent.pdb', 'absent.test'], build.actions
     assert [action.path for action in lane.outside] == [
-        'W:/build/bin/tools/msvc-14.3/dbg/helper.pdb'], lane.outside
+        'W:/build/bin/tools/msvc-14.5/dbg/helper.pdb'], lane.outside
 
 
 def tables(out: Path) -> dict[str, list[list[list[tuple[str, frozenset[str], str | None]]]]]:

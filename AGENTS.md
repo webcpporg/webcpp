@@ -42,7 +42,7 @@ languages. Each library is ported with the help of coding agents and proven
 against the original. webcpp follows Boost's guidelines and model: the GitHub
 organisation `webcpporg` is the equivalent of `boostorg`, and this
 superproject, `webcpporg/webcpp`, is the equivalent of `boostorg/boost`. Every
-library is header-only C++20, under the Boost Software License 1.0, in a
+library is header-only C++23, under the Boost Software License 1.0, in a
 repository of its own, checked out here as a submodule under `libs/<name>`.
 
 ### Why webcpp
@@ -233,7 +233,7 @@ Jamroot is its build configuration, and `libs/<name>` is its repository.
   Boost library (Boost.URL, Boost.Charconv, Boost.Locale), Boost's sources of
   the same version (below);
 - b2 (B2 5.5.3 measured);
-- a C++20 compiler;
+- a C++23 compiler (`CODING-GUIDELINES.md` chapter 4 says which of C++23 every lane has);
 - the GCC 15 CI lane uses pinned GCC 15.3, since the Ubuntu runner's GCC 15.2
   has coroutine default-argument regression PR121643. Its action extracts the
   official Linux-X64 image's relocatable toolchain, verifies a compile/run probe
@@ -1408,7 +1408,7 @@ never the verdict.
 
 **Lane names.** A lane is named after its target (`native`, `emscripten`,
 `wasip2`, `wasip3`) or after the directory b2 builds its toolset in
-(`gcc-14`, `gcc-15`, `clang-linux-18`, `clang-darwin-21`, `msvc-14.3`). The
+(`gcc-14`, `gcc-15`, `clang-linux-18`, `clang-darwin-21`, `msvc-14.5`). The
 CI names a native lane after its directory, and a wasm or emscripten lane
 after its target. An own lane on a target (below) is named
 `<target>.<library>.<lane>`, whichever directories declare it:
@@ -1664,17 +1664,18 @@ jobs:
   | `clang-linux-18` | ubuntu-24.04 | `clang-18`, on libstdc++, in a container with no network |
   | `clang-linux-22` | ubuntu-26.04 | `clang-22`, on libstdc++ |
   | `clang-darwin-<version>` | macos-15 | Apple Clang, its version read from `clang++ -dumpversion` |
-  | `msvc-14.3` | windows-2022 | Visual Studio 2022 |
   | `msvc-14.5` | windows-2025 | Visual Studio 2026 |
   | `emscripten` | ubuntu-24.04 | `emscripten`: Emscripten 6.0.11 from emsdk, its system libraries built in the cache the action restores, and Node 26.7.0 through the wrapper of the emsdk action (its entry's `node`) |
   | `wasip2`, `wasip3` | ubuntu-24.04 | `clang-wasip2`, `clang-wasip3`: wasi-sdk 34, wasmtime 50.0.1, wit-bindgen 0.62.0 and the WASI WIT, for every library |
 
   The Clang lanes on libstdc++ stay: a regression of xactor's guarantee 28 is
-  caught only there. The MSVC lanes add `address-model=64
+  caught only there. The MSVC lane adds `address-model=64
   embed-manifest-via=linker --abbreviate-paths`; b2 abbreviates each word of
-  a toolset directory, and `msvc-14.3` and `msvc-14.5` are their own
-  abbreviations, which `tools/ci/matrix_test.py` checks with b2's own rule.
-  On both, crypto's message cases, `libs/crypto/test/msvc`, prove that each
+  a toolset directory, and `msvc-14.5` is its own abbreviation, which
+  `tools/ci/matrix_test.py` checks with b2's own rule. It compiles with
+  `/std:c++23`, which the Jamroot gives (`CODING-GUIDELINES.md` chapter 4);
+  MSVC 14.3 has no such option and is not a lane.
+  On it, crypto's message cases, `libs/crypto/test/msvc`, prove that each
   wrong build stops (`webcpp.compile-fail` at compile time,
   `webcpp.link-fail` at link time); their exact text is checked on clang,
   GNU ld and wasm-ld only (`CODING-GUIDELINES.md` chapter 19).
@@ -1999,7 +2000,7 @@ the pinned tool archives afresh. Only its publisher has `packages: write`.
 The package `ghcr.io/webcpporg/ci-environment` must be made public once after
 initial creation; a public repository does not imply public package visibility.
 Separate runners prove anonymous digest pulls, offline tool installation and
-native C++20 compilation before producing the `ci-environments` artifact.
+native C++23 compilation before producing the `ci-environments` artifact.
 Download that artifact's generated `environments.json` into `tools/ci/`, review
 and commit it with the recipe changes, then run the complete normal CI. Do not
 edit generated digests or merge a recipe without its verified pins. A failed

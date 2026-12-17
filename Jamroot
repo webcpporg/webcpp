@@ -294,7 +294,7 @@ rule gcc-probe ( properties * )
                 # of its own, removed as the shell exits.
                 local script =
                     "directory=`mktemp -d` && trap 'rm -rf \"$directory\"' EXIT &&"
-                    "$(command) -std=c++20 -O0 -Wall -Wextra -Werror \"$(probe)\""
+                    "$(command) -std=c++23 -O0 -Wall -Wextra -Werror \"$(probe)\""
                     "-o \"$directory/probe\" 2>&1 && \"$directory/probe\" 2>&1" ;
                 local result = [ SHELL $(script:J=" ") : exit-status ] ;
                 if $(result[2]) != 0
@@ -317,7 +317,14 @@ rule gcc-probe ( properties * )
 
 project /webcpp
   : requirements
-      <cxxstd>20
+      <cxxstd>23
+      # b2 5.5.3's msvc toolset maps <cxxstd> 14, 17, 20 and latest alone to a
+      # /std: option, so <cxxstd>23 would leave cl at its default, C++14. The
+      # option is given here: /std:c++23 is MSVC 14.5's (Visual Studio 2026);
+      # 14.3 knows only /std:c++23preview and is not a lane. Only where the
+      # target is C++23: third-party sources built as another standard (Botan,
+      # tools/webcpp-botan.jam) keep the option b2 gives them.
+      <toolset>msvc,<cxxstd>23:<cxxflags>"/std:c++23"
       <warnings>extra
       <warnings-as-errors>on
       <implicit-dependency>/boost//headers

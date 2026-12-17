@@ -76,6 +76,8 @@ None.
 [#webcpp-0-1-0-tools-and-build]
 == Tools and build
 
+* *Breaking change:* Changed every library's language to {cpp}23; build with a {cpp}23 compiler.
+* Removed the `msvc-14.3` lane; MSVC 14.5 remains and compiles with `/std:c++23`.
 * Added Chrome and Firefox coverage for CBOR in the Emscripten matrix.
 * Added a shared static Bitcoin Core provider for Hash and Crypto.
 * Added sanitizer runtimes for CBOR's verification-command regression tests.

@@ -9,7 +9,7 @@
 :sectanchors:
 
 webcpp brings to {cpp} the libraries that other languages use for the web.
-Each is a header-only {cpp}20 library, a port of a widely used original at an
+Each is a header-only {cpp}23 library, a port of a widely used original at an
 exact version or a library of webcpp's own, built and tested with b2,
 natively and for WebAssembly, and documented on a page of its own, with its
 API reference. webcpp follows Boost's guidelines and model; its source is at

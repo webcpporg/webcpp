@@ -5,6 +5,6 @@
     "description": "A library with a world of its own, which the tests of the build place in libs/component_demo.",
     "category": ["Testing"],
     "maintainers": ["WebCpp.org"],
-    "cxxstd": "20",
+    "cxxstd": "23",
     "port-of": null
 }

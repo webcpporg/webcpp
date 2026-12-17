@@ -47,7 +47,7 @@ def program(scratch: Path, variant: str, body: str = FAILS,
     """A stand-in of bench/<name> where b2 builds it at variant, which runs body (by default, it
     fails)."""
     path = (scratch / 'bin/libs/hash/bench/clang-darwin-21' / variant
-            / 'cxxstd-20-iso/optimization-speed' / name)
+            / 'cxxstd-23-iso/optimization-speed' / name)
     path.parent.mkdir(parents=True)
     path.write_text('#!/bin/sh\n' + body)
     path.chmod(0o755)

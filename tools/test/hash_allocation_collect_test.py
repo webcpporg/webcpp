@@ -47,7 +47,7 @@ def lane(scratch: Path, project: str, variant: str) -> Path:
     """A build directory with the output of a counting program, where b2 puts it at variant."""
     base = (scratch / 'bin/libs/hash' / project / 'allocation_release.test' / 'clang-darwin-21'
             / variant)
-    out = base / 'cxxstd-20-iso/allocation_release.output'
+    out = base / 'cxxstd-23-iso/allocation_release.output'
     out.parent.mkdir(parents=True)
     out.write_text(RECORDS)
     return scratch / 'bin'
@@ -117,7 +117,7 @@ def test_botan_s_records_give_one_row_per_operation(scratch: Path) -> None:
     target: the range over its tags, and a steady call's counts where they differ; a record whose
     C library is not counted (MSVC's) says so; Botan's argon2id is not libsodium's."""
     base = (scratch / 'bin/libs/hash/bench/allocation_botan_release.test/clang-darwin-21/release'
-            / 'cxxstd-20-iso')
+            / 'cxxstd-23-iso')
     base.mkdir(parents=True)
     (base / 'allocation_botan_release.output').write_text(BOTAN_RECORDS)
     data, page = scratch / 'data.json', scratch / 'page.adoc'
@@ -154,7 +154,7 @@ def test_hkdf_over_pieces_is_named_by_its_function(scratch: Path) -> None:
     """A record of HKDF over byte pieces, operation=<name>_pieces, becomes the row of "`<name>`
     over pieces", OpenSSL's and Botan's alike."""
     base = (scratch / 'bin/libs/hash/bench/allocation_openssl_release.test/clang-darwin-21'
-            / 'release/cxxstd-20-iso')
+            / 'release/cxxstd-23-iso')
     base.mkdir(parents=True)
     (base / 'allocation_openssl_release.output').write_text(PIECES_RECORDS)
     data, page = scratch / 'data.json', scratch / 'page.adoc'

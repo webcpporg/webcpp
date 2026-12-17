@@ -23,7 +23,7 @@ original's language; what it names leaves the ordinary lanes, a build of it for 
 by name, and every served program runs in one on every target it is served on; the programs of a
 library are recorded by kind, a link-only program and a driven test among them; a Boost.Test suite
 is built and run natively only, its framework always with exceptions; Boost.JSON's definitions link
-on every target; every program sees C++20 and exceptions, on every target; and a test reads the
+on every target; every program sees C++23 and exceptions, on every target; and a test reads the
 directory webcpp.data gives it, which must be absolute and hold no character the shell would read,
 at the same path on every target, wasmtime being given it on WASI; and webcpp.same-program passes
 when its sources built with a library and without it give byte-identical programs, the same name in
@@ -1179,9 +1179,9 @@ TOOLCHAIN_SOURCE = (
     '#include <cstdio>\n'
     '\n'
     '#if defined(_MSVC_LANG)\n'
-    'static_assert(_MSVC_LANG >= 202002L, "the build does not compile as C++20");\n'
+    'static_assert(_MSVC_LANG >= 202302L, "the build does not compile as C++23");\n'
     '#else\n'
-    'static_assert(__cplusplus >= 202002L, "the build does not compile as C++20");\n'
+    'static_assert(__cplusplus >= 202302L, "the build does not compile as C++23");\n'
     '#endif\n'
     '\n'
     'int main() {\n'
@@ -1194,9 +1194,9 @@ TOOLCHAIN_SOURCE = (
     '}\n')
 
 
-def test_every_program_sees_cxx20_and_exceptions_on_every_target(root):
+def test_every_program_sees_cxx23_and_exceptions_on_every_target(root):
     # Restores the promise of xstate-cpp's retired toolchain_test.cpp that every program sees
-    # C++20, and checks through Boost.Config's own macro, not the raw compiler ones built_with
+    # C++23, and checks through Boost.Config's own macro, not the raw compiler ones built_with
     # reads, that every target the program declares builds it with exceptions, and that a user's
     # exception-handling=off builds it without them, natively and on wasip2.
     harness.add_library(root, 'toolchain', TOOLCHAIN_JAMFILE, {'toolchain.cpp': TOOLCHAIN_SOURCE})
@@ -1681,7 +1681,7 @@ CASES = [
     test_boost_test_failure_is_red_and_named,
     test_boost_test_never_built_for_wasm,
     test_boost_json_on_every_target,
-    test_every_program_sees_cxx20_and_exceptions_on_every_target,
+    test_every_program_sees_cxx23_and_exceptions_on_every_target,
     test_a_users_build_without_exceptions_links_the_handler,
     test_position_independent_code_on_each_toolset_of_gccs_family,
     test_no_variant_is_built_without_rtti,

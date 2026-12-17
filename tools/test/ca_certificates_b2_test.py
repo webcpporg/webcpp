@@ -76,7 +76,7 @@ def test_installed_roots_work_without_checkout_include_paths(root: Path) -> None
     consumer = prefix / 'consumer.cpp'
     consumer.write_text(SOURCE)
     binary = prefix / 'consumer'
-    result = subprocess.run(['clang++', '-std=c++20', '-I' + str(prefix / 'include'),
+    result = subprocess.run(['clang++', '-std=c++23', '-I' + str(prefix / 'include'),
                              str(consumer), '-o', str(binary)],
                             cwd=prefix, env=harness.b2_environment(),
                             capture_output=True, text=True, timeout=60)

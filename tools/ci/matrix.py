@@ -77,7 +77,7 @@ documents,
         <options> <B2-ARGUMENT ...> libs/<library>/test libs/<library>/example ...
 
 without CPATH, CPLUS_INCLUDE_PATH and C_INCLUDE_PATH. A lane is named after the directory b2
-builds it in, which tools/report/report.py checks: gcc-14, clang-linux-18, msvc-14.3, wasip2.
+builds it in, which tools/report/report.py checks: gcc-14, clang-linux-18, msvc-14.5, wasip2.
 Apple Clang's version is the image's, so its lane reads it from `clang++ -dumpversion` and
 registers clang under it: clang-darwin-17. With --out-xml, b2 exits 0 even when a test fails;
 the report is the verdict. B2-ARGUMENT is for a local run beside others, such as
@@ -219,10 +219,11 @@ OWN_LANE_PACKAGES: dict[tuple[str, str, str], tuple[str, ...]] = {
     ('codecs', 'fuzz', 'native'): ('llvm-18', 'libclang-rt-18-dev'),
     ('crypto', 'fuzz', 'native'): ('llvm-18', 'libclang-rt-18-dev')}
 
-# MSVC's lanes build 64-bit programs, embed their manifest with the linker and abbreviate b2's
+# MSVC's lane builds 64-bit programs, embeds their manifest with the linker and abbreviates b2's
 # paths against Windows's MAX_PATH, as xstate-cpp's green Windows jobs did. b2 abbreviates each
-# word of the toolset directory too, and msvc-14.3 and msvc-14.5 are their own abbreviations,
-# so the lanes keep their names (tools/ci/matrix_test.py checks it with b2's own rule).
+# word of the toolset directory too, and msvc-14.5 is its own abbreviation, so the lane keeps
+# its name (tools/ci/matrix_test.py checks it with b2's own rule). MSVC 14.3 (Visual Studio
+# 2022) is not a lane: webcpp is C++23, and 14.3 has no /std:c++23 (the Jamroot).
 MSVC_OPTIONS = ('address-model=64', 'embed-manifest-via=linker', '--abbreviate-paths')
 
 
@@ -375,9 +376,6 @@ LANES = (
          lane='clang-darwin-{version}', toolset='clang-{version}',
          using='using clang : {version} : clang++ ;', detect='clang++', cc='clang',
          cxx='clang++'),
-    Lane(id='msvc-14.3', name='MSVC 14.3 (Visual Studio 2022)', os='windows-2022',
-         target='native', lane='msvc-14.3', toolset='msvc-14.3', using='using msvc : 14.3 ;',
-         options=MSVC_OPTIONS),
     Lane(id='msvc-14.5', name='MSVC 14.5 (Visual Studio 2026)', os='windows-2025',
          target='native', lane='msvc-14.5', toolset='msvc-14.5', using='using msvc : 14.5 ;',
          options=MSVC_OPTIONS),
@@ -649,8 +647,7 @@ def own_lane_base(target: str | None) -> Lane:
 def own_lane_profile(own: OwnLane) -> Lane:
     """Select a compiler-specific dependency suite or the target's default lane."""
     if own.library == 'asio' and own.target == 'native':
-        profiles = {'openssl-upstream-msvc-14.3': 'msvc-14.3',
-                    'openssl-upstream-msvc-14.5': 'msvc-14.5'}
+        profiles = {'openssl-upstream-msvc-14.5': 'msvc-14.5'}
         if own.lane in profiles:
             return next(lane for lane in LANES if lane.id == profiles[own.lane])
     return own_lane_base(own.target)

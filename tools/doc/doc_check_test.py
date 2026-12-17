@@ -741,7 +741,7 @@ def check_library_root(root: Path) -> None:
     whole file, lines by number and a region the file does not hold each fail, and so does such an
     include when the check is not told where the library is."""
     regions = ('# tag::dependencies[]\nalias fixture : : : : <include>include ;\n'
-               '# end::dependencies[]\n\n# tag::flags[]\nrequirements <cxxstd>20 ;\n'
+               '# end::dependencies[]\n\n# tag::flags[]\nrequirements <cxxstd>23 ;\n'
                '# end::flags[]\n')
     write(root / 'build.jam', 'project /webcpp/fixture ;\n\n' + regions)
     # A file git ignores is one the library does not track, though it is there.

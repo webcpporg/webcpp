@@ -830,14 +830,14 @@ def test_sodium_msvc_inline_reaches_c_alone(root: Path) -> None:
                         {'both.cpp': 'int main() { return 0; }\n',
                          'private.c': 'int sodium_private(void) { return 0; }\n'})
     config = harness.user_config(root).read_text()
-    harness.configure(root, config + f'\nusing msvc : 14.3 : "{sys.executable}"'
+    harness.configure(root, config + f'\nusing msvc : 14.5 : "{sys.executable}"'
                       ' : <setup> <rewrite-setup-scripts>off ;\n')
     jamroot = root / 'Jamroot'
     original = jamroot.read_text()
     # A foreign-toolset dry run cannot run cmd.exe for the configuration checks.
     jamroot.write_text(original.replace('<conditional>@boost-check', '<webcpp-boost-check>off'))
     try:
-        result = harness.run_b2(root, '-a', '-n', '-d+2', 'toolset=msvc-14.3',
+        result = harness.run_b2(root, '-a', '-n', '-d+2', 'toolset=msvc-14.5',
                                 'target-os=windows', 'architecture=x86', 'address-model=64',
                                 'libs/sodium_msvc/test')
     finally:
@@ -1080,6 +1080,9 @@ def test_botan_is_built_object_by_object(root: Path) -> None:
     for line in compiles:
         for directory in ('public', 'internal'):
             assert f'{configuration}/build/include/{directory}' in line, (directory, line)
+        # Botan's own sources are compiled as C++20 under a C++23 superproject: 3.14.1's do not
+        # all compile as C++23 (tools/webcpp-botan.jam).
+        assert ' -std=c++20 ' in line and '-std=c++23' not in line, line
         found = re.search(r' -o "?([^" ]+\.o)"?', line)
         assert found is not None, line
         objects.add(found.group(1))

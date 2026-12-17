@@ -281,7 +281,7 @@ def main() -> int:
                 tls_dependencies(stage, args.openssl_prefix.resolve(), args.ca_header.resolve())
             # Preserve clang++'s basename: resolving its symlink to clang selects
             # the C driver and drops the C++ standard-library link automatically.
-            command = [str(args.compiler.absolute()), "-std=c++20", "-O2",
+            command = [str(args.compiler.absolute()), "-std=c++23", "-O2",
                        "-DBOOST_COBALT_NO_LIB=1"]
             command += ["-isystem", str(args.boost_include.resolve())]
             policy: list[str] = []

@@ -566,7 +566,7 @@ else
 fi
 "$WASI_SDK/bin/clang" --target=wasm32-wasi$version $threads -c "$work/gen/demo_world.c" \
     -o "$work/demo_world.o" -I"$work/gen"
-"$WASI_SDK/bin/clang++" --target=wasm32-wasi$version -std=c++20 \
+"$WASI_SDK/bin/clang++" --target=wasm32-wasi$version -std=c++23 \
     -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -mexec-model=reactor \
     -I"$here/../include" -I"$work/gen" -isystem "@BOOST@" "$here/answers.cpp" \
     "$work/demo_world.o" "$work/gen/demo_world_component_type.o" \

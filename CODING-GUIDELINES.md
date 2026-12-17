@@ -237,10 +237,31 @@ A test's helpers that are shared between tests go in `webcpp::test`
 
 ## 4. The language
 
-- C++20, header-only except the explicitly documented units that must be linked
+- C++23, header-only except the explicitly documented units that must be linked
   once per program, such as Asio's JavaScript imports and Cobalt entry point
   (chapter 15). B2 supplies those units; users do not copy them into applications.
-  The Jamroot sets `<cxxstd>20`, `<warnings>extra` and `<warnings-as-errors>on`.
+  The Jamroot sets `<cxxstd>23`, `<warnings>extra` and `<warnings-as-errors>on`,
+  and gives MSVC its `/std:c++23` itself: b2 5.5.3's msvc toolset maps
+  `<cxxstd>` 14, 17, 20 and `latest` alone to an option. webcpp was C++20 until
+  the owner's decision of 2026-12-16, taken when the design of a library of
+  cryptographic data structures needed what C++23 gave ranges
+  (`std::ranges::to`, `std::from_range`, `std::ranges::range_adaptor_closure`).
+- **C++23 as every lane has it.** A feature is used only where every lane's
+  compiler and standard library have it (chapter 14 lists the lanes). Measured
+  on 2026-12-16, each of these is missing from at least one lane and is not
+  used: `std::generator` (libc++: Apple Clang, wasi-sdk, Emscripten; and
+  Clang 18 on libstdc++ 14), `std::move_only_function` (libc++), the views
+  `chunk`, `slide`, `as_const` and `cartesian_product` (libc++), `enumerate`
+  and `stride` (Apple Clang, Emscripten), the standard containers'
+  `std::from_range` constructors and `std::flat_map` (libstdc++ 14: the GCC 14
+  and Clang 18 lanes), `std::expected` (Clang 18 on libstdc++ 14; an error is
+  a `boost::system::result` in any case). Every lane has `std::ranges::to`,
+  `std::from_range_t` for a type of one's own, the closure base, the views
+  `zip` and `adjacent`, deducing `this`, a subscript operator of several
+  arguments, `static operator()`, `std::byteswap` and `if consteval`. A left
+  operand of `|` before a range adaptor closure must model
+  `std::ranges::range`: libc++ and MSVC's library refuse any other, where
+  libstdc++ accepts it.
 - **What a library builds on, in this order:** what webcpp already has;
   then Boost (boost.org); then the C++ Alliance's libraries
   ([cppalliance](https://github.com/cppalliance)), whose authors are Boost's;
@@ -431,7 +452,11 @@ exactly its authors' and the program carries only what it calls.
     module with who needs it) and writes `build.h` and the list of sources for
     each target into the build directory, `bin/third_party/botan/config-<hash>`,
     never into the checkout; b2 compiles each listed source as an object of its
-    own with the program's properties. This is rule 2's kind of exception, as
+    own with the program's properties, but for the standard: Botan's sources
+    are compiled as C++20, Botan 3.14.1's own, since they do not all compile as
+    C++23 (with libc++, `emsa_pssr/pssr.cpp` fails on a `std::unique_ptr` of an
+    incomplete type, whose destructor C++23 made constexpr), while a program
+    includes Botan's public headers as C++23. This is rule 2's kind of exception, as
     OpenSSL's rule 7 is: the selection is upstream's, the compilation b2's.
     Never the amalgamation, never a patch, never a module that seeds a
     generator from the system (`system_rng`, `auto_rng`), which the helper
@@ -767,7 +792,7 @@ adds a directory's own `.clang-tidy` only as above, and never a style of its
 own. Their decisions, with the reasons each file records:
 
 - **Google's style, at 4 spaces and 100 columns.** `.clang-format` is based on
-  Google's, for C++20, with an indent of 4, a continuation indent of 4, no
+  Google's, for C++23, with an indent of 4, a continuation indent of 4, no
   tabs, access modifiers at the class's indentation and pointers bound to the
   type (`int* p`). Short functions stay on one line only when they are
   defined in the class; an `if` or a loop never does; a short `case` may.
@@ -869,7 +894,7 @@ owner's:
        "description": "One sentence that says what the library is.",
        "category": ["State"],
        "maintainers": ["R <github.overboard312@passmail.net>"],
-       "cxxstd": "20",
+       "cxxstd": "23",
        "port-of": {
            "name": "XState",
            "language": "TypeScript",
@@ -1215,7 +1240,7 @@ site's own decisions follow in the next sections.
   cross-library change two unrelated commits with no joint CI.
   Source: `organization/openspec/changes/archive/2026-10-07-genesis/design.md`
   (proposals).
-- **Every library is header-only C++20 under the Boost Software License 1.0,
+- **Every library is header-only C++23 under the Boost Software License 1.0,
   and every file webcpp writes is BSL-1.0 only.** (reason not recorded) A port
   that derives from its original's code keeps the original's notice in
   `LICENSE-<ORIGIN>.txt`, which adds no licence to webcpp's code.
@@ -1575,10 +1600,12 @@ site's own decisions follow in the next sections.
   Source: `tools/ci/environment.py`, `tools/ci/download.sh`,
   `.github/workflows/prepare-environments.yml`, `AGENTS.md` (webcpp).
 - **The native lanes are GCC 14 and 15, Clang 18 and 22 on libstdc++, Apple
-  Clang and MSVC 14.3 and 14.5, beside one lane each for emscripten, wasip2
+  Clang and MSVC 14.5, beside one lane each for emscripten, wasip2
   and wasip3.** The Clang lanes on libstdc++ stay because a regression of
   xactor's guarantee 28 is caught only there; why the other compilers were
-  chosen is not recorded.
+  chosen is not recorded. MSVC 14.3 (Visual Studio 2022) was a lane until the
+  owner's decision of 2026-12-16 that made webcpp C++23 (chapter 4): it has no
+  `/std:c++23`, only `/std:c++23preview` and `/std:c++latest`.
   Source: `AGENTS.md` (webcpp).
 - **A run on `main` is never cancelled by the next, and a pull request's newer
   push cancels its older run.** A run on `main` is the record of `main`, and
@@ -2663,7 +2690,7 @@ re-tested; webcpp's asynchronous libraries are to be built on it.
 
 ### xstate (machines and actors; port of XState 5.33.2; implemented in 0.1.0)
 
-webcpp::xstate runs the JSON configs of XState's `createMachine` in C++20, in
+webcpp::xstate runs the JSON configs of XState's `createMachine` in C++23, in
 two layers: a machine core, `<webcpp/xstate.hpp>`, that steps a machine by
 XState's pure functions or one microstep at a time with a macrostep cursor,
 and an actor layer, `<webcpp/xstate/actors.hpp>`, that runs machines as
@@ -3065,7 +3092,7 @@ departures, every one of which is a decision below.
 - **xstate is header-only, and the one part a program compiles is Boost.JSON's
   definitions, once, in a translation unit that includes
   `<boost/json/src.hpp>` (webcpp's `/webcpp//boost_json`).** The same headers
-  build with every C++20 compiler and for WebAssembly with no binary to match,
+  build with every C++23 compiler and for WebAssembly with no binary to match,
   a build's flags (no exceptions, a sanitizer) are the library's, and xactor's
   scheduler and logic are templates in any case.
   Source: `doc/appendices/rationale.adoc` (libs/xstate).
@@ -7015,7 +7042,7 @@ makes a room read, through webcpp::beast's bounded handshake layer.
 
 ### crypto (authenticated encryption, randomness and secp256k1 over C backends; own; implemented in 0.1.0)
 
-webcpp::crypto gives C++20 programs on every target the primitives of
+webcpp::crypto gives C++23 programs on every target the primitives of
 cryptography over widely used C libraries that webcpp builds from their
 sources. Version 0.1 is the proposal's increments 1 and 2, as the owner set
 them on 2026-11-14: AES-GCM and the AES block cipher, a `random_device` on the
@@ -7771,7 +7798,7 @@ on 2026-11-07. Local lint and review are complete; coordinated remote CI and
 publication remain separate gates.
 
 
-webcpp::asio is a C++20 wrapper over Boost.Asio: natively it is
+webcpp::asio is a C++23 wrapper over Boost.Asio: natively it is
 Boost.Asio itself, and on Emscripten its context derives from the shipped
 Asio backend. Its run family suspends into the browser's event loop and yields
 after every turn of `max_handlers_per_turn` handlers, with a bridge through
@@ -8537,8 +8564,8 @@ upstream `alltests` suite against the exact archive configuration before linking
 the consumer, but for `70-test_quic_radix.t` without threads, whose QUIC scripts
 fail there at random (`omitted_recipes()` of `tools/openssl/build.py` says why);
 they run with threads. webcpp does not use OpenSSL's QUIC yet: code that comes to
-use it without threads must first settle that gap of `SSL_poll()`. The `openssl-upstream-msvc-14.3` and
-`openssl-upstream-msvc-14.5` aliases select the matching Windows CI toolsets;
+use it without threads must first settle that gap of `SSL_poll()`. The
+`openssl-upstream-msvc-14.5` alias selects the Windows CI toolset;
 real execution on the final Windows candidate remains a validation gate.
 OpenSSL's upstream harness is unavailable on WASIp3, and the integration
 witnesses do not claim to replace it. Native combined-provider
@@ -8686,7 +8713,7 @@ facilities separately; a successful compile never proves runtime parity.
 
 ### webrtc (WebRTC data channels in Asio's model; own; implementing, its three increments built)
 
-webcpp::webrtc is a header-only C++20 library of webcpp's own (`kind: own`,
+webcpp::webrtc is a header-only C++23 library of webcpp's own (`kind: own`,
 although it wraps libdatachannel natively) for peer connections and data
 channels, shaped as the W3C WebRTC API in Asio's model, media out of scope.
 The owner accepted its proposal on 2026-11-14 (webcpporg/proposals#12); its
@@ -8834,7 +8861,7 @@ trystero on it (built, trystero's branch `webrtc-backend`, in its
 ### cbor (native CBOR encoding, events and borrowed views; own)
 
 webcpp::cbor implements the accepted CBOR design with its own header-only
-C++20 wire engine, without an external CBOR backend. The repository is
+C++23 wire engine, without an external CBOR backend. The repository is
 `webcpporg/cbor`, the submodule `libs/cbor`. Its accepted specification and
 reference implementation are recorded in `webcpporg/proposals` at `7f701bec`,
 `libraries/cbor/openspec/changes/genesis/reference/`. The guide is
@@ -9903,7 +9930,7 @@ downstream consumers. Neither target changes any existing default.
 
 ### hash (hashing and key derivation over Boost.Hash2 and C backends; wrapper; accepted 2026-11-14, increments 1 to 7 and the changes data-independent-timing and hkdf-pieces merged)
 
-webcpp::hash is one entry point for hashing and key derivation in a C++20
+webcpp::hash is one entry point for hashing and key derivation in a C++23
 program on every target webcpp has, a wrapper (`"port-of": null`). It is
 implemented in `webcpporg/hash`, the submodule `libs/hash`, its increments 1 to
 7 merged into the `main` of its repository and of the superproject. Increment 1:
@@ -10086,7 +10113,7 @@ delivery.
   another library includes a header of `detail/`. The system calls the guard
   makes are the C library's and the compiler's intrinsics. Every test runs with
   exceptions on and off (`secure-run`, `secure-compile`), on native (clang and
-  gcc 15), wasip2, wasip3 and Emscripten, and on MSVC 14.3 and 14.5.
+  gcc 15), wasip2, wasip3 and Emscripten, and on MSVC 14.5.
   Source: `libraries/secure/openspec/changes/genesis/design.md` D1
   (proposals); `build.jam`, `include/webcpp/secure/config.hpp` (libs/secure).
 - **D2: `timing_guard`, `cpu_has_dit()` and `dit_is_set()` are public, the one
@@ -10630,7 +10657,7 @@ The design's decisions:
   constant time and fuzzing.
   Source: design.md D15 (proposals); `test/` (libs/codecs).
 - **D16: lanes, documentation, measurements.** native (clang and gcc 15), wasip2,
-  wasip3 and Emscripten, MSVC 14.3 and 14.5, the own lanes `constant-time` and
+  wasip3 and Emscripten, MSVC 14.5, the own lanes `constant-time` and
   `fuzz` and the lint; the page teaches each format with an example, the tokens,
   secrecy, composition, streams, allocators, and how to write a format and a
   transformer of other data. No measurement in the genesis (B22), and a later table
@@ -10815,7 +10842,7 @@ status (chapter 14), so that its reasons stay readable.
 
 ### json_schema (draft, not decided)
 
-webcpp::json_schema would be a header-only C++20 JSON Schema validator of
+webcpp::json_schema would be a header-only C++23 JSON Schema validator of
 webcpp's own for drafts 4, 6, 7, 2019-09 and 2020-12 and OpenAPI 3.0's Schema
 Object, on native, wasip2, wasip3 and Emscripten, proven by the official
 JSON-Schema-Test-Suite, whose IR, loader, emitter and validator webcpp::zod
@@ -11230,8 +11257,8 @@ it says.
   contract. Libdatachannel is a pinned C++ source target with nested
   dependencies; its remaining upstream-test limit is recorded above.
 - **crypto against chapter 5's rules 11 and 12.**
-  - MSVC's messages: each case of `test/msvc` fails on the `msvc-14.3` and
-    `msvc-14.5` lanes on every push (`webcpp.compile-fail`,
+  - MSVC's messages: each case of `test/msvc` fails on the `msvc-14.5` lane
+    on every push (`webcpp.compile-fail`,
     `webcpp.link-fail`), and its exact text (`C1189`, `C2338`, `LNK2001`,
     `LNK2038`) is checked on no CI. The text is checked on clang, GNU ld and
     wasm-ld by the tools job, and ld64's on a developer's macOS, recorded in
