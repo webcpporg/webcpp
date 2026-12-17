@@ -1764,15 +1764,15 @@ jobs:
     `tools/ci/matrix.py` (trystero's `interop`, natively and on emscripten,
     webrtc's `interop`, whose page meets Chrome on emscripten while its native
     run is two native peers, though `CHROME_LANES` names a lane on every
-    target, document's `js`, webrtc's `browser`, crypto's `browser`, and the
-    browser lanes of asio, beast and cobalt),
+    target, document's `js`, webrtc's `browser`, and the browser lanes of crypto,
+    cbor, asio, beast and cobalt),
     has its entry's `chrome`, and its job runs the `chrome` action, which
     gives it `CHROME`, a pinned Chrome rather than the image's, which moves
     with the image, so that a red interop lane is never a browser nobody
     chose.
   - An own lane whose driver opens its pages in Firefox too, one of
-    `FIREFOX_LANES` in `tools/ci/matrix.py` (crypto's `browser`), has its
-    entry's `firefox`, and its job runs the `firefox` action, which gives it
+    `FIREFOX_LANES` in `tools/ci/matrix.py` (crypto and cbor), has its entry's
+    `firefox`, and its job runs the `firefox` action, which gives it
     `FIREFOX`, the Firefox build its Playwright pins.
 - **docs:** with MrDocs on Linux x86-64 (it has no build for Linux arm64 or
   Intel macOS), `clang++-18`, Node, wit-bindgen and the WASI WIT (wasi's
@@ -1956,8 +1956,8 @@ wrapper each quoted as one word of Jam.
   Chrome's isolated profile trust store. Test CAs are installed only in disposable
   profiles; no host trust store or certificate-validation bypass is used.
 - `firefox` installs the Firefox build that Playwright 1.59.0 pins
-  (revision 1511, the version crypto's lane browser pins in its
-  `package-lock.json`, which `tools/ci/matrix_test.py` checks), from the URL
+  (revision 1511, the version crypto and cbor pin in their browser lanes'
+  `package-lock.json` files, which `tools/ci/matrix_test.py` checks), from the URL
   Playwright's own installer uses, checked against the SHA-256 recorded for
   each build (Playwright publishes none: each is the digest of the archive
   downloaded twice), into `.local/firefox`, on Linux x86-64 and arm64, and
