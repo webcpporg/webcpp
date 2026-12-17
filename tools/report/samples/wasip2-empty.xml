@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?> 
 <build format="1.0" version="5.5.3"> 
-  <directory><![CDATA[$TMPDIR/webcpp scratch mqcir6a1]]></directory> 
-  <command><![CDATA["b2" "--user-config=$TMPDIR/webcpp scratch mqcir6a1/.local/user-config.jam" "-a" "--dump-tests" "--out-xml=wasip2-empty.xml" "toolset=clang-wasip2" "testing.launcher=wasmtime" "libs/nativeonly/test"]]></command> 
+  <directory><![CDATA[$TMPDIR/webcpp run 1lftkj6r/webcpp scratch pjy145l2]]></directory> 
+  <command><![CDATA["b2" "--user-config=$TMPDIR/webcpp run 1lftkj6r/webcpp scratch pjy145l2/.local/user-config.jam" "-a" "--dump-tests" "--out-xml=wasip2-empty.xml" "toolset=clang-wasip2" "testing.launcher=wasmtime" "libs/nativeonly/test"]]></command> 
   <targets> 
   </targets> 
   <test type="RUN" name="nativeonly/works"> 

@@ -1,95 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?> 
 <build format="1.0" version="5.5.3"> 
-  <directory><![CDATA[$TMPDIR/webcpp scratch dvbjnob3]]></directory> 
-  <command><![CDATA["b2" "--user-config=$TMPDIR/webcpp scratch dvbjnob3/.local/user-config.jam" "-a" "--dump-tests" "--out-xml=wasip2-skipped-library.xml" "toolset=clang-wasip2" "testing.launcher=wasmtime" "libs/demo/test" "libs/demo/example" "libs/nativeonly/test"]]></command> 
+  <directory><![CDATA[$TMPDIR/webcpp run 1lftkj6r/webcpp scratch ywjp2gt4]]></directory> 
+  <command><![CDATA["b2" "--user-config=$TMPDIR/webcpp run 1lftkj6r/webcpp scratch ywjp2gt4/.local/user-config.jam" "-a" "--dump-tests" "--out-xml=wasip2-skipped-library.xml" "toolset=clang-wasip2" "testing.launcher=wasmtime" "libs/demo/test" "libs/demo/example" "libs/nativeonly/test"]]></command> 
   <targets> 
     <target> 
       <name><![CDATA[.//boost_version.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[.//tools/test/boost_version.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>boost_version.o]]></jam-target> 
+      <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>boost_version.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//pass.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//pass.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//pass.wasm]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//pass.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.wasm]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.wasm]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//pass.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//pass.wasm]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.run]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//pass.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//pass.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.test]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//fails.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//fails.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//fails.wasm]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//fails.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.wasm]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.wasm]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//fails.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//fails.wasm]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.run]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//fails.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//fails.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.test]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//rejects.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//rejects.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>rejects.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>rejects.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//rejects.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//rejects.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>rejects.test]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>rejects.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//alone-demo.cpp]]></name> 
@@ -103,16 +103,16 @@
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//alone-demo.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//alone-demo.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//alone-demo.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo.test]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//alone-demo-answer.cpp]]></name> 
@@ -126,40 +126,40 @@
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//alone-demo-answer.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo-answer.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo-answer.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//alone-demo-answer.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//alone-demo-answer.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo-answer.test]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo-answer.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[.//tools/boost_json.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[.//tools/boost_json.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>tools/boost_json.o]]></jam-target> 
+      <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>tools/boost_json.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[.//libboost_json.a]]></name> 
       <dependencies> 
         <dependency><![CDATA[.//tools/boost_json.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>libboost_json.a]]></jam-target> 
+      <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>libboost_json.a]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//parses_json.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//parses_json.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//parses_json.wasm]]></name> 
@@ -167,40 +167,40 @@
         <dependency><![CDATA[libs/demo/test//parses_json.o]]></dependency> 
         <dependency><![CDATA[.//libboost_json.a]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.wasm]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.wasm]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//parses_json.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//parses_json.wasm]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.run]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/test//parses_json.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/test//parses_json.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.test]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/example//hello.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/example//hello.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>hello.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>hello.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/example//hello.wasm]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/example//hello.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>hello.wasm]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>hello.wasm]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/example//hello.output]]></name> 
@@ -208,24 +208,24 @@
         <dependency><![CDATA[libs/demo/example//hello.wasm]]></dependency> 
         <dependency><![CDATA[libs/demo/example//hello.expected]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>hello.output]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>hello.output]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/example//catches.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/example//catches.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>catches.o]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>catches.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/example//catches.wasm]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/demo/example//catches.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>catches.wasm]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>catches.wasm]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/demo/example//catches.output]]></name> 
@@ -233,8 +233,8 @@
         <dependency><![CDATA[libs/demo/example//catches.wasm]]></dependency> 
         <dependency><![CDATA[libs/demo/example//catches.expected]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi]]></path> 
-      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>catches.output]]></jam-target> 
+      <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi]]></path> 
+      <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>catches.output]]></jam-target> 
     </target> 
   </targets> 
   <test type="RUN" name="demo/pass"> 
@@ -275,44 +275,60 @@
     <target><![CDATA[libs/nativeonly/test//works.test]]></target> 
     <source><![CDATA[libs/nativeonly/test/works.cpp]]></source> 
   </test> 
-  <action status="0" start="2026-10-09 00:10:17.630818000 +0000" end="2026-10-09 00:10:17.640046000 +0000" user="0.001657" system="0.003962"> 
+  <action status="0" start="2026-12-17 03:56:08.628045000 +0000" end="2026-12-17 03:56:08.638959000 +0000" user="0.002158" system="0.004443"> 
     <name><![CDATA[webcpp%write-include]]></name> 
     <jam-target><![CDATA[<pbin/libs/demo/test>alone-demo.cpp]]></jam-target> 
     <path><![CDATA[bin/libs/demo/test/alone-demo.cpp]]></path> 
     <command><![CDATA[
-    cat "$TMPDIR//jam1745a30eb.000" > "bin/libs/demo/test/alone-demo.cpp"
+    cat "$TMPDIR//jam5c605d5a.000" > "bin/libs/demo/test/alone-demo.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.632913000 +0000" end="2026-10-09 00:10:17.642039000 +0000" user="0.001542" system="0.004017"> 
+  <action status="0" start="2026-12-17 03:56:08.630562000 +0000" end="2026-12-17 03:56:08.645048000 +0000" user="0.002091" system="0.004570"> 
     <name><![CDATA[webcpp%write-include]]></name> 
     <jam-target><![CDATA[<pbin/libs/demo/test>alone-demo-answer.cpp]]></jam-target> 
     <path><![CDATA[bin/libs/demo/test/alone-demo-answer.cpp]]></path> 
     <command><![CDATA[
-    cat "$TMPDIR//jam1745a30ec.000" > "bin/libs/demo/test/alone-demo-answer.cpp"
+    cat "$TMPDIR//jam5c605d5b.000" > "bin/libs/demo/test/alone-demo-answer.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.668852000 +0000" end="2026-10-09 00:10:17.712207000 +0000" user="0.030267" system="0.008672"> 
+  <action status="0" start="2026-12-17 03:56:08.687135000 +0000" end="2026-12-17 03:56:08.741317000 +0000" user="0.037590" system="0.010510"> 
     <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>hello.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>hello.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.o" "libs/demo/example/hello.cpp"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include" -I"tools/node-test/include"  -c -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.o" "libs/demo/example/hello.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.678761000 +0000" end="2026-10-09 00:10:17.714999000 +0000" user="0.027304" system="0.006240"> 
+  <action status="0" start="2026-12-17 03:56:08.705826000 +0000" end="2026-12-17 03:56:08.757687000 +0000" user="0.036468" system="0.008894"> 
     <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo.o" "bin/libs/demo/test/alone-demo.cpp"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo.o" "bin/libs/demo/test/alone-demo.cpp"
 ]]></command> 
   </action> 
-  <action status="1" start="2026-10-09 00:10:17.682618000 +0000" end="2026-10-09 00:10:17.720754000 +0000" user="0.027300" system="0.007817"> 
+  <action status="0" start="2026-12-17 03:56:08.708396000 +0000" end="2026-12-17 03:56:08.760901000 +0000" user="0.035624" system="0.008702"> 
     <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>rejects.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/rejects.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo-answer.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo-answer.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/rejects.o" "libs/demo/test/rejects.cpp"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo-answer.o" "bin/libs/demo/test/alone-demo-answer.cpp"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:08.688458000 +0000" end="2026-12-17 03:56:08.761352000 +0000" user="0.047958" system="0.014184"> 
+    <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>catches.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"tools/node-test/include"  -c -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.o" "libs/demo/example/catches.cpp"
+]]></command> 
+  </action> 
+  <action status="1" start="2026-12-17 03:56:08.713531000 +0000" end="2026-12-17 03:56:08.764227000 +0000" user="0.034799" system="0.007810"> 
+    <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>rejects.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/rejects.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include" -I"tools/node-test/include"  -c -o "bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/rejects.o" "libs/demo/test/rejects.cpp"
 ]]></command> 
     <output><![CDATA[libs/demo/test/rejects.cpp:11:15: error: static assertion failed due to requirement 'webcpp::demo::answer() == 41': the answer is 42
    11 | static_assert(webcpp::demo::answer() == 41, "the answer is 42");
@@ -323,122 +339,106 @@ libs/demo/test/rejects.cpp:11:38: note: expression evaluates to '42 == 41'
 1 error generated.
 ]]></output> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.715320000 +0000" end="2026-10-09 00:10:17.721953000 +0000" user="0.001029" system="0.002622"> 
+  <action status="0" start="2026-12-17 03:56:08.758127000 +0000" end="2026-12-17 03:56:08.767315000 +0000" user="0.001320" system="0.002876"> 
     <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo.test]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo.test]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo.test"
+    echo passed > "bin/libs/demo/test/alone-demo.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.684894000 +0000" end="2026-10-09 00:10:17.722324000 +0000" user="0.027646" system="0.006428"> 
-    <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo-answer.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo-answer.o]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo-answer.o" "bin/libs/demo/test/alone-demo-answer.cpp"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 00:10:17.669935000 +0000" end="2026-10-09 00:10:17.722601000 +0000" user="0.038095" system="0.010230"> 
-    <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>catches.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.o]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include"  -c -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.o" "libs/demo/example/catches.cpp"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 00:10:17.724168000 +0000" end="2026-10-09 00:10:17.729246000 +0000" user="0.001097" system="0.002302"> 
+  <action status="0" start="2026-12-17 03:56:08.762923000 +0000" end="2026-12-17 03:56:08.770061000 +0000" user="0.001225" system="0.002724"> 
     <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>alone-demo-answer.test]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo-answer.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>alone-demo-answer.test]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo-answer.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/alone-demo-answer.test"
+    echo passed > "bin/libs/demo/test/alone-demo-answer.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/alone-demo-answer.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.728332000 +0000" end="2026-10-09 00:10:17.733417000 +0000" user="0.001055" system="0.002240"> 
+  <action status="0" start="2026-12-17 03:56:08.774925000 +0000" end="2026-12-17 03:56:08.786173000 +0000" user="0.001410" system="0.003017"> 
     <name><![CDATA[testing%testing.expect-failure]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>rejects.test]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/rejects.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>rejects.test]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/rejects.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/rejects.test"
+    echo passed > "bin/libs/demo/test/rejects.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/rejects.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.712588000 +0000" end="2026-10-09 00:10:17.783867000 +0000" user="0.052377" system="0.014391"> 
+  <action status="0" start="2026-12-17 03:56:08.741976000 +0000" end="2026-12-17 03:56:08.847886000 +0000" user="0.070509" system="0.018107"> 
     <name><![CDATA[clang-darwin%clang-darwin.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>hello.wasm]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.wasm]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>hello.wasm]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.wasm]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.wasm"  "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.o"       -std=c++20 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.wasm"  "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.o"       -std=c++23 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.722786000 +0000" end="2026-10-09 00:10:17.795811000 +0000" user="0.054738" system="0.014831"> 
+  <action status="0" start="2026-12-17 03:56:08.761607000 +0000" end="2026-12-17 03:56:08.869767000 +0000" user="0.072533" system="0.017796"> 
     <name><![CDATA[clang-darwin%clang-darwin.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>catches.wasm]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.wasm]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>catches.wasm]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.wasm]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.wasm"  "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.o"       -std=c++20 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.wasm"  "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.o"       -std=c++23 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.784161000 +0000" end="2026-10-09 00:10:17.852202000 +0000" user="0.068775" system="0.024188"> 
+  <action status="0" start="2026-12-17 03:56:08.848284000 +0000" end="2026-12-17 03:56:08.925556000 +0000" user="0.070962" system="0.025738"> 
     <name><![CDATA[webcpp%run-and-compare]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>hello.output]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.output]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>hello.output]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.output]]></path> 
     <command><![CDATA[
-    "python3" "$TMPDIR/webcpp scratch dvbjnob3/tools/example/run_example.py" --launcher "wasmtime"  --expected "libs/demo/example/hello.expected" --output "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.output" -- "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/hello.wasm"
+    "python3" "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch ywjp2gt4/tools/example/run_example.py" --launcher "wasmtime"  --expected "libs/demo/example/hello.expected" --output "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.output" -- "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/hello.wasm"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.796163000 +0000" end="2026-10-09 00:10:17.866384000 +0000" user="0.089613" system="0.027254"> 
+  <action status="0" start="2026-12-17 03:56:08.870199000 +0000" end="2026-12-17 03:56:08.974709000 +0000" user="0.094178" system="0.025537"> 
     <name><![CDATA[webcpp%run-and-compare]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>catches.output]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.output]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>catches.output]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.output]]></path> 
     <command><![CDATA[
-    "python3" "$TMPDIR/webcpp scratch dvbjnob3/tools/example/run_example.py" --launcher "wasmtime"  --expected "libs/demo/example/catches.expected" --output "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.output" -- "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/catches.wasm"
+    "python3" "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch ywjp2gt4/tools/example/run_example.py" --launcher "wasmtime"  --expected "libs/demo/example/catches.expected" --output "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.output" -- "bin/libs/demo/example/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/catches.wasm"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.681434000 +0000" end="2026-10-09 00:10:17.930085000 +0000" user="0.216501" system="0.027650"> 
+  <action status="0" start="2026-12-17 03:56:08.703047000 +0000" end="2026-12-17 03:56:09.378814000 +0000" user="0.489037" system="0.045227"> 
     <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.o" "libs/demo/test/fails.cpp"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include" -I"tools/node-test/include"  -c -o "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.o" "libs/demo/test/fails.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.680188000 +0000" end="2026-10-09 00:10:17.942120000 +0000" user="0.227598" system="0.029799"> 
+  <action status="0" start="2026-12-17 03:56:08.704534000 +0000" end="2026-12-17 03:56:09.396215000 +0000" user="0.495423" system="0.045685"> 
     <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.o" "libs/demo/test/pass.cpp"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include" -I"tools/node-test/include"  -c -o "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.o" "libs/demo/test/pass.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.930379000 +0000" end="2026-10-09 00:10:18.004690000 +0000" user="0.057503" system="0.016044"> 
+  <action status="0" start="2026-12-17 03:56:09.379187000 +0000" end="2026-12-17 03:56:09.489110000 +0000" user="0.077845" system="0.020259"> 
     <name><![CDATA[clang-darwin%clang-darwin.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.wasm]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.wasm]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.wasm]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.wasm]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.wasm"  "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.o"       -std=c++20 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.wasm"  "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.o"       -std=c++23 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.942468000 +0000" end="2026-10-09 00:10:18.019285000 +0000" user="0.060290" system="0.016977"> 
+  <action status="0" start="2026-12-17 03:56:09.396635000 +0000" end="2026-12-17 03:56:09.514592000 +0000" user="0.084202" system="0.022614"> 
     <name><![CDATA[clang-darwin%clang-darwin.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.wasm]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.wasm]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.wasm]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.wasm]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.wasm"  "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.o"       -std=c++20 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.wasm"  "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.o"       -std=c++23 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
 ]]></command> 
   </action> 
-  <action status="1" start="2026-10-09 00:10:18.005007000 +0000" end="2026-10-09 00:10:18.059942000 +0000" user="0.294646" system="0.022147"> 
+  <action status="1" start="2026-12-17 03:56:09.489584000 +0000" end="2026-12-17 03:56:09.582675000 +0000" user="0.328557" system="0.021876"> 
     <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.run]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.run]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.run]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.run]]></path> 
     <command><![CDATA[
     
-    wasmtime "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.wasm"   > "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.output" 2>&1 < /dev/null
+    wasmtime "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.wasm"   > "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.output" 2>&1 < /dev/null
     status=$?
-    echo >> "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.output"
-    echo EXIT STATUS: $status >> "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.output"
+    echo >> "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.output"
+    echo EXIT STATUS: $status >> "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.output"
     if test $status -eq 0 ; then
-        cp "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.output" "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.run" >/dev/null
+        cp "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.output" "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.run" >/dev/null
     fi
     verbose=0
     if test $status -ne 0 ; then
@@ -446,7 +446,7 @@ libs/demo/test/rejects.cpp:11:38: note: expression evaluates to '42 == 41'
     fi
     if test $verbose -eq 1 ; then
         echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.output"
+        cat "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.output"
         echo ====== END OUTPUT ======
     fi
     exit $status
@@ -459,26 +459,26 @@ EXIT STATUS: 1
 ====== END OUTPUT ======
 ]]></output> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:18.078908000 +0000" end="2026-10-09 00:10:18.084478000 +0000" user="0.001045" system="0.002225"> 
+  <action status="0" start="2026-12-17 03:56:09.593899000 +0000" end="2026-12-17 03:56:09.602436000 +0000" user="0.001382" system="0.002773"> 
     <name><![CDATA[testing%testing.expect-failure]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>fails.test]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>fails.test]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/fails.test"
+    echo passed > "bin/libs/demo/test/fails.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/fails.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:18.019603000 +0000" end="2026-10-09 00:10:18.092388000 +0000" user="0.302519" system="0.024368"> 
+  <action status="0" start="2026-12-17 03:56:09.515105000 +0000" end="2026-12-17 03:56:09.607292000 +0000" user="0.341360" system="0.022327"> 
     <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.run]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.run]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.run]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.run]]></path> 
     <command><![CDATA[
     
-    wasmtime "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.wasm"   > "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.output" 2>&1 < /dev/null
+    wasmtime "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.wasm"   > "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.output" 2>&1 < /dev/null
     status=$?
-    echo >> "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.output"
-    echo EXIT STATUS: $status >> "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.output"
+    echo >> "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.output"
+    echo EXIT STATUS: $status >> "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.output"
     if test $status -eq 0 ; then
-        cp "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.output" "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.run" >/dev/null
+        cp "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.output" "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.run" >/dev/null
     fi
     verbose=0
     if test $status -ne 0 ; then
@@ -486,64 +486,64 @@ EXIT STATUS: 1
     fi
     if test $verbose -eq 1 ; then
         echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.output"
+        cat "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.output"
         echo ====== END OUTPUT ======
     fi
     exit $status
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:18.092664000 +0000" end="2026-10-09 00:10:18.097128000 +0000" user="0.001008" system="0.001951"> 
+  <action status="0" start="2026-12-17 03:56:09.607616000 +0000" end="2026-12-17 03:56:09.616274000 +0000" user="0.001389" system="0.003141"> 
     <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>pass.test]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>pass.test]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/pass.test"
+    echo passed > "bin/libs/demo/test/pass.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/pass.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.683883000 +0000" end="2026-10-09 00:10:18.391798000 +0000" user="0.643765" system="0.051664"> 
+  <action status="0" start="2026-12-17 03:56:08.710375000 +0000" end="2026-12-17 03:56:10.143353000 +0000" user="1.029433" system="0.083950"> 
     <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.o]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.o]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include"  -c -o "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.o" "libs/demo/test/parses_json.cpp"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/demo/include" -I"tools/node-test/include"  -c -o "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.o" "libs/demo/test/parses_json.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:17.614772000 +0000" end="2026-10-09 00:10:18.915001000 +0000" user="1.146322" system="0.121938"> 
+  <action status="0" start="2026-12-17 03:56:08.537462000 +0000" end="2026-12-17 03:56:11.207888000 +0000" user="1.867107" system="0.206797"> 
     <name><![CDATA[clang-darwin%clang-darwin.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>tools/boost_json.o]]></jam-target> 
-    <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/tools/boost_json.o]]></path> 
+    <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>tools/boost_json.o]]></jam-target> 
+    <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/tools/boost_json.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"   -std=c++20 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include"  -c -o "bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/tools/boost_json.o" "tools/boost_json.cpp"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"   -std=c++23 --target=wasm32-wasip2 -O0 -fno-inline -Wall -Wextra -Werror -g --system-header-prefix="boost/" -fwasm-exceptions -mllvm -wasm-use-legacy-eh=false -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include"  -c -o "bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/tools/boost_json.o" "tools/boost_json.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:18.921348000 +0000" end="2026-10-09 00:10:18.935666000 +0000" user="0.008795" system="0.003608"> 
+  <action status="0" start="2026-12-17 03:56:11.219582000 +0000" end="2026-12-17 03:56:11.244563000 +0000" user="0.011785" system="0.006426"> 
     <name><![CDATA[clang-darwin%clang-darwin.archive]]></name> 
-    <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>libboost_json.a]]></jam-target> 
-    <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/libboost_json.a]]></path> 
+    <jam-target><![CDATA[<pbin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>libboost_json.a]]></jam-target> 
+    <path><![CDATA[bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/libboost_json.a]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/llvm-ar"  rsc "bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/libboost_json.a" "bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/tools/boost_json.o"
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/llvm-ar"  rsc "bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/libboost_json.a" "bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/tools/boost_json.o"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:18.936081000 +0000" end="2026-10-09 00:10:19.012438000 +0000" user="0.062430" system="0.017015"> 
+  <action status="0" start="2026-12-17 03:56:11.244996000 +0000" end="2026-12-17 03:56:11.364811000 +0000" user="0.091680" system="0.025734"> 
     <name><![CDATA[clang-darwin%clang-darwin.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.wasm]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.wasm]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.wasm]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.wasm]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-5asovr6k/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.wasm"  "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.o" "bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/libboost_json.a"       -std=c++20 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
+    "$TMPDIR/webcpp-local-dar_wb7o/local/wasi-sdk/bin/clang++"    -o "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.wasm"  "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.o" "bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/libboost_json.a"       -std=c++23 -g --target=wasm32-wasip2 -fwasm-exceptions -lunwind
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:19.012786000 +0000" end="2026-10-09 00:10:19.080110000 +0000" user="0.453465" system="0.026472"> 
+  <action status="0" start="2026-12-17 03:56:11.365325000 +0000" end="2026-12-17 03:56:11.514640000 +0000" user="0.536012" system="0.025212"> 
     <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.run]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.run]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.run]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.run]]></path> 
     <command><![CDATA[
     
-    wasmtime "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.wasm"   > "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.output" 2>&1 < /dev/null
+    wasmtime "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.wasm"   > "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.output" 2>&1 < /dev/null
     status=$?
-    echo >> "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.output"
-    echo EXIT STATUS: $status >> "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.output"
+    echo >> "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.output"
+    echo EXIT STATUS: $status >> "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.output"
     if test $status -eq 0 ; then
-        cp "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.output" "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.run" >/dev/null
+        cp "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.output" "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.run" >/dev/null
     fi
     verbose=0
     if test $status -ne 0 ; then
@@ -551,18 +551,18 @@ EXIT STATUS: 1
     fi
     if test $verbose -eq 1 ; then
         echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.output"
+        cat "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.output"
         echo ====== END OUTPUT ======
     fi
     exit $status
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 00:10:19.080447000 +0000" end="2026-10-09 00:10:19.084283000 +0000" user="0.000885" system="0.001571"> 
+  <action status="0" start="2026-12-17 03:56:11.515120000 +0000" end="2026-12-17 03:56:11.523796000 +0000" user="0.001383" system="0.003018"> 
     <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi>parses_json.test]]></jam-target> 
-    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi>parses_json.test]]></jam-target> 
+    <path><![CDATA[bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/parses_json.test"
+    echo passed > "bin/libs/demo/test/parses_json.test/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/parses_json.test"
 ]]></command> 
   </action> 
 </build>

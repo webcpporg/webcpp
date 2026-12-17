@@ -677,7 +677,7 @@ def test_an_own_lane_that_builds_a_size_table_built_something(root: Path) -> Non
     assert lane.built(), lane
     assert lane.unbuilt() == [], lane.unbuilt()
     assert lane.tables == {'sized': ['bin/libs/sized/test/clang-darwin-21/release/'
-                                     'cxxstd-20-iso/sized.sizes.md']}, lane.tables
+                                     'cxxstd-23-iso/sized.sizes.md']}, lane.tables
     assert lanes.exit_status([lane]) == 0
     # A lane that built neither is still empty, and says so with the table among what it
     # did not build.
@@ -697,7 +697,7 @@ def test_a_failure_outside_every_test_fails_the_lane(root: Path) -> None:
     assert 'report: wasip2: demo/parses_json: not run' in lines, outcome(result)
     outside = [line for line in lines if 'boost_json.o' in line]
     assert len(outside) == 1 and 'compile' in outside[0], outcome(result)
-    full = 'bin/clang-darwin-wasip2/debug/cxxstd-20-iso/link-static/target-os-wasi/tools/'
+    full = 'bin/clang-darwin-wasip2/debug/cxxstd-23-iso/link-static/target-os-wasi/tools/'
     assert full in outside[0], outcome(result)
     # The summary names the file; the page it links to, its whole path.
     index = Page(out / 'index.html')
@@ -732,7 +732,7 @@ def test_an_action_in_a_tests_own_directory_is_the_tests(root: Path) -> None:
     # no target the test needs, but a file of the test's own directory, <name>.test/<toolset>/...,
     # which holds nothing of another test. Here fails_to_link's link is recorded so.
     text = sample('native-failures').read_text(encoding='utf-8')
-    moved = text.replace('cxxstd-20-iso/fails_to_link]]>', 'cxxstd-20-iso/fails_to_link.pdb]]>')
+    moved = text.replace('cxxstd-23-iso/fails_to_link]]>', 'cxxstd-23-iso/fails_to_link.pdb]]>')
     assert moved.count('fails_to_link.pdb]]>') == 1, 'the link action, alone, moved'
     (root / 'pdb.xml').write_text(moved, encoding='utf-8')
     out = root / 'report'

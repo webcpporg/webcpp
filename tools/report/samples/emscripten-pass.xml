@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?> 
 <build format="1.0" version="5.5.3"> 
-  <directory><![CDATA[$TMPDIR/webcpp run rgtolwm5/webcpp scratch 6oy6bwec]]></directory> 
-  <command><![CDATA["b2" "--user-config=$TMPDIR/webcpp run rgtolwm5/webcpp scratch 6oy6bwec/.local/user-config.jam" "-a" "--dump-tests" "--out-xml=emscripten-pass.xml" "toolset=emscripten" "libs/browser_demo/test" "libs/browser_demo/example"]]></command> 
+  <directory><![CDATA[$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_]]></directory> 
+  <command><![CDATA["b2" "--user-config=$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/.local/user-config.jam" "-a" "--dump-tests" "--out-xml=emscripten-pass.xml" "toolset=emscripten" "libs/browser_demo/test" "libs/browser_demo/example"]]></command> 
   <targets> 
     <target> 
       <name><![CDATA[.//boost_version.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[.//tools/test/boost_version.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>boost_version.o]]></jam-target> 
+      <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>boost_version.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//alone-browser_demo.cpp]]></name> 
@@ -23,16 +23,16 @@
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//alone-browser_demo.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//alone-browser_demo.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//alone-browser_demo.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//alone-browser_demo-page.cpp]]></name> 
@@ -46,136 +46,136 @@
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//alone-browser_demo-page.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo-page.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo-page.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//alone-browser_demo-page.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//alone-browser_demo-page.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo-page.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo-page.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//reads_test.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//reads_test.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads_test.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads_test.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//reads.js]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//reads_test.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads.js]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads.js]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//reads.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//reads.js]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads.run]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//reads.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//reads.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//catches_test.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//catches_test.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches_test.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches_test.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//catches.js]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//catches_test.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches.js]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches.js]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//catches.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//catches.js]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches.run]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//catches.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//catches.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//pointer_test.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//pointer_test.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer_test.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer_test.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//pointer.js]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//pointer_test.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer.js]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer.js]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//pointer.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//pointer.js]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer.run]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//pointer.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//pointer.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[.//tools/boost_json.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[.//tools/boost_json.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>tools/boost_json.o]]></jam-target> 
+      <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>tools/boost_json.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[.//libboost_json.a]]></name> 
       <dependencies> 
         <dependency><![CDATA[.//tools/boost_json.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>libboost_json.a]]></jam-target> 
+      <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>libboost_json.a]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//json_test.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//json_test.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json_test.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json_test.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//json.js]]></name> 
@@ -183,72 +183,72 @@
         <dependency><![CDATA[libs/browser_demo/test//json_test.o]]></dependency> 
         <dependency><![CDATA[.//libboost_json.a]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json.js]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json.js]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//json.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//json.js]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json.run]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//json.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//json.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//fails_test.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//fails_test.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails_test.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails_test.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//fails.js]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//fails_test.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails.js]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails.js]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//fails.run]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//fails.js]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails.run]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails.run]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/test//fails.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/test//fails.run]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails.test]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/example//hello.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/example//hello.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>hello.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>hello.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/example//hello.js]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/example//hello.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>hello.js]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>hello.js]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/example//hello.output]]></name> 
@@ -257,32 +257,32 @@
         <dependency><![CDATA[libs/browser_demo/example//hello.input]]></dependency> 
         <dependency><![CDATA[libs/browser_demo/example//hello.expected]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>hello.output]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>hello.output]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/example//page.o]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/example//page.cpp]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>page.o]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>page.o]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/example//page.js]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/example//page.o]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>page.js]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>page.js]]></jam-target> 
     </target> 
     <target> 
       <name><![CDATA[libs/browser_demo/example//page.test]]></name> 
       <dependencies> 
         <dependency><![CDATA[libs/browser_demo/example//page.js]]></dependency> 
       </dependencies> 
-      <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none]]></path> 
-      <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>page.test]]></jam-target> 
+      <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none]]></path> 
+      <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>page.test]]></jam-target> 
     </target> 
   </targets> 
   <test type="COMPILE" name="browser_demo/alone-browser_demo"> 
@@ -318,98 +318,203 @@
     <target><![CDATA[libs/browser_demo/example//page.test]]></target> 
     <source><![CDATA[libs/browser_demo/example/page.cpp]]></source> 
   </test> 
-  <action status="0" start="2026-10-09 05:42:46.266994000 +0000" end="2026-10-09 05:42:46.275149000 +0000" user="0.001408" system="0.003140"> 
+  <action status="0" start="2026-12-17 03:56:59.037648000 +0000" end="2026-12-17 03:56:59.051416000 +0000" user="0.002114" system="0.005189"> 
     <name><![CDATA[webcpp%write-include]]></name> 
     <jam-target><![CDATA[<pbin/libs/browser_demo/test>alone-browser_demo.cpp]]></jam-target> 
     <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.cpp]]></path> 
     <command><![CDATA[
-    cat "$TMPDIR//jam141aa7ed8.000" > "bin/libs/browser_demo/test/alone-browser_demo.cpp"
+    cat "$TMPDIR//jam67fa5d8c.000" > "bin/libs/browser_demo/test/alone-browser_demo.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.268913000 +0000" end="2026-10-09 05:42:46.276891000 +0000" user="0.001430" system="0.003173"> 
+  <action status="0" start="2026-12-17 03:56:59.042398000 +0000" end="2026-12-17 03:56:59.056101000 +0000" user="0.001979" system="0.004741"> 
     <name><![CDATA[webcpp%write-include]]></name> 
     <jam-target><![CDATA[<pbin/libs/browser_demo/test>alone-browser_demo-page.cpp]]></jam-target> 
     <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.cpp]]></path> 
     <command><![CDATA[
-    cat "$TMPDIR//jam141aa7ed9.000" > "bin/libs/browser_demo/test/alone-browser_demo-page.cpp"
+    cat "$TMPDIR//jam67fa5d8d.000" > "bin/libs/browser_demo/test/alone-browser_demo-page.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.330996000 +0000" end="2026-10-09 05:42:46.435952000 +0000" user="0.063638" system="0.030339"> 
+  <action status="0" start="2026-12-17 03:56:59.149227000 +0000" end="2026-12-17 03:56:59.305536000 +0000" user="0.085480" system="0.043544"> 
     <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>page.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/page.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails_test.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails_test.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/page.o" "libs/browser_demo/example/page.cpp"
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include" -I"tools/node-test/include"  -c -o "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails_test.o" "libs/browser_demo/test/fails_test.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.328715000 +0000" end="2026-10-09 05:42:46.436293000 +0000" user="0.064981" system="0.030652"> 
+  <action status="0" start="2026-12-17 03:56:59.156219000 +0000" end="2026-12-17 03:56:59.311103000 +0000" user="0.085784" system="0.039155"> 
     <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails_test.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails_test.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>page.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/page.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails_test.o" "libs/browser_demo/test/fails_test.cpp"
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -sWASM_WORKERS -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/page.o" "libs/browser_demo/example/page.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.322938000 +0000" end="2026-10-09 05:42:46.610134000 +0000" user="0.224028" system="0.052518"> 
+  <action status="0" start="2026-12-17 03:56:59.147941000 +0000" end="2026-12-17 03:56:59.370130000 +0000" user="0.145087" system="0.053762"> 
     <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo.o" "bin/libs/browser_demo/test/alone-browser_demo.cpp"
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo.o" "bin/libs/browser_demo/test/alone-browser_demo.cpp"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.610487000 +0000" end="2026-10-09 05:42:46.616002000 +0000" user="0.001187" system="0.002786"> 
+  <action status="0" start="2026-12-17 03:56:59.370552000 +0000" end="2026-12-17 03:56:59.378062000 +0000" user="0.001444" system="0.002826"> 
     <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo.test"
+    echo passed > "bin/libs/browser_demo/test/alone-browser_demo.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.436431000 +0000" end="2026-10-09 05:42:46.704654000 +0000" user="0.104126" system="0.074881"> 
-    <name><![CDATA[emscripten%emscripten.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails.js]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.js]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"    -o "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.js" -Wl,--start-group "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++20 -g -m32 -fwasm-exceptions -sNODERAWFS=1
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.437151000 +0000" end="2026-10-09 05:42:46.706032000 +0000" user="0.104296" system="0.075481"> 
-    <name><![CDATA[emscripten%emscripten.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>page.js]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/page.js]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"    -o "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/page.js" -Wl,--start-group "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/page.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++20 -g -m32 -fwasm-exceptions -sENVIRONMENT=web
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.706452000 +0000" end="2026-10-09 05:42:46.710779000 +0000" user="0.000982" system="0.001782"> 
-    <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>page.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/page.test]]></path> 
-    <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/page.test"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.330045000 +0000" end="2026-10-09 05:42:46.747592000 +0000" user="0.340577" system="0.062033"> 
+  <action status="0" start="2026-12-17 03:56:59.153290000 +0000" end="2026-12-17 03:56:59.751236000 +0000" user="0.365584" system="0.072827"> 
     <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo-page.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo-page.o]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo-page.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo-page.o]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo-page.o" "bin/libs/browser_demo/test/alone-browser_demo-page.cpp"
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo-page.o" "bin/libs/browser_demo/test/alone-browser_demo-page.cpp"
 ]]></command> 
   </action> 
-  <action status="1" start="2026-10-09 05:42:46.705007000 +0000" end="2026-10-09 05:42:46.752314000 +0000" user="0.029127" system="0.015037"> 
+  <action status="0" start="2026-12-17 03:56:59.751743000 +0000" end="2026-12-17 03:56:59.759676000 +0000" user="0.001500" system="0.004625"> 
+    <name><![CDATA[testing%testing.expect-success]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>alone-browser_demo-page.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo-page.test]]></path> 
+    <command><![CDATA[
+    echo passed > "bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/alone-browser_demo-page.test"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.130997000 +0000" end="2026-12-17 03:56:59.962049000 +0000" user="0.498902" system="0.084883"> 
+    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>hello.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include" -I"tools/node-test/include"  -c -o "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.o" "libs/browser_demo/example/hello.cpp"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.144237000 +0000" end="2026-12-17 03:57:00.023632000 +0000" user="0.515305" system="0.083131"> 
+    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer_test.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer_test.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include" -I"tools/node-test/include"  -c -o "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer_test.o" "libs/browser_demo/test/pointer_test.cpp"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.151018000 +0000" end="2026-12-17 03:57:00.086789000 +0000" user="0.519587" system="0.085789"> 
+    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches_test.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches_test.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include" -I"tools/node-test/include"  -c -o "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches_test.o" "libs/browser_demo/test/catches_test.cpp"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.146015000 +0000" end="2026-12-17 03:57:00.198009000 +0000" user="0.587675" system="0.089689"> 
+    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads_test.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads_test.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include" -I"tools/node-test/include"  -c -o "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads_test.o" "libs/browser_demo/test/reads_test.cpp"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.154965000 +0000" end="2026-12-17 03:57:00.492424000 +0000" user="0.774862" system="0.113927"> 
+    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json_test.o]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json_test.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include" -I"tools/node-test/include"  -c -o "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json_test.o" "libs/browser_demo/test/json_test.cpp"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.015299000 +0000" end="2026-12-17 03:57:02.798529000 +0000" user="1.584638" system="0.259414"> 
+    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
+    <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>tools/boost_json.o]]></jam-target> 
+    <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/tools/boost_json.o]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"   -std=c++23 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include"  -c -o "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/tools/boost_json.o" "tools/boost_json.cpp"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:02.832822000 +0000" end="2026-12-17 03:57:02.977629000 +0000" user="0.050938" system="0.027552"> 
+    <name><![CDATA[emscripten%emscripten.archive]]></name> 
+    <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>libboost_json.a]]></jam-target> 
+    <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/libboost_json.a]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emsdk/upstream/emscripten/emar"  rsc "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/libboost_json.a" "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/tools/boost_json.o"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.311551000 +0000" end="2026-12-17 03:57:13.456673000 +0000" user="57.448906" system="23.630645"> 
+    <name><![CDATA[emscripten%emscripten.link]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>page.js]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/page.js]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"    -o "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/page.js" -Wl,--start-group "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/page.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++23 -g -m32 -fwasm-exceptions -O0 -sENVIRONMENT=web
+]]></command> 
+    <output><![CDATA[]]></output> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.306062000 +0000" end="2026-12-17 03:57:13.460593000 +0000" user="0.432130" system="0.199665"> 
+    <name><![CDATA[emscripten%emscripten.link]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails.js]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.js]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"    -o "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.js" -Wl,--start-group "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++23 -g -m32 -fwasm-exceptions -O0 --pre-js "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/tools/node-test/node-pre.js" -sNODERAWFS=1
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:56:59.962470000 +0000" end="2026-12-17 03:57:13.463987000 +0000" user="0.310984" system="0.131313"> 
+    <name><![CDATA[emscripten%emscripten.link]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>hello.js]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.js]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"    -o "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.js" -Wl,--start-group "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++23 -g -m32 -fwasm-exceptions -O0 --pre-js "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/tools/node-test/node-pre.js" -sNODERAWFS=1
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:00.198505000 +0000" end="2026-12-17 03:57:13.467168000 +0000" user="0.318645" system="0.124069"> 
+    <name><![CDATA[emscripten%emscripten.link]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads.js]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.js]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"    -o "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.js" -Wl,--start-group "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++23 -g -m32 -fwasm-exceptions -O0 --pre-js "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/tools/node-test/node-pre.js" -sNODERAWFS=1
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:13.457204000 +0000" end="2026-12-17 03:57:13.467646000 +0000" user="0.001448" system="0.003596"> 
+    <name><![CDATA[testing%testing.expect-success]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>page.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/page.test]]></path> 
+    <command><![CDATA[
+    echo passed > "bin/libs/browser_demo/example/page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/page.test"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:00.024271000 +0000" end="2026-12-17 03:57:13.470338000 +0000" user="0.320730" system="0.125352"> 
+    <name><![CDATA[emscripten%emscripten.link]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer.js]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.js]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"    -o "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.js" -Wl,--start-group "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++23 -g -m32 -fwasm-exceptions -O0 --pre-js "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/tools/node-test/node-pre.js" -sNODERAWFS=1
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:00.087272000 +0000" end="2026-12-17 03:57:13.471262000 +0000" user="0.313950" system="0.120302"> 
+    <name><![CDATA[emscripten%emscripten.link]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches.js]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.js]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"    -o "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.js" -Wl,--start-group "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++23 -g -m32 -fwasm-exceptions -O0 --pre-js "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/tools/node-test/node-pre.js" -sNODERAWFS=1
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:02.978075000 +0000" end="2026-12-17 03:57:13.475846000 +0000" user="0.319351" system="0.114633"> 
+    <name><![CDATA[emscripten%emscripten.link]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json.js]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.js]]></path> 
+    <command><![CDATA[
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/em++"    -o "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.js" -Wl,--start-group "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json_test.o" "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/libboost_json.a"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++23 -g -m32 -fwasm-exceptions -O0 --pre-js "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/tools/node-test/node-pre.js" -sNODERAWFS=1
+]]></command> 
+  </action> 
+  <action status="1" start="2026-12-17 03:57:13.461079000 +0000" end="2026-12-17 03:57:13.643394000 +0000" user="0.097181" system="0.045325"> 
     <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails.run]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.run]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails.run]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.run]]></path> 
     <command><![CDATA[
     
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/node" "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.js"   > "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.output" 2>&1 < /dev/null
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/node" "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.js"   > "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.output" 2>&1 < /dev/null
     status=$?
-    echo >> "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.output"
-    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.output"
+    echo >> "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.output"
+    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.output"
     if test $status -eq 0 ; then
-        cp "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.output" "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.run" >/dev/null
+        cp "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.output" "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.run" >/dev/null
     fi
     verbose=0
     if test $status -ne 0 ; then
@@ -417,7 +522,7 @@
     fi
     if test $verbose -eq 1 ; then
         echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.output"
+        cat "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.output"
         echo ====== END OUTPUT ======
     fi
     exit $status
@@ -428,106 +533,51 @@ EXIT STATUS: 1
 ====== END OUTPUT ======
 ]]></output> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.747845000 +0000" end="2026-10-09 05:42:46.753319000 +0000" user="0.001081" system="0.002052"> 
-    <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>alone-browser_demo-page.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo-page.test]]></path> 
+  <action status="0" start="2026-12-17 03:57:13.473850000 +0000" end="2026-12-17 03:57:13.650448000 +0000" user="0.099549" system="0.048693"> 
+    <name><![CDATA[testing%testing.capture-output]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer.run]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.run]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/test/alone-browser_demo-page.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/alone-browser_demo-page.test"
+    
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/node" "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.js"   > "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.output" 2>&1 < /dev/null
+    status=$?
+    echo >> "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.output"
+    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.output"
+    if test $status -eq 0 ; then
+        cp "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.output" "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.run" >/dev/null
+    fi
+    verbose=0
+    if test $status -ne 0 ; then
+        verbose=1
+    fi
+    if test $verbose -eq 1 ; then
+        echo ====== BEGIN OUTPUT ======
+        cat "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.output"
+        echo ====== END OUTPUT ======
+    fi
+    exit $status
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.756825000 +0000" end="2026-10-09 05:42:46.760877000 +0000" user="0.001003" system="0.001756"> 
-    <name><![CDATA[testing%testing.expect-failure]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>fails.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.test]]></path> 
-    <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/fails.test"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.327699000 +0000" end="2026-10-09 05:42:46.810076000 +0000" user="0.398118" system="0.069362"> 
-    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer_test.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer_test.o]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer_test.o" "libs/browser_demo/test/pointer_test.cpp"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.325091000 +0000" end="2026-10-09 05:42:46.812329000 +0000" user="0.396500" system="0.072128"> 
-    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches_test.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches_test.o]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches_test.o" "libs/browser_demo/test/catches_test.cpp"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.321868000 +0000" end="2026-10-09 05:42:46.815164000 +0000" user="0.400983" system="0.072452"> 
-    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>hello.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.o]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.o" "libs/browser_demo/example/hello.cpp"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.325928000 +0000" end="2026-10-09 05:42:46.856759000 +0000" user="0.442864" system="0.070627"> 
-    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads_test.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads_test.o]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads_test.o" "libs/browser_demo/test/reads_test.cpp"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.326921000 +0000" end="2026-10-09 05:42:46.899003000 +0000" user="0.482192" system="0.072435"> 
-    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json_test.o]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json_test.o]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include" -I"libs/browser_demo/include"  -c -o "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json_test.o" "libs/browser_demo/test/json_test.cpp"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.815419000 +0000" end="2026-10-09 05:42:46.968971000 +0000" user="0.100493" system="0.049199"> 
-    <name><![CDATA[emscripten%emscripten.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>hello.js]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.js]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"    -o "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.js" -Wl,--start-group "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++20 -g -m32 -fwasm-exceptions -sNODERAWFS=1
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.857097000 +0000" end="2026-10-09 05:42:47.006638000 +0000" user="0.100891" system="0.046154"> 
-    <name><![CDATA[emscripten%emscripten.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads.js]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.js]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"    -o "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.js" -Wl,--start-group "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++20 -g -m32 -fwasm-exceptions -sNODERAWFS=1
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.810352000 +0000" end="2026-10-09 05:42:47.023427000 +0000" user="0.102164" system="0.052983"> 
-    <name><![CDATA[emscripten%emscripten.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer.js]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.js]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"    -o "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.js" -Wl,--start-group "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++20 -g -m32 -fwasm-exceptions -sNODERAWFS=1
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.969228000 +0000" end="2026-10-09 05:42:47.046266000 +0000" user="0.057752" system="0.018793"> 
+  <action status="0" start="2026-12-17 03:57:13.464560000 +0000" end="2026-12-17 03:57:13.652630000 +0000" user="0.130765" system="0.041395"> 
     <name><![CDATA[webcpp%run-and-compare]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>hello.output]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.output]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>hello.output]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.output]]></path> 
     <command><![CDATA[
-    "python3" "$TMPDIR/webcpp run rgtolwm5/webcpp scratch 6oy6bwec/tools/example/run_example.py" --launcher "node" --input="libs/browser_demo/example/hello.input" --expected "libs/browser_demo/example/hello.expected" --output "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.output" -- "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/hello.js"
+    "python3" "$TMPDIR/webcpp run 1lftkj6r/webcpp scratch 3qwhfmh_/tools/example/run_example.py" --launcher "node" --input="libs/browser_demo/example/hello.input" --expected "libs/browser_demo/example/hello.expected" --output "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.output" -- "bin/libs/browser_demo/example/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/hello.js"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:47.006991000 +0000" end="2026-10-09 05:42:47.057571000 +0000" user="0.036440" system="0.013039"> 
+  <action status="0" start="2026-12-17 03:57:13.471529000 +0000" end="2026-12-17 03:57:13.653280000 +0000" user="0.100602" system="0.047795"> 
     <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads.run]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.run]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches.run]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.run]]></path> 
     <command><![CDATA[
     
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/node" "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.js"  "libs/browser_demo/test/input.txt" > "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.output" 2>&1 < /dev/null
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/node" "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.js"   > "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.output" 2>&1 < /dev/null
     status=$?
-    echo >> "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.output"
-    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.output"
+    echo >> "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.output"
+    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.output"
     if test $status -eq 0 ; then
-        cp "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.output" "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.run" >/dev/null
+        cp "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.output" "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.run" >/dev/null
     fi
     verbose=0
     if test $status -ne 0 ; then
@@ -535,32 +585,24 @@ EXIT STATUS: 1
     fi
     if test $verbose -eq 1 ; then
         echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.output"
+        cat "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.output"
         echo ====== END OUTPUT ======
     fi
     exit $status
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:47.057833000 +0000" end="2026-10-09 05:42:47.061818000 +0000" user="0.000970" system="0.001705"> 
-    <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>reads.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.test]]></path> 
-    <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/reads.test"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:47.023750000 +0000" end="2026-10-09 05:42:47.070967000 +0000" user="0.032530" system="0.012607"> 
+  <action status="0" start="2026-12-17 03:57:13.467884000 +0000" end="2026-12-17 03:57:13.653618000 +0000" user="0.102449" system="0.046906"> 
     <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer.run]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.run]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads.run]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.run]]></path> 
     <command><![CDATA[
     
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/node" "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.js"   > "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.output" 2>&1 < /dev/null
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/node" "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.js"  "libs/browser_demo/test/input.txt" > "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.output" 2>&1 < /dev/null
     status=$?
-    echo >> "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.output"
-    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.output"
+    echo >> "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.output"
+    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.output"
     if test $status -eq 0 ; then
-        cp "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.output" "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.run" >/dev/null
+        cp "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.output" "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.run" >/dev/null
     fi
     verbose=0
     if test $status -ne 0 ; then
@@ -568,40 +610,24 @@ EXIT STATUS: 1
     fi
     if test $verbose -eq 1 ; then
         echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.output"
+        cat "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.output"
         echo ====== END OUTPUT ======
     fi
     exit $status
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:47.071200000 +0000" end="2026-10-09 05:42:47.075133000 +0000" user="0.000924" system="0.001653"> 
-    <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>pointer.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.test]]></path> 
-    <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/pointer.test"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:46.812585000 +0000" end="2026-10-09 05:42:47.077260000 +0000" user="0.100916" system="0.051949"> 
-    <name><![CDATA[emscripten%emscripten.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches.js]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.js]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"    -o "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.js" -Wl,--start-group "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches_test.o"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++20 -g -m32 -fwasm-exceptions -sNODERAWFS=1
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:47.077450000 +0000" end="2026-10-09 05:42:47.124920000 +0000" user="0.033067" system="0.012245"> 
+  <action status="0" start="2026-12-17 03:57:13.476298000 +0000" end="2026-12-17 03:57:13.659502000 +0000" user="0.106490" system="0.042580"> 
     <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches.run]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.run]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json.run]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.run]]></path> 
     <command><![CDATA[
     
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/node" "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.js"   > "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.output" 2>&1 < /dev/null
+    "$TMPDIR/webcpp-local-c3rbjhxo/local/emscripten/node" "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.js"   > "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.output" 2>&1 < /dev/null
     status=$?
-    echo >> "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.output"
-    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.output"
+    echo >> "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.output"
+    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.output"
     if test $status -eq 0 ; then
-        cp "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.output" "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.run" >/dev/null
+        cp "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.output" "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.run" >/dev/null
     fi
     verbose=0
     if test $status -ne 0 ; then
@@ -609,75 +635,50 @@ EXIT STATUS: 1
     fi
     if test $verbose -eq 1 ; then
         echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.output"
+        cat "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.output"
         echo ====== END OUTPUT ======
     fi
     exit $status
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:47.125229000 +0000" end="2026-10-09 05:42:47.129150000 +0000" user="0.000953" system="0.001607"> 
+  <action status="0" start="2026-12-17 03:57:13.650935000 +0000" end="2026-12-17 03:57:13.660025000 +0000" user="0.001359" system="0.002541"> 
     <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>catches.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>pointer.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/catches.test"
+    echo passed > "bin/libs/browser_demo/test/pointer.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/pointer.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:46.256596000 +0000" end="2026-10-09 05:42:47.367593000 +0000" user="0.900139" system="0.150513"> 
-    <name><![CDATA[emscripten%emscripten.compile.c++]]></name> 
-    <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>tools/boost_json.o]]></jam-target> 
-    <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/tools/boost_json.o]]></path> 
+  <action status="0" start="2026-12-17 03:57:13.653896000 +0000" end="2026-12-17 03:57:13.661958000 +0000" user="0.001335" system="0.003342"> 
+    <name><![CDATA[testing%testing.expect-failure]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>fails.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.test]]></path> 
     <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"   -std=c++20 -fwasm-exceptions -O0 -fno-inline -Wall -Wextra -Werror -g -m32 --system-header-prefix="boost/" -DBOOST_ALL_NO_LIB   -I"/opt/homebrew/opt/boost/include"  -c -o "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/tools/boost_json.o" "tools/boost_json.cpp"
+    echo passed > "bin/libs/browser_demo/test/fails.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/fails.test"
 ]]></command> 
   </action> 
-  <action status="0" start="2026-10-09 05:42:47.374064000 +0000" end="2026-10-09 05:42:47.440508000 +0000" user="0.031375" system="0.015232"> 
-    <name><![CDATA[emscripten%emscripten.archive]]></name> 
-    <jam-target><![CDATA[<pbin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>libboost_json.a]]></jam-target> 
-    <path><![CDATA[bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/libboost_json.a]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emsdk/upstream/emscripten/emar"  rsc "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/libboost_json.a" "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/tools/boost_json.o"
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:47.440795000 +0000" end="2026-10-09 05:42:47.579501000 +0000" user="0.095622" system="0.040285"> 
-    <name><![CDATA[emscripten%emscripten.link]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json.js]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.js]]></path> 
-    <command><![CDATA[
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/em++"    -o "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.js" -Wl,--start-group "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json_test.o" "bin/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/libboost_json.a"  -Wl,-Bstatic  -Wl,-Bdynamic  -Wl,--end-group -std=c++20 -g -m32 -fwasm-exceptions -sNODERAWFS=1
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:47.579822000 +0000" end="2026-10-09 05:42:47.624830000 +0000" user="0.032205" system="0.011652"> 
-    <name><![CDATA[testing%testing.capture-output]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json.run]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.run]]></path> 
-    <command><![CDATA[
-    
-    "$TMPDIR/webcpp-local-wj_7c6gn/local/emscripten/node" "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.js"   > "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.output" 2>&1 < /dev/null
-    status=$?
-    echo >> "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.output"
-    echo EXIT STATUS: $status >> "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.output"
-    if test $status -eq 0 ; then
-        cp "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.output" "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.run" >/dev/null
-    fi
-    verbose=0
-    if test $status -ne 0 ; then
-        verbose=1
-    fi
-    if test $verbose -eq 1 ; then
-        echo ====== BEGIN OUTPUT ======
-        cat "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.output"
-        echo ====== END OUTPUT ======
-    fi
-    exit $status
-]]></command> 
-  </action> 
-  <action status="0" start="2026-10-09 05:42:47.625133000 +0000" end="2026-10-09 05:42:47.628574000 +0000" user="0.000831" system="0.001380"> 
+  <action status="0" start="2026-12-17 03:57:13.656837000 +0000" end="2026-12-17 03:57:13.663530000 +0000" user="0.001400" system="0.002686"> 
     <name><![CDATA[testing%testing.expect-success]]></name> 
-    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none>json.test]]></jam-target> 
-    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.test]]></path> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>reads.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.test]]></path> 
     <command><![CDATA[
-    echo passed > "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-20-iso/link-static/target-os-none/json.test"
+    echo passed > "bin/libs/browser_demo/test/reads.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/reads.test"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:13.658320000 +0000" end="2026-12-17 03:57:13.664103000 +0000" user="0.001274" system="0.002373"> 
+    <name><![CDATA[testing%testing.expect-success]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>catches.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.test]]></path> 
+    <command><![CDATA[
+    echo passed > "bin/libs/browser_demo/test/catches.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/catches.test"
+]]></command> 
+  </action> 
+  <action status="0" start="2026-12-17 03:57:13.660288000 +0000" end="2026-12-17 03:57:13.666806000 +0000" user="0.001305" system="0.002758"> 
+    <name><![CDATA[testing%testing.expect-success]]></name> 
+    <jam-target><![CDATA[<pbin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none>json.test]]></jam-target> 
+    <path><![CDATA[bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.test]]></path> 
+    <command><![CDATA[
+    echo passed > "bin/libs/browser_demo/test/json.test/emscripten-6.0.11/debug/address-model-32/cxxstd-23-iso/link-static/target-os-none/json.test"
 ]]></command> 
   </action> 
 </build>
