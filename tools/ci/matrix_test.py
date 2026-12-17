@@ -1266,6 +1266,19 @@ def test_asio_browser_lane_receives_chrome(root):
         assert own_lane_entry_of(beast)['chrome'] is True, (lane, platform)
 
 
+def test_cbor_browser_lane_receives_both_browsers(root):
+    harness.add_library(root, 'cbor',
+                        'import webcpp ;\nwebcpp.targets emscripten ;\n'
+                        'webcpp.original node ;\n'
+                        'webcpp.drive check : pass.cpp : : run.mjs ;\n'
+                        'webcpp.lane browser : check : emscripten ;\n',
+                        {'pass.cpp': 'int main() {}\n', 'run.mjs': '',
+                         'package.json': '{}\n', 'package-lock.json': '{}\n'})
+    entry, = own_lanes(root, '--library', 'cbor')
+    assert entry['id'] == 'emscripten.cbor.browser', entry
+    assert entry['chrome'] and entry['firefox'] and entry['node'], entry
+
+
 def test_cobalt_browser_lanes_receive_chrome_and_all_profiles(root):
     lanes = ('browser-workers', 'browser-runtime-probes', 'browser-pages',
              'browser-worker-pages', 'browser-network-counterparts')
@@ -1291,11 +1304,8 @@ def test_cobalt_browser_lanes_receive_chrome_and_all_profiles(root):
 
 
 def test_a_browser_lane_has_the_pinned_chrome(root):
-    # An own lane whose driver meets a browser, asio's browser, crypto's browser, trystero's
-    # interop, document's js and webrtc's browser and interop (CHROME_LANES), says chrome, on
-    # every target it runs on,
-    # and its job installs the pinned chrome-headless-shell, which gives CHROME; no other own lane
-    # does, and no job names the image's Chrome.
+    # Every lane in CHROME_LANES requests Chrome on every target it runs on. Its job installs
+    # the pinned chrome-headless-shell and sets CHROME. No other job uses the image's Chrome.
     assert matrix.CHROME_LANES == {
         ('asio', 'browser'), ('asio', 'browser-workers'), ('asio', 'browser-worker-exceptions'),
         ('asio', 'browser-concurrency-hint'),
@@ -1303,7 +1313,8 @@ def test_a_browser_lane_has_the_pinned_chrome(root):
         ('beast', 'applications-chat'),
         ('cobalt', 'browser-workers'), ('cobalt', 'browser-runtime-probes'),
         ('cobalt', 'browser-pages'), ('cobalt', 'browser-worker-pages'),
-        ('cobalt', 'browser-network-counterparts'), ('crypto', 'browser'), ('document', 'js'),
+        ('cobalt', 'browser-network-counterparts'), ('cbor', 'browser'),
+        ('crypto', 'browser'), ('document', 'js'),
         ('trystero', 'interop'), ('webrtc', 'browser'),
         ('webrtc', 'interop')}, matrix.CHROME_LANES
     boost_only(root)
@@ -1331,23 +1342,24 @@ def test_a_browser_lane_has_the_pinned_chrome(root):
     assert set(re.findall(r'\d+\.\d+\.\d+\.\d+', action)) == {pinned.group(1)}, action
 
 
-def firefox_pin_holds(root: Path, declared: bool, playwright: str) -> None:
-    """Where crypto declares its lane browser (declared), its package-lock.json is there and pins
+def firefox_pin_holds(root: Path, declared: bool, playwright: str, library: str = 'crypto') -> None:
+    """Where a library declares its lane browser (declared), its package-lock.json is there and pins
     playwright, the firefox action's Playwright; else the pin is not checked."""
     if not declared:
         return
-    pinned = root / 'libs/crypto/test/browser/package-lock.json'
-    assert pinned.is_file(), f'crypto declares its lane browser and {pinned} is missing'
+    pinned = root / 'libs' / library / 'test/browser/package-lock.json'
+    assert pinned.is_file(), f'{library} declares its lane browser and {pinned} is missing'
     lock = json.loads(pinned.read_text())
     assert playwright == lock['packages']['node_modules/playwright']['version'], playwright
 
 
 def test_a_firefox_lane_has_the_pinned_firefox(root):
-    # An own lane whose driver opens its pages in Firefox too, crypto's browser (FIREFOX_LANES),
+    # An own lane whose driver opens its pages in Firefox too (FIREFOX_LANES),
     # says firefox, and its job installs the Firefox that the lane's Playwright pins, which gives
     # FIREFOX: the action's Playwright version is the one the lane's package-lock.json pins. Every
     # such lane meets Chrome too; no other own lane says firefox.
-    assert matrix.FIREFOX_LANES == {('crypto', 'browser')}, matrix.FIREFOX_LANES
+    expected = {('cbor', 'browser'), ('crypto', 'browser')}
+    assert matrix.FIREFOX_LANES == expected, matrix.FIREFOX_LANES
     assert matrix.FIREFOX_LANES <= matrix.CHROME_LANES
     boost_only(root)
     external_library(root)
@@ -1359,11 +1371,11 @@ def test_a_firefox_lane_has_the_pinned_firefox(root):
     script = (matrix.ROOT / 'tools/ci/actions/firefox/install.sh').read_text()
     playwright = re.search(r'^playwright=(\S+)$', script, re.MULTILINE)
     assert playwright, script
-    # Where crypto declares the lane browser, its lockfile pins the action's Playwright; the tools
-    # land before crypto's browser backend (the merge order), when crypto declares no such lane.
-    declared = any(own.lane == 'browser' for own in
-                   matrix.own_lanes(matrix.ROOT / '.local/user-config.jam', 'crypto'))
-    firefox_pin_holds(matrix.ROOT, declared, playwright.group(1))
+    # The CI change can land before a library adds its browser lane.
+    declared = {(own.library, own.lane) for own in
+                matrix.own_lanes(matrix.ROOT / '.local/user-config.jam', None)}
+    for library, lane in matrix.FIREFOX_LANES:
+        firefox_pin_holds(matrix.ROOT, (library, lane) in declared, playwright.group(1), library)
     # The rule itself, on the scratch root: a declared lane without its lockfile fails, by name;
     # a declared lane's lockfile must match; an undeclared lane is not checked.
     try:
@@ -1711,6 +1723,7 @@ CASES = [
     test_the_jobs_install_the_external_dependencies,
     test_container_availability_does_not_block_other_lanes,
     test_asio_browser_lane_receives_chrome,
+    test_cbor_browser_lane_receives_both_browsers,
     test_cobalt_browser_lanes_receive_chrome_and_all_profiles,
     test_a_browser_lane_has_the_pinned_chrome,
     test_a_firefox_lane_has_the_pinned_firefox,

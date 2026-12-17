@@ -183,22 +183,23 @@ EXTERNAL_VARIABLES: tuple[str, ...] = ()
 # The own lanes whose driver meets a browser, (library, lane), which the CI's chrome action gives
 # its pinned chrome-headless-shell, as CHROME: trystero's interop, natively and on emscripten, and
 # document's js, whose examples Playwright runs in Chrome, crypto's browser, whose oracle,
-# audio worklet and throughput pages Playwright opens, and the browser and
-# chat applications whose fixture connects Chrome to native or WASI servers.
+# audio worklet and throughput pages Playwright opens, cbor's browser comparison, and the browser
+# and chat applications whose fixture connects Chrome to native or WASI servers.
 CHROME_LANES = {('asio', 'browser'), ('asio', 'browser-workers'),
                 ('asio', 'browser-worker-exceptions'), ('asio', 'browser-concurrency-hint'),
                 ('beast', 'browser'), ('beast', 'applications-browser'),
                 ('beast', 'applications-chat'),
                 ('cobalt', 'browser-workers'), ('cobalt', 'browser-runtime-probes'),
                 ('cobalt', 'browser-pages'), ('cobalt', 'browser-worker-pages'),
-                ('cobalt', 'browser-network-counterparts'), ('crypto', 'browser'),
+                ('cobalt', 'browser-network-counterparts'), ('cbor', 'browser'),
+                ('crypto', 'browser'),
                 ('document', 'js'), ('trystero', 'interop'),
                 ('webrtc', 'browser'), ('webrtc', 'interop')}
 
 # The own lanes whose driver opens its pages in Firefox too, (library, lane), which the CI's
-# firefox action gives the Firefox build their Playwright pins, as FIREFOX: crypto's browser, whose
-# oracle, audio worklet and throughput pages run in Chromium and Firefox. Each meets Chrome too.
-FIREFOX_LANES = {('crypto', 'browser')}
+# firefox action gives the Firefox build their Playwright pins, as FIREFOX. The crypto and CBOR
+# browser lanes run their checks and measurements in both engines.
+FIREFOX_LANES = {('cbor', 'browser'), ('crypto', 'browser')}
 
 # The packages an own lane needs from the runner's apt, by (library, lane, target): an own lane
 # runs on its runner, never in the container, so they come with its entry ("apt"), which the
