@@ -78,6 +78,7 @@ None.
 
 * *Breaking change:* Changed every library's language to {cpp}23; build with a {cpp}23 compiler.
 * Removed the `msvc-14.3` lane; MSVC 14.5 remains and compiles with `/std:c++23`.
+* Changed the lint for {cpp}23: `modernize-use-std-print` is off, and `#elifdef`, `contains` and lambdas without `()` are required.
 * Added Chrome and Firefox coverage for CBOR in the Emscripten matrix.
 * Added a shared static Bitcoin Core provider for Hash and Crypto.
 * Added sanitizer runtimes for CBOR's verification-command regression tests.

@@ -26,6 +26,14 @@
 # members out never triggers GCC's -Wmissing-field-initializers in a user's
 # own -Wextra build; this check would ask for those initializers to be
 # removed again.
+#
+# modernize-use-std-print is off: since C++23 it asks for std::print and
+# std::println in place of printf, which the tests and the examples print with.
+# <print> brings <format> into every program: a program of one line, at -O2,
+# goes from 5.7 KB to 313 KB on Emscripten and from 278 KB to 3.2 MB on wasip2,
+# and with exceptions asked for it does not link on wasip2 as wasi-sdk gives it
+# (__cxa_throw is undefined). Measured on 2026-12-16 with Emscripten 6.0.11 and
+# wasi-sdk's Clang 23.
 ---
 Checks: >
   -*,
@@ -50,7 +58,8 @@ Checks: >
   -readability-uppercase-literal-suffix,
   -performance-enum-size,
   -misc-header-include-cycle,
-  -readability-redundant-member-init
+  -readability-redundant-member-init,
+  -modernize-use-std-print
 
 WarningsAsErrors: '*'
 HeaderFilterRegex: '(^|/)(include/webcpp|libs/[^/]+/(test|example|js))/'

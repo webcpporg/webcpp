@@ -137,7 +137,7 @@ extern "C" void exports_wasi_http_incoming_handler_handle(
     static_cast<void>(wasi_http_types_static_outgoing_body_finish(body, nullptr, &error));
 }
 
-#elif defined(__wasip3__)
+#elifdef __wasip3__
 
 namespace {
 

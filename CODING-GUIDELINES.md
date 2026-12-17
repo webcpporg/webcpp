@@ -831,6 +831,19 @@ own. Their decisions, with the reasons each file records:
   that a designated initializer that leaves members out never triggers GCC's
   `-Wmissing-field-initializers` in a user's own `-Wextra` build; the check
   would ask for those initializers to be removed again.
+- **`modernize-use-std-print` is off:** since C++23 it asks for `std::print`
+  and `std::println` in place of `printf`, which the tests and the examples
+  print with. `<print>` brings `<format>` into every program: a program of one
+  line, at `-O2`, goes from 5.7 KB to 313 KB on Emscripten and from 278 KB to
+  3.2 MB on wasip2, where with exceptions asked for it does not link as
+  wasi-sdk gives it (measured on 2026-12-16).
+- **C++23's concise forms are required,** as the checks that apply since C++23
+  ask: `#elifdef` and `#elifndef` (`readability-use-concise-preprocessor-directives`),
+  `contains` on strings (`readability-container-contains`), a lambda without
+  an empty parameter list (`readability-redundant-lambda-parameter-list`) and
+  the ranges algorithms (`modernize-use-ranges`). A generated file meets them
+  through its generator (crypto's `doc/tables/generate.py`, beast's
+  `example/applications/tools/`).
 - **Seven more checks are off,** `bugprone-easily-swappable-parameters`,
   `misc-include-cleaner`, `misc-non-private-member-variables-in-classes`,
   `modernize-use-trailing-return-type`, `readability-identifier-length`,

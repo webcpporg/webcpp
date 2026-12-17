@@ -2258,7 +2258,7 @@ def plant_results(root) -> None:
           '    return 1;\n'
           '}\n'
           '\n'
-          'inline auto const lambda_value = []() -> boost::system::result<int> { return 1; };\n'
+          'inline auto const lambda_value = [] -> boost::system::result<int> { return 1; };\n'
           '\n'
           'inline int local_with_parentheses() {\n'
           '    boost::system::result<int> local_outcome(kept_free());\n'
