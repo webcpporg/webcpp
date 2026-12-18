@@ -5,6 +5,6 @@
     "description": "A library proven against an original, which the tests of its build place in libs/oracle_demo.",
     "category": ["Testing"],
     "maintainers": ["WebCpp.org"],
-    "cxxstd": "20",
+    "cxxstd": "23",
     "port-of": null
 }

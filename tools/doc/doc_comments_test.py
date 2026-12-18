@@ -214,7 +214,7 @@ class Library:
         source.write_text('#include <webcpp/other/other.hpp>\n' + ''.join(
             f'#include <webcpp/demo/{name}>\n' for name in self.headers))
         command = [sys.executable, str(CHECK), '--clang', clang(), '--library', 'demo',
-                   '--include', str(self.include), '--', '-std=c++20', f'-I{self.include}',
+                   '--include', str(self.include), '--', '-std=c++23', f'-I{self.include}',
                    str(source)]
         return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, check=False)
@@ -466,7 +466,7 @@ def test_macros_only_library_needs_no_namespace(library: Library) -> None:
     (include / 'webcpp/config.hpp').write_text('/** A macro. */\n#define WEBCPP_PLANTED 1\n')
     source = library.root / 'macros.cpp'
     source.write_text('#include <webcpp/config.hpp>\n')
-    arguments = ['-std=c++20', f'-I{include}', str(source)]
+    arguments = ['-std=c++23', f'-I{include}', str(source)]
     assert doc_comments.check(clang(), 'config', include, arguments,
                               namespace_required=False) == []
     try:
@@ -490,7 +490,7 @@ def test_macros_only_library_declares_nothing(library: Library) -> None:
                       '/** A type. */\nstruct loose {};\n')
     source = library.root / 'macros.cpp'
     source.write_text('#include <webcpp/config.hpp>\n')
-    arguments = ['-std=c++20', f'-I{include}', str(source)]
+    arguments = ['-std=c++23', f'-I{include}', str(source)]
     found = doc_comments.check(clang(), 'config', include, arguments, namespace_required=False)
     lines = header.read_text().splitlines()
     expected = [(str(header.resolve()), lines.index('namespace webcpp {') + 1),

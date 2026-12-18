@@ -89,13 +89,13 @@ def test_native_archive_rejects_mismatched_headers(root: Path) -> None:
         if entry.name != 'version.hpp':
             (shadow / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
     version = (original / 'boost/version.hpp').read_text()
-    (shadow / 'version.hpp').write_text(version.replace('109200', '109300'))
+    (shadow / 'version.hpp').write_text(version.replace('109300', '109400'))
     config = harness.user_config(root)
     harness.configure(root, harness.USING_BOOST.sub(
-        f'using boost : 1.93 : <include>"{shadow.parent}" '
+        f'using boost : 1.94 : <include>"{shadow.parent}" '
         f'<library>"{original.parent / "lib"}" ;', config.read_text()))
     result = harness.run_b2(root, '-j4', 'libs/cobalt/src//native-core')
-    harness.expect(result, False, 'webcpp::cobalt requires Boost 1.92.0 headers')
+    harness.expect(result, False, 'webcpp::cobalt requires Boost 1.93.0 headers')
 
 
 CASES = [test_asio_builds_without_cobalt_or_openssl,

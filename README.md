@@ -1,7 +1,7 @@
 # webcpp
 
 webcpp brings to C++ the libraries that other languages use for the web.
-Each is a header-only C++20 library, ported with the help of coding agents
+Each is a header-only C++23 library, ported with the help of coding agents
 from a widely used original at an exact version, and proven against that
 original; or a library of webcpp's own. webcpp follows Boost's guidelines and
 model: this repository is the superproject, the equivalent of
@@ -24,7 +24,7 @@ system.
 | --- | --- | --- |
 | [asio](https://github.com/webcpporg/asio) | Boost.Asio and Cobalt with browser event-loop suspension, WASIp3 networking and optional source-built TLS. | native, emscripten, wasip3 |
 | [beast](https://github.com/webcpporg/beast) | Beast-compatible HTTP and WebSocket applications, with native/WASIp3 sockets, browser WebSocket and fetch, WASI host HTTP and supplied streams. Its guide records compatibility and results for all 53 upstream applications. | native, emscripten, wasip2, wasip3, by backend |
-| [crypto](https://github.com/webcpporg/crypto) | Authenticated encryption, randomness and secp256k1 for C++20 on every target, over BearSSL, OpenSSL, ctaes and libsecp256k1. | native, wasip2, wasip3, emscripten |
+| [crypto](https://github.com/webcpporg/crypto) | Authenticated encryption, randomness and secp256k1 for C++23 on every target, over BearSSL, OpenSSL, ctaes and libsecp256k1. | native, wasip2, wasip3, emscripten |
 | [xactor](https://github.com/webcpporg/xactor) | A header-only, deterministic actor system: actors that handle one message at a time, with fuel per execution, timers and a lifecycle. | native, wasip2, wasip3 |
 | [xstate](https://github.com/webcpporg/xstate) | A header-only port of XState's state machines and actors: machines read from XState's JSON config, stepped by XState's pure functions or run as actors on xactor. Ports XState 5.33.2, and is proven against it. | native, wasip2, wasip3 |
 | [pratt](https://github.com/webcpporg/pratt) | A header-only Pratt parser engine, generic through concepts, with a calculator built on it, exact in decimal by default; a library of webcpp's own. | native, emscripten, wasip2, wasip3 |
@@ -39,11 +39,14 @@ library on every target are published at <https://webcpporg.github.io/>.
 
 ## Prerequisites
 
-- Boost 1.92 or newer, installed, and for a library that links Boost.URL,
-  Boost.Charconv, Boost.Locale, Boost.Cobalt or Boost.Context its sources, which `bash
-  tools/ci/actions/boost/install.sh source .local/boost-source` fetches;
-- b2;
-- a C++20 compiler;
+- Boost 1.93 or newer and matching sources for builds using Boost.JSON,
+  Boost.Charconv, Boost.URL, Boost.Locale or Boost.Context. For 1.93.0, run
+  `bash tools/ci/actions/boost/install.sh source .local/boost-source`.
+  For another version, point `BOOST_SOURCE` at that release's source tree.
+  Use **1.93.0 exactly** for Cobalt. Its bundled sources require matching
+  headers, including when running the complete test suite.
+- b2 (5.6.2 ships with Boost 1.93.0);
+- a C++23 compiler (for MSVC, Visual Studio 2022 17.13 or newer);
 - Python 3.9 or newer, which compares the examples with their expected output
   and runs the tests of the build itself;
 - for WebAssembly, wasi-sdk 34, whose clang builds for wasm32-wasip2 and
@@ -95,9 +98,9 @@ missing; no library of `libs/` has one today.
 When Boost is not on the compiler's default include path, as with Homebrew's
 on macOS, the build stops at once and says what to configure:
 
-    error: Boost 1.92 or newer was not found: no `using boost` names its location, and none is on the compiler's default include path
-    error: Boost 1.92.0 is installed in /opt/homebrew/opt/boost: configure it in user-config.jam with this line, in place of any other `using boost`:
-    error:     using boost : 1.92 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
+    error: Boost 1.93 or newer was not found: no `using boost` names its location, and none is on the compiler's default include path
+    error: Boost 1.93.0 is installed in /opt/homebrew/opt/boost: configure it in user-config.jam with this line, in place of any other `using boost`:
+    error:     using boost : 1.93 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
 
 b2 reads `user-config.jam` from your home directory. Write that line there,
 after the toolset of your compiler (`using clang ;`, `using gcc ;` or
@@ -105,12 +108,12 @@ after the toolset of your compiler (`using clang ;`, `using gcc ;` or
 clang:
 
     using clang ;
-    using boost : 1.92 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
+    using boost : 1.93 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
 
 and run `b2 test` again. It checks the Boost it found, which it reports on a
 line of its configuration checks,
 
-    - Boost 1.92 or newer in /opt/homebrew/opt/boost/include (1.92.0) : yes [1]
+    - Boost 1.93 or newer in /opt/homebrew/opt/boost/include (1.93.0) : yes [1]
 
 then builds and runs every library's tests.
 
@@ -127,7 +130,10 @@ The other aggregates work the same way:
 | `b2 -a ...` | the same, from scratch: b2 compares timestamps, so only a build from scratch is a result |
 
 A b2 project uses a library through `/webcpp/<name>//<name>`, which adds its
-headers and Boost's.
+headers and Boost's. For Boost.JSON, `/webcpp//boost_json` compiles the
+definitions in `<boost/json/src.hpp>` once and links Boost.Charconv. Outside
+b2, link the matching Boost.Charconv even if you supply this translation unit
+yourself.
 
 The installation also includes `include/webcpp_ca_certificates.hpp` and the
 matching PEM source, manifest and MPL notices under

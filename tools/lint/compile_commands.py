@@ -10,7 +10,7 @@ tests and examples, and the aggregate translation units of each library.
 
 Usage: compile_commands.py <root> <out> [--wasi-clang <clang++>]
 
-b2 5.5.3's --command-database writes nothing, so its dry runs (b2 -n -a) are read instead, from
+b2 5.6.2's --command-database writes nothing, so its dry runs (b2 -n -a) are read instead, from
 root. `b2 declared-targets` first says which targets the libraries' programs are built for, and
 `b2 declared-lanes` which own lanes they declare, on which targets; then `test example`, every
 library's programs, is dry-run for each of those targets, in the order native, wasip2, wasip3,

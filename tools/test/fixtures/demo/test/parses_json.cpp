@@ -5,7 +5,7 @@
 // https://www.boost.org/LICENSE_1_0.txt)
 
 // Parses and serializes JSON on every target, and in a user's build without exceptions: it links
-// only with the definitions of Boost.JSON that /webcpp//boost_json compiles.
+// with /webcpp//boost_json, which brings its own Boost.Charconv dependency.
 
 #include <webcpp/demo.hpp>
 
@@ -33,5 +33,9 @@ int main() {
     }
     BOOST_TEST_EQ(answer->get_int64(), std::int64_t{webcpp::demo::answer()});
     BOOST_TEST_EQ(boost::json::serialize(parsed), R"({"answer":42})");
+    // Exercise Boost.JSON's floating-point writer, which calls Boost.Charconv.
+    const auto encoded = boost::json::serialize(boost::json::value(0.125));
+    const auto number = boost::json::parse(encoded, error);
+    BOOST_TEST(!error && number == 0.125);
     return boost::report_errors();
 }

@@ -47,6 +47,7 @@ class GccInstallTest(unittest.TestCase):
                 calls = run.call_args_list
                 self.assertEqual(len(calls), 3)
                 compile_args = calls[1].args[0]
+                self.assertIn('-std=c++23', compile_args)
                 self.assertEqual(compile_args[0], str(root / 'bin/g++-15'))
                 self.assertIn('-Werror', compile_args)
                 self.assertIn(str(SCRIPT.with_name('coroutine_probe.cpp')), compile_args)

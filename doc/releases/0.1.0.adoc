@@ -76,6 +76,7 @@ None.
 [#webcpp-0-1-0-tools-and-build]
 == Tools and build
 
+* *Breaking change:* Updated the build to require {cpp}23 and Boost 1.93.
 * Added Chrome and Firefox coverage for CBOR in the Emscripten matrix.
 * Added a shared static Bitcoin Core provider for Hash and Crypto.
 * Added sanitizer runtimes for CBOR's verification-command regression tests.

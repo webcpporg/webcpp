@@ -188,12 +188,13 @@ def write_manifest(path: Path, artifacts: dict[str, Artifact]) -> None:
 
 
 def smoke_native(image: str) -> None:
-    """Compile and run C++20 with both pinned compilers inside the isolated image."""
+    """Compile and run C++23 with both pinned compilers inside the isolated image."""
     require('run', '--rm', '--network', 'none', image, 'bash', '-euc',
             'printf "%s\\n" "#include <concepts>" '
-            '"static_assert(std::same_as<int, int>); int main() {}" > /tmp/smoke.cpp; '
+            '"static_assert(std::same_as<decltype(0uz), decltype(sizeof(int))>);" '
+            '"int main() {}" > /tmp/smoke.cpp; '
             'for cc in g++-14 clang++-18; do '
-            '$cc --version; $cc -std=c++20 /tmp/smoke.cpp -o /tmp/smoke; /tmp/smoke; done; '
+            '$cc --version; $cc -std=c++23 /tmp/smoke.cpp -o /tmp/smoke; /tmp/smoke; done; '
             'python3 --version; cmake --version; perl -v')
 
 

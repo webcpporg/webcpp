@@ -982,7 +982,7 @@ def test_index_lists_every_library(root):
         '    "description": "A port, whose description holds C++, a_b, a | and {braces}. It\'s '
         'the original\'s, but `it\'s` and https://example.org/it\'s stay \'straight\'.",\n'
         '    "category": ["Testing"],\n'
-        '    "cxxstd": "20",\n'
+        '    "cxxstd": "23",\n'
         '    "port-of": {\n'
         '        "name": "original.js",\n'
         '        "language": "JavaScript",\n'

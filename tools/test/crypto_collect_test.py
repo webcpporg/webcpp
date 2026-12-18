@@ -47,7 +47,7 @@ def run(*args: str | Path) -> subprocess.CompletedProcess[str]:
 
 def program(scratch: Path, variant: str, script: str, name: str = 'throughput') -> Path:
     """A stand-in of bench/<name> where b2 builds it at variant, running script."""
-    path = scratch / 'bin/libs/crypto/bench/clang-darwin-21' / variant / 'cxxstd-20-iso' / name
+    path = scratch / 'bin/libs/crypto/bench/clang-darwin-21' / variant / 'cxxstd-23-iso' / name
     path.parent.mkdir(parents=True)
     path.write_text('#!/bin/sh\n' + script)
     path.chmod(0o755)

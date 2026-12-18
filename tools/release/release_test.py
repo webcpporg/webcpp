@@ -564,13 +564,13 @@ def test_whats_new_skeleton(directory: Path) -> None:
     tree = scratch.make_tree(directory)
     tree.commit_file('doc/releases/0.1.0.adoc', scratch.notes_text(
         '0.1.0', new=('alpha', 'beta', 'config'),
-        tools=('* Added `b2 dist`, which packages a release, for {cpp}20.',)))
+        tools=('* Added `b2 dist`, which packages a release, for {cpp}23.',)))
     assert run_whats_new(tree.root, V010) == []
     written = tree.root / 'doc/releases/0.1.0.whats-new.md'
     text = written.read_text(encoding='utf-8')
     assert text.startswith('# webcpp 0.1.0\n\nwebcpp 0.1.0 is out.\n\n## New libraries\n'), text
     assert '- **alpha**: alpha, a library, from R.\n' in text, text
-    assert '- Added `b2 dist`, which packages a release, for C++20.\n' in text, text
+    assert '- Added `b2 dist`, which packages a release, for C++23.\n' in text, text
     assert '<!-- At most five highlights' in text and '{' not in text and 'link:' not in text
     assert 'https://webcpporg.github.io/webcpp/#webcpp-0-1-0' in text
     try:
@@ -1928,7 +1928,7 @@ def test_jamroot_targets(root: Path) -> None:
                                                       dry.stdout, re.MULTILINE)]
     assert len(copies) == 2 and max(copies) < packed, dry.stdout[-4000:]
     # check-release compiles nothing, so it needs no Boost, as declared-targets needs none.
-    harness.configure(root, harness.without_boost() + 'using boost : 1.92 ;\n')
+    harness.configure(root, harness.without_boost() + 'using boost : 1.93 ;\n')
     harness.expect(harness.run_b2(root, '-d0', 'check-release', env_extra={'BOOST_ROOT': None}),
                    True)
     # A fault fails the target, which prints it: committed, and recorded, since a tree with

@@ -455,7 +455,7 @@ def main(argv: list[str]) -> int:
     if not LIBRARY.fullmatch(library):
         parser.error(f'--library {library} is not a library\'s name')
     if not STANDARD.fullmatch(options.std):
-        parser.error(f'--std {options.std} is not a C++ standard, such as 20')
+        parser.error(f'--std {options.std} is not a C++ standard, such as 23')
     if len(options.emsdk) > 1:
         parser.error(f'--emsdk is given {len(options.emsdk)} times: a reference is read with one '
                      'emsdk')

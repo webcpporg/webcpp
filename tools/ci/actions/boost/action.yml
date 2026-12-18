@@ -6,7 +6,7 @@
 
 name: Boost
 description: >-
-  Installs Boost 1.92.0's headers, compiled-library sources (including Cobalt) and b2 in a cached
+  Installs Boost 1.93.0's headers, compiled-library sources (including Cobalt) and b2 in a cached
   prefix, from the source archive of archives.boost.io checked against its SHA-256, writes the
   `using boost` line and the sources' `modules.poke` of .local/user-config.jam, and puts b2 on
   PATH. On Linux, macOS and Windows.
@@ -26,7 +26,7 @@ runs:
         path: ${{ steps.key.outputs.prefix }}
         key: ${{ steps.key.outputs.key }}
 
-    - name: Build and install Boost 1.92.0
+    - name: Build and install Boost 1.93.0
       if: steps.restore.outputs.cache-hit != 'true'
       shell: bash
       env:

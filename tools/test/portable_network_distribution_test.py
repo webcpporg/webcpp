@@ -165,7 +165,7 @@ def test_audit_rejects_hidden_headers_and_mismatched_configuration(root: Path) -
     distribution.snapshot(stage)
     compiler = shutil.which('clang++')
     assert compiler
-    command = [compiler, '-std=c++20', '-isystem', str(harness.boost_include())]
+    command = [compiler, '-std=c++23', '-isystem', str(harness.boost_include())]
     for library in ('config', 'asio', 'cobalt', 'beast'):
         command += ['-I', str(stage / 'libs' / library / 'include')]
     compiler_roots = distribution.compiler_search_paths(command, harness.b2_environment())
@@ -207,7 +207,7 @@ def test_conflicting_cobalt_policies_are_rejected_without_b2(root: Path) -> None
     assert compiler
     source = stage / 'conflict.cpp'
     source.write_text('#include <webcpp/cobalt/config.hpp>\n')
-    command = [compiler, '-std=c++20', '-fsyntax-only', '-isystem', str(harness.boost_include())]
+    command = [compiler, '-std=c++23', '-fsyntax-only', '-isystem', str(harness.boost_include())]
     for library in ('config', 'asio', 'cobalt'):
         command += ['-I', str(stage / 'libs' / library / 'include')]
     for flags, diagnostic in (
@@ -230,23 +230,23 @@ def test_mismatched_boost_headers_are_rejected_without_b2(root: Path) -> None:
     shadow.mkdir(parents=True)
     source = stage / 'version.cpp'
     source.write_text('#include <webcpp/cobalt/task.hpp>\n')
-    command = [compiler, '-std=c++20', '-fsyntax-only', '-I', str(shadow.parent),
+    command = [compiler, '-std=c++23', '-fsyntax-only', '-I', str(shadow.parent),
                '-isystem', str(harness.boost_include())]
     for library in ('config', 'asio', 'cobalt'):
         command += ['-I', str(stage / 'libs' / library / 'include')]
     version = (harness.boost_include() / 'boost/version.hpp').read_text()
     contract = json.loads((stage / 'libs/cobalt/sources.json').read_text())
     assert 'src/native_version.cpp' in contract['profiles']['native']['core']
-    for number in (109100, 109200, 109300):
-        (shadow / 'version.hpp').write_text(version.replace('109200', str(number)))
+    for number in (109200, 109300, 109400):
+        (shadow / 'version.hpp').write_text(version.replace('109300', str(number)))
         for unit in (source, stage / 'libs/cobalt/src/native_version.cpp'):
             result = subprocess.run(command + [str(unit)], env=harness.b2_environment(),
                                     text=True, capture_output=True, timeout=30)
-            if number == 109200:
+            if number == 109300:
                 assert result.returncode == 0, result.stderr
             else:
                 assert result.returncode != 0, 'mismatched Boost headers were accepted'
-                diagnostic = 'webcpp::cobalt requires Boost 1.92.0 headers'
+                diagnostic = 'webcpp::cobalt requires Boost 1.93.0 headers'
                 assert diagnostic in result.stderr, result.stderr
 
 

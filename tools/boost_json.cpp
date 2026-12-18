@@ -6,6 +6,7 @@
 
 // Boost.JSON's definitions, which its headers declare and a header-only build compiles in one
 // translation unit, as Boost.JSON documents. The Jamroot builds this file as the static library
-// /webcpp//boost_json, once per variant, on every target: no compiled Boost library is needed.
+// /webcpp//boost_json, once per variant, on every target.
+// The target also links Boost.Charconv from the matching Boost source tree.
 
 #include <boost/json/src.hpp>

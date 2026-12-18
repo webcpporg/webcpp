@@ -9,7 +9,7 @@
 :sectanchors:
 
 webcpp brings to {cpp} the libraries that other languages use for the web.
-Each is a header-only {cpp}20 library, a port of a widely used original at an
+Each is a header-only {cpp}23 library, a port of a widely used original at an
 exact version or a library of webcpp's own, built and tested with b2,
 natively and for WebAssembly, and documented on a page of its own, with its
 API reference. webcpp follows Boost's guidelines and model; its source is at
@@ -35,7 +35,7 @@ example of each library by lane, with the log of every failure.
 [#getting-started]
 == Getting started
 
-With Boost 1.92 or newer and b2 installed, a checkout of the superproject
+With a {cpp}23 compiler, Boost 1.93 or newer and b2, a checkout of the superproject
 builds and tests every library. trystero needs three libraries that webcpp
 does not build yet, which its page says how to install: without them, `b2
 test` builds and tests every other library and leaves trystero out, saying

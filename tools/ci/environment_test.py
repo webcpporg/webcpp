@@ -250,6 +250,7 @@ class EnvironmentTest(unittest.TestCase):
         result = self.run_cli('publish', '--out', str(output))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual([call[0] for call in self.calls()], ['build', 'run', 'push', 'image'])
+        self.assertIn('-std=c++23', self.calls()[1][-1])
         value = json.loads(output.read_text())['artifacts']['native-linux-x64']
         self.assertEqual(value['image'], IMAGE)
         self.assertEqual(value['source'], 'b' * 40)

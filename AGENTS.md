@@ -42,7 +42,7 @@ languages. Each library is ported with the help of coding agents and proven
 against the original. webcpp follows Boost's guidelines and model: the GitHub
 organisation `webcpporg` is the equivalent of `boostorg`, and this
 superproject, `webcpporg/webcpp`, is the equivalent of `boostorg/boost`. Every
-library is header-only C++20, under the Boost Software License 1.0, in a
+library is header-only C++23, under the Boost Software License 1.0, in a
 repository of its own, checked out here as a submodule under `libs/<name>`.
 
 ### Why webcpp
@@ -229,11 +229,11 @@ Jamroot is its build configuration, and `libs/<name>` is its repository.
 
 ### Prerequisites
 
-- Boost 1.92 or newer, installed, and, for a library that links a compiled
-  Boost library (Boost.URL, Boost.Charconv, Boost.Locale), Boost's sources of
+- Boost 1.93 or newer, installed, and, for a library that links a compiled
+  Boost library (including Boost.JSON via Boost.Charconv), Boost's sources of
   the same version (below);
-- b2 (B2 5.5.3 measured);
-- a C++20 compiler;
+- b2 (B2 5.6.2 measured);
+- a C++23 compiler (for MSVC, Visual Studio 2022 17.13 or newer);
 - the GCC 15 CI lane uses pinned GCC 15.3, since the Ubuntu runner's GCC 15.2
   has coroutine default-argument regression PR121643. Its action extracts the
   official Linux-X64 image's relocatable toolchain, verifies a compile/run probe
@@ -311,7 +311,7 @@ webcpp bundles the toolchains (`CODING-GUIDELINES.md` chapter 16). b2 reads
 
 ```
 using clang ;      # or gcc, or msvc: the native toolset
-using boost : 1.92 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
+using boost : 1.93 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
 local wasi-sdk = /path/to/wasi-sdk ;
 modules.poke : WASI_SDK : $(wasi-sdk) ;
 using clang : wasip2 : $(wasi-sdk)/bin/clang++
@@ -362,7 +362,9 @@ cannot read stops the build too, naming the directory.
 **Boost's sources.** A compiled Boost library that a webcpp library needs is
 built from Boost's own sources, for every target, as Boost.JSON's definitions
 are: `/webcpp//boost_url`, `/webcpp//boost_charconv` and `/webcpp//boost_locale`
-(`tools/boost/Jamfile`). An installed Boost has none
+(`tools/boost/Jamfile`). Boost.JSON 1.93 uses Boost.Charconv. The
+`/webcpp//boost_json` target propagates that dependency to consumers.
+An installed Boost has none
 (Homebrew's ships its own `libboost_url` and no `libs/url/src`), so the build
 reads them from `-sBOOST_SOURCE=<dir>` on b2's command line (or `-s
 BOOST_SOURCE=<dir>`), which wins, else `BOOST_SOURCE` as a user-config.jam's
@@ -388,9 +390,10 @@ library owns them. `/webcpp/cobalt//core` is its plain core;
 `/webcpp/cobalt//cobalt` supplies exactly one runner for a user-defined `co_main`.
 Cobalt's targets have one name each: neither Asio nor the Jamroot declares an
 alias to them. Native core and runner
-sources are unchanged Boost 1.92. Wasm implementations are shipped under explicit
+sources are unchanged Boost 1.93. Wasm implementations are shipped under explicit
 WebCPP paths; consumers never run an importer or prepare replacement Boost headers.
-Cobalt does not require an external `BOOST_SOURCE` tree. Boost.URL, Charconv,
+Cobalt requires exactly Boost 1.93.0 headers for its bundled sources.
+It does not require an external `BOOST_SOURCE` tree. Boost.URL, Charconv,
 Locale and Context retain the source requirements above.
 
 Compile the application, core, runner and optional SSL with matching exception,
@@ -420,7 +423,7 @@ build rule. A dry run on this machine is not Windows runtime evidence.
 **Cobalt without exceptions.** A build that uses `/webcpp/cobalt//core` with
 `exception-handling=off` emits a non-fatal configuration warning with
 https://github.com/boostorg/cobalt/issues/287 and recommends enabling exception
-handling. Boost 1.92 with libc++ can abort when a pending task is moved, including
+handling. Boost 1.93 with libc++ can abort when a pending task is moved, including
 moves performed inside Cobalt. This warning describes a runtime risk; it does
 not claim to detect a move or prove a program safe. It appears once per distinct
 Cobalt build configuration in each b2 invocation, including dry runs, and never
@@ -948,7 +951,7 @@ ask for it.
 (the Jamroot's region `emscripten-link-optimization`): `-O0` for
 `<optimization>off`, `-O3` for `speed`, `-Os` for `space`, `-O1` for
 `minimal` and `-Og` for `debug`, so `-O3` in a release build and `-O0` in a
-debug one. b2 5.5.3's toolset gives `<optimization>` to the compile alone,
+debug one. b2 5.6.2's toolset gives `<optimization>` to the compile alone,
 and `em++` given no level links at `-O0` (chapter 6), so a release program
 was linked without optimization: Binaryen's wasm-opt never ran on it, and
 Asyncify instrumented it unoptimized, saving whole frames at each
@@ -1828,8 +1831,8 @@ wrapper each quoted as one word of Jam.
 
 **The actions,** `tools/ci/actions/`, each a script beside its `action.yml`:
 
-- `boost` downloads `boost_1_92_0.tar.gz` from
-  `https://archives.boost.io/release/1.92.0/source/`, checked against the
+- `boost` downloads `boost_1_93_0.tar.gz` from
+  `https://archives.boost.io/release/1.93.0/source/`, checked against the
   SHA-256 it records: the gzip archive, since Windows Server 2022's `tar.exe`
   has no bzip2. It builds b2 with `bootstrap`, and installs Boost's headers
   (`--with-headers`) and that b2 into a prefix cached per image. It keeps
@@ -1840,13 +1843,14 @@ wrapper each quoted as one word of Jam.
   `PATH`, on Linux, macOS and Windows. The headers are installed with
   `--layout=system`, in `<prefix>/include/boost`, and b2 with
   `b2-install-layout=standard`, in `<prefix>/bin`: on Windows, Boost's default
-  is the versioned layout, `<prefix>/include/boost-1_92`, and b2's the
+  is the versioned layout, `<prefix>/include/boost-1_93`, and b2's the
   portable one, which ignores `--bindir` and puts b2 in the prefix itself. A
   prefix that lacks the headers, b2 or the sources after the install fails the
   action before it is cached. It refuses an empty or relative prefix: b2 given
   an empty `--prefix` installs into `/usr/local`. `install.sh source <dir>`
   fills such a tree alone, for a machine whose Boost comes from elsewhere.
-  Every tree it extracts gets the patches of `tools/ci/actions/boost/patches`
+  Boost 1.93 includes the previously patched Hash2 and Cobalt fixes.
+  If patches are present, each extracted tree gets those in `tools/ci/actions/boost/patches`
   first, with `git apply` (`CODING-GUIDELINES.md` chapter 14, the build):
   one that does not apply, or that the archive holds already, fails the
   action naming it, the patches are part of the cache key, and a prefix whose
@@ -1889,7 +1893,7 @@ wrapper each quoted as one word of Jam.
   names `6.0.11 (a0014542110d6078c3a1a7941fa1ddb3a2281f16)`, else fails
   naming both; installs `tools/ci/actions/emsdk/node.sh` as
   `.local/emscripten/node`, the node that the toolset runs a program with,
-  which refuses `--experimental-wasm-threads` without a word (b2 1.92's
+  which refuses `--experimental-wasm-threads` without a word (b2 5.6.2's
   emscripten toolset probes Node with that flag, which Node 24 and newer
   refuse with an error on standard error, in every b2's output); gives the
   later steps `EM_CACHE`, `.local/emscripten-cache` by its resolved path,
@@ -1999,7 +2003,7 @@ the pinned tool archives afresh. Only its publisher has `packages: write`.
 The package `ghcr.io/webcpporg/ci-environment` must be made public once after
 initial creation; a public repository does not imply public package visibility.
 Separate runners prove anonymous digest pulls, offline tool installation and
-native C++20 compilation before producing the `ci-environments` artifact.
+native C++23 compilation before producing the `ci-environments` artifact.
 Download that artifact's generated `environments.json` into `tools/ci/`, review
 and commit it with the recipe changes, then run the complete normal CI. Do not
 edit generated digests or merge a recipe without its verified pins. A failed
@@ -2217,11 +2221,11 @@ Each of these was measured; each has cost time.
   refuses it.
 - **With `--out-xml`, b2 exits 0 even when a test fails;** the report's exit
   status is the verdict, and the report needs `--dump-tests`.
-- **b2 5.5.3's emscripten toolset links at no level of optimization:** it
+- **b2 5.6.2's emscripten toolset links at no level of optimization:** it
   compiles at the one `<optimization>` names (`-O3` in release), as gcc.jam
   maps it, and gives its link none, which `em++` runs at `-O0`. The Jamroot
   gives the link the compile's level (chapter 4, Targets).
-- **b2 5.5.3's `--command-database` writes nothing,** so the compilation
+- **b2 5.6.2's `--command-database` writes nothing,** so the compilation
   database comes from `tools/lint/compile_commands.py`, which reads b2's dry
   run (`b2 -n -a`).
 - **Every `-s` of the command line and every variable of the environment

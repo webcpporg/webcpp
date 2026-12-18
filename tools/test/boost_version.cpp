@@ -4,8 +4,8 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-// The Jamroot's configuration check: this compiles only against Boost 1.92 or newer.
+// The Jamroot's configuration check: this compiles only against Boost 1.93 or newer.
 
 #include <boost/version.hpp>
 
-static_assert(BOOST_VERSION >= 109200);
+static_assert(BOOST_VERSION >= 109300);

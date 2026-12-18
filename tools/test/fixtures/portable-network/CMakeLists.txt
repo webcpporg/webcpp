@@ -2,11 +2,12 @@
 # Distributed under the Boost Software License, Version 1.0.
 cmake_minimum_required(VERSION 3.20)
 project(webcpp_portable_network_consumer LANGUAGES CXX)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # This consumer reads only an unpacked source tree, explicit Boost headers and
 # the chosen compiler/SDK. It does not invoke B2 or modify any installed library.
 set(WEBCPP_SOURCE_ROOT "" CACHE PATH "Unpacked WebCPP source root")
-set(BOOST_INCLUDE_DIR "" CACHE PATH "Boost 1.92 headers")
+set(BOOST_INCLUDE_DIR "" CACHE PATH "Boost 1.93 headers")
 set(WEBCPP_TARGET "native" CACHE STRING "native, wasip2, wasip3 or emscripten")
 set(WEBCPP_SUSPEND "jspi" CACHE STRING "Emscripten suspension: jspi or asyncify")
 set(WEBCPP_WASI_SDK "" CACHE PATH "Explicit WASI SDK directory")
@@ -20,12 +21,12 @@ if(NOT WEBCPP_SOURCE_ROOT OR NOT BOOST_INCLUDE_DIR)
   message(FATAL_ERROR "Set WEBCPP_SOURCE_ROOT and BOOST_INCLUDE_DIR explicitly")
 endif()
 file(STRINGS "${BOOST_INCLUDE_DIR}/boost/version.hpp" boost_version REGEX "^#define BOOST_VERSION ")
-if(NOT boost_version STREQUAL "#define BOOST_VERSION 109200")
-  message(FATAL_ERROR "The shipped Cobalt sources require matching Boost 1.92 headers")
+if(NOT boost_version STREQUAL "#define BOOST_VERSION 109300")
+  message(FATAL_ERROR "The shipped Cobalt sources require matching Boost 1.93 headers")
 endif()
 
 add_library(consumer_configuration INTERFACE)
-target_compile_features(consumer_configuration INTERFACE cxx_std_20)
+target_compile_features(consumer_configuration INTERFACE cxx_std_23)
 target_compile_options(consumer_configuration INTERFACE -O2)
 target_include_directories(consumer_configuration SYSTEM INTERFACE "${BOOST_INCLUDE_DIR}")
 foreach(library config asio cobalt beast)

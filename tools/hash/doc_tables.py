@@ -739,7 +739,7 @@ def function_defaults(data: Data) -> str:
 def llms_txt(data: Data) -> str:
     page = data.guide['page']
     lines = ['# webcpp::hash', '',
-             '> Hashing and key derivation for C++20 on every target webcpp has (native, '
+             '> Hashing and key derivation for C++23 on every target webcpp has (native, '
              'wasip2, wasip3, Emscripten): Boost.Hash2\'s digests and HMAC, Keccak-256, BLAKE3, '
              'HKDF, PBKDF2, Argon2id, scrypt and the KDFs of NIST SP 800-108, SP 800-56C and '
              'ANSI X9.63 over C backends. Every synchronous function returns '

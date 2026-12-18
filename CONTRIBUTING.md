@@ -21,7 +21,7 @@ webcpp depends on one agent system.
 
 ## What webcpp is
 
-A collection of header-only C++20 libraries that bring to C++ the
+A collection of header-only C++23 libraries that bring to C++ the
 libraries other languages use for the web. Each is either a port of a widely
 used original at an exact version, proven against that original, or a
 library of webcpp's own. webcpp follows Boost's model: this repository is
@@ -41,7 +41,7 @@ with their operating system (AGENTS.md, chapter 1).
 
 Each line is a rule of CODING-GUIDELINES.md, named by its chapter.
 
-- **Header-only C++20, on solid ground.** A library builds on, in this
+- **Header-only C++23, on solid ground.** A library builds on, in this
   order: what webcpp already has, then Boost, then the C++ Alliance's
   libraries, then the standard library, then a library from outside that
   follows Boost, the standard library and the standards of its field, then a
