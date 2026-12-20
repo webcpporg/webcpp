@@ -23,7 +23,7 @@ applications for native, browser and WASI targets, with explicit source distribu
 and optional corrected SSL integration, from R.
 * link:{library-pages}codecs/{library-page}[codecs]: one contract for converting
 bytes and typed values to text and back, and any data through streams, for
-{cpp}20, with hex, base32, z-base-32, base58, base64, bech32, percent-encoding
+{cpp}23, with hex, base32, z-base-32, base58, base64, bech32, percent-encoding
 and RFC 7468's armor over it, from R.
 * link:{library-pages}config/{library-page}[config]: webcpp's configuration,
 which every library includes first: the target, exceptions and the version,
@@ -31,37 +31,37 @@ from R.
 * link:{library-pages}crypto/{library-page}[crypto]: AES-GCM, AES, random_device, equal and
 secp256k1 over C libraries built from source, from R.
 * link:{library-pages}document/{library-page}[document]: a header-only JSON
-document for {cpp}20 that behaves as JavaScript does, exact in decimal, in one
+document for {cpp}23 that behaves as JavaScript does, exact in decimal, in one
 relocatable binary image, with a JavaScript module, from R.
 * link:{library-pages}hash/{library-page}[hash]: hashing and key derivation for
-{cpp}20 over Boost.Hash2 and C backends: Keccak-256, BLAKE3, HKDF, PBKDF2,
+{cpp}23 over Boost.Hash2 and C backends: Keccak-256, BLAKE3, HKDF, PBKDF2,
 Argon2id and scrypt, from R.
 * link:{library-pages}idna/{library-page}[idna]: a header-only library of
-internationalized domain names for {cpp}20: Punycode, UTS 46 and IDNA2008
+internationalized domain names for {cpp}23: Punycode, UTS 46 and IDNA2008
 validity over Unicode 17.0.0 tables, from R.
 * link:{library-pages}lexical/{library-page}[lexical]: header-only
-validators of JSON Schema's string formats for {cpp}20, allocating nothing,
+validators of JSON Schema's string formats for {cpp}23, allocating nothing,
 each also a Boost.URL grammar rule, from R.
 * link:{library-pages}pratt/{library-page}[pratt]: a header-only
-Pratt-parsing engine for {cpp}20, with a decimal calculator built on it,
+Pratt-parsing engine for {cpp}23, with a decimal calculator built on it,
 from R.
 * link:{library-pages}secure/{library-page}[secure]: the side-channel and
-secret-in-memory primitives of crypto, hash and the codecs for {cpp}20: a
+secret-in-memory primitives of crypto, hash and the codecs for {cpp}23: a
 DIT timing guard, erase_secret, secret<N>, constant_time_equal, declassify and
 constant-time blocks, with no algorithm, from R.
 * link:{library-pages}trystero/{library-page}[trystero]: a port of
 Trystero 0.26.0, serverless WebRTC rooms wire-compatible with the original,
-for {cpp}20, from R.
+for {cpp}23, from R.
 * link:{library-pages}wasi/{library-page}[wasi]: a header-only HTTP handler
-for {cpp}20 programs built as WebAssembly components, covering WASI 0.2 and
+for {cpp}23 programs built as WebAssembly components, covering WASI 0.2 and
 WASI 0.3, from R.
 * link:{library-pages}webrtc/{library-page}[webrtc]: a header-only library of
-WebRTC peer connections and data channels for {cpp}20, with the W3C's names in
+WebRTC peer connections and data channels for {cpp}23, with the W3C's names in
 Asio's model, natively over libdatachannel and in the browser, from R.
 * link:{library-pages}xactor/{library-page}[xactor]: a header-only,
-deterministic actor system for {cpp}20, from R.
+deterministic actor system for {cpp}23, from R.
 * link:{library-pages}xstate/{library-page}[xstate]: a header-only port of
-XState's state machines and actors for {cpp}20, from R.
+XState's state machines and actors for {cpp}23, from R.
 
 [#webcpp-0-1-0-updated-libraries]
 == Updated Libraries
