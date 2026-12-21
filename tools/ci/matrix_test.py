@@ -708,12 +708,12 @@ def test_an_own_lanes_failing_served_test_fails_the_report(root):
 
 def test_a_lane_is_named_by_the_compiler_version(root):
     compiler = root / 'fake clang++'
-    compiler.write_text('#!/bin/sh\necho 17.0.0\n')
+    compiler.write_text('#!/bin/sh\necho 21.0.0\n')
     compiler.chmod(compiler.stat().st_mode | stat.S_IXUSR)
     apple = next(lane for lane in matrix.LANES if lane.id == 'apple-clang')
     lane = matrix.resolved(matrix.replace(apple, detect=str(compiler)))
-    assert (lane.lane, lane.toolset) == ('clang-darwin-17', 'clang-17'), lane
-    assert lane.using == 'using clang : 17 : clang++ ;', lane.using
+    assert (lane.lane, lane.toolset) == ('clang-darwin-21', 'clang-21'), lane
+    assert lane.using == 'using clang : 21 : clang++ ;', lane.using
     wasip2 = matrix.resolved(next(lane for lane in matrix.LANES if lane.id == 'wasip2'))
     assert f'using clang : wasip2 : "{matrix.ROOT.as_posix()}/.local/wasi-sdk"/bin/clang++\n' in (
         wasip2.using), wasip2.using
@@ -727,12 +727,12 @@ def test_a_lane_is_named_by_the_compiler_version(root):
     config.write_text('using boost : 1.92 ;')
     matrix.register(lane, config)
     matrix.register(lane, config)
-    assert config.read_text() == 'using boost : 1.92 ;\nusing clang : 17 : clang++ ;\n', (
+    assert config.read_text() == 'using boost : 1.92 ;\nusing clang : 21 : clang++ ;\n', (
         config.read_text())
     command = matrix.lane_command(matrix.replace(lane, projects=('libs/x/test',)), config,
-                                  Path('bin/ci/clang-darwin-17.xml'), ['--build-dir=bin/lane'])
+                                  Path('bin/ci/clang-darwin-21.xml'), ['--build-dir=bin/lane'])
     assert command == ['b2', f'--user-config={config}', '-a', '--dump-tests',
-                       '--out-xml=bin/ci/clang-darwin-17.xml', 'toolset=clang-17',
+                       '--out-xml=bin/ci/clang-darwin-21.xml', 'toolset=clang-21',
                        '--build-dir=bin/lane', 'libs/x/test'], command
     broken = root / 'broken'
     broken.write_text('#!/bin/sh\nexit 3\n')

@@ -1663,7 +1663,7 @@ jobs:
   | `gcc-15` | ubuntu-26.04 | `gcc-15` |
   | `clang-linux-18` | ubuntu-24.04 | `clang-18`, on libstdc++, in a container with no network |
   | `clang-linux-22` | ubuntu-26.04 | `clang-22`, on libstdc++ |
-  | `clang-darwin-<version>` | macos-15 | Apple Clang, its version read from `clang++ -dumpversion` |
+  | `clang-darwin-<version>` | macos-26 | Apple Clang, its version read from `clang++ -dumpversion` |
   | `msvc-14.5` | windows-2025 | Visual Studio 2026 |
   | `emscripten` | ubuntu-24.04 | `emscripten`: Emscripten 6.0.11 from emsdk, its system libraries built in the cache the action restores, and Node 26.7.0 through the wrapper of the emsdk action (its entry's `node`) |
   | `wasip2`, `wasip3` | ubuntu-24.04 | `clang-wasip2`, `clang-wasip3`: wasi-sdk 34, wasmtime 50.0.1, wit-bindgen 0.62.0 and the WASI WIT, for every library |

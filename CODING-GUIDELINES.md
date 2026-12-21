@@ -247,7 +247,10 @@ A test's helpers that are shared between tests go in `webcpp::test`
   cryptographic data structures needed what C++23 gave ranges
   (`std::ranges::to`, `std::from_range`, `std::ranges::range_adaptor_closure`).
 - **C++23 as every lane has it.** A feature is used only where every lane's
-  compiler and standard library have it (chapter 14 lists the lanes). Measured
+  compiler and standard library have it (chapter 14 lists the lanes). On
+  macOS that is Apple Clang 21, of Xcode 26.6 on the `macos-26` runner: Apple
+  Clang 17, of Xcode 16.4 on `macos-15`, has no `std::ranges::iota`, and on the
+  owner's decision of 2026-12-21 the lane moved rather than the code. Measured
   on 2026-12-16, each of these is missing from at least one lane and is not
   used: `std::generator` (libc++: Apple Clang, wasi-sdk, Emscripten; and
   Clang 18 on libstdc++ 14), `std::move_only_function` (libc++), the views
@@ -258,10 +261,10 @@ A test's helpers that are shared between tests go in `webcpp::test`
   a `boost::system::result` in any case). Every lane has `std::ranges::to`,
   `std::from_range_t` for a type of one's own, the closure base, the views
   `zip` and `adjacent`, deducing `this`, a subscript operator of several
-  arguments, `static operator()`, `std::byteswap` and `if consteval`. A left
-  operand of `|` before a range adaptor closure must model
-  `std::ranges::range`: libc++ and MSVC's library refuse any other, where
-  libstdc++ accepts it.
+  arguments, `static operator()`, `std::byteswap`, `std::ranges::iota` and
+  `if consteval`. A left operand of `|` before a range adaptor closure must
+  model `std::ranges::range`: libc++ and MSVC's library refuse any other,
+  where libstdc++ accepts it.
 - **What a library builds on, in this order:** what webcpp already has;
   then Boost (boost.org); then the C++ Alliance's libraries
   ([cppalliance](https://github.com/cppalliance)), whose authors are Boost's;

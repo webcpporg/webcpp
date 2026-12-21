@@ -79,7 +79,7 @@ documents,
 without CPATH, CPLUS_INCLUDE_PATH and C_INCLUDE_PATH. A lane is named after the directory b2
 builds it in, which tools/report/report.py checks: gcc-14, clang-linux-18, msvc-14.5, wasip2.
 Apple Clang's version is the image's, so its lane reads it from `clang++ -dumpversion` and
-registers clang under it: clang-darwin-17. With --out-xml, b2 exits 0 even when a test fails;
+registers clang under it: clang-darwin-21. With --out-xml, b2 exits 0 even when a test fails;
 the report is the verdict. B2-ARGUMENT is for a local run beside others, such as
 --build-dir=bin/lane-gcc-15; the CI passes none. A container lane, on Linux x86-64, first builds
 the image of tools/ci/container/Dockerfile, unless an image of its tag (the start of the
@@ -372,7 +372,7 @@ LANES = (
     Lane(id='clang-22', name='Clang 22 (libstdc++)', os='ubuntu-26.04', target='native',
          lane='clang-linux-22', toolset='clang-22', using='using clang : 22 : clang++-22 ;',
          cc='clang-22', cxx='clang++-22'),
-    Lane(id='apple-clang', name='Apple Clang (macOS 15)', os='macos-15', target='native',
+    Lane(id='apple-clang', name='Apple Clang (macOS 26)', os='macos-26', target='native',
          lane='clang-darwin-{version}', toolset='clang-{version}',
          using='using clang : {version} : clang++ ;', detect='clang++', cc='clang',
          cxx='clang++'),
@@ -742,7 +742,7 @@ def parsed_lane(text: str) -> Lane:
 
 
 def major_version(compiler: str) -> str:
-    """The major version of compiler: 17 for an Apple Clang that says 17.0.0."""
+    """The major version of compiler: 21 for an Apple Clang that says 21.0.0."""
     try:
         completed = subprocess.run([compiler, '-dumpversion'], capture_output=True, text=True,
                                    check=False)
