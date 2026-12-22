@@ -128,8 +128,8 @@ def test_wire_conformance_needs_both_libraries(root):
 
 
 def test_plan_with_no_toolset_configured(root):
-    # The plan job's user-config.jam holds the `using boost` line alone, as the Boost action
-    # writes it, and b2 then warns on its standard output that it configures a default toolset.
+    # The plan job configures Boost before registering any toolsets. B2 then warns on its
+    # standard output that it configures a default toolset.
     boost_only(root)
     assert [lane['id'] for lane in planned(root, '--library', 'demo')] == NATIVE + [
         'wasip2', 'wasip3']
@@ -803,18 +803,21 @@ def test_abbreviated_paths_keep_the_lane_name(root):
 
 def test_register_writes_the_lanes_toolsets_in_order(root):
     config = boost_only(root)
+    before = config.read_text()
     result = run(root, 'register', 'clang-18', 'wasip2', '--user-config', str(config))
     assert result.returncode == 0, (result.returncode, result.stderr)
-    lines = config.read_text().splitlines()
-    assert lines[1] == 'using clang : 18 : clang++-18 ;', lines
+    registered = config.read_text()
+    assert registered.startswith(before), registered
+    lines = registered[len(before):].splitlines()
+    assert lines[0] == 'using clang : 18 : clang++-18 ;', lines
     # wasi-sdk's directory is one word of Jam, quoted, though the scratch superproject's path holds
     # a space: a lane registered there builds (test_an_own_lane_on_a_target_writes_its_xml...).
     # The build is given it as WASI_SDK too.
     wasi_sdk = f'"{root.resolve().as_posix()}/.local/wasi-sdk"'
-    assert lines[2:5] == [f'local wasi-sdk = {wasi_sdk} ;',
+    assert lines[1:4] == [f'local wasi-sdk = {wasi_sdk} ;',
                           f'modules.poke : WASI_SDK : {wasi_sdk} ;',
                           f'using clang : wasip2 : {wasi_sdk}/bin/clang++'], lines
-    assert lines[-1].endswith(' ;') and not any(line.endswith(' ;') for line in lines[4:-1]), lines
+    assert lines[-1].endswith(' ;') and not any(line.endswith(' ;') for line in lines[3:-1]), lines
     unknown = run(root, 'register', 'clang-99', '--user-config', str(config))
     assert unknown.returncode == 2, (unknown.returncode, unknown.stderr)
     assert 'no lane clang-99; the lanes are gcc-14, gcc-15' in unknown.stderr, unknown.stderr
@@ -917,11 +920,12 @@ def test_the_emscripten_toolset_comes_from_emsdk_jam(root):
         f'using emscripten : : {emsdk}/upstream/emscripten/em++ : <nodejs>{node} ;')
     # Beside the toolsets the lint registers, after them.
     config = boost_only(root)
+    before = config.read_text()
     result = run(root, 'register', 'clang-18', 'wasip2', 'wasip3', 'emscripten', '--user-config',
                  str(config))
     assert result.returncode == 0, (result.returncode, result.stderr)
     assert config.read_text().endswith(filled(sdk) + filled(toolset)), config.read_text()
-    assert config.read_text().splitlines()[1] == 'using clang : 18 : clang++-18 ;'
+    assert config.read_text().startswith(before + 'using clang : 18 : clang++-18 ;\n')
     # A file that does not hold the lines fails what registers emscripten, naming the file and
     # the tag, and leaves the user-config.jam as it was.
     for tag in ('emscripten', 'emsdk'):
@@ -945,9 +949,13 @@ def host_lane(root: Path) -> dict:
 
 
 def boost_only(root: Path) -> Path:
-    """Makes root's user-config.jam this machine's `using boost` line alone, as the CI's Boost
-    action writes it before a lane registers its toolset, and returns it."""
-    lines = harness.USING_BOOST.findall(harness.user_config(harness.ROOT).read_text())
+    """Keep the Boost action's header and source settings before registering toolsets."""
+    settings = harness.user_config(harness.ROOT).read_text()
+    lines = harness.USING_BOOST.findall(settings)
+    # Boost.JSON links Boost.Charconv, which the build compiles from these sources.
+    source = harness.POKE_BOOST_SOURCE.search(settings)
+    if source:
+        lines.append(source.group(0).strip())
     harness.configure(root, ''.join(f'{line}\n' for line in lines))
     return root / '.local/user-config.jam'
 
