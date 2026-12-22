@@ -243,7 +243,8 @@ def test_a_working_gcc_passes_the_coroutine_probe(root):
 
 def test_a_relative_user_config_is_found(root):
     # WEBCPP_USER_CONFIG relative to the directory the tests run from, while b2 runs in root.
-    shutil.rmtree(root / '.local', ignore_errors=True)
+    # Keep the Boost sources needed by the fixture's JSON client.
+    (root / '.local/user-config.jam').unlink(missing_ok=True)
     saved = os.environ.get('WEBCPP_USER_CONFIG')
     os.environ['WEBCPP_USER_CONFIG'] = os.path.relpath(harness.user_config(harness.ROOT))
     try:
