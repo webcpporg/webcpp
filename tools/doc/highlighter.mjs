@@ -39,8 +39,12 @@ hljs.registerLanguage('json', json);
 const require = createRequire(import.meta.url);
 const theme = readFileSync(require.resolve('highlight.js/styles/github.css'), 'utf8');
 
-// A link macro of a synopsis, its text holding no `]`.
-const LINK = /link:[^\s[\]]+\[[^\]]*\]/g;
+// Keep the destination separate from the link text, which holds no `]`.
+const LINK = /(link:[^\s[\]]+\[)([^\]]*)\]/g;
+
+// Link text bypasses the highlighter's escaping. MrDocs writes encoder<S&>
+// as encoder&lt;S&&gt; here. Escape the raw & and keep existing references.
+const BARE_AMPERSAND = /&(?!(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);)/g;
 
 // What stands for the n-th link while highlight.js reads the code: one word,
 // which it neither splits nor escapes.
@@ -84,7 +88,10 @@ class StaticHighlighter extends SyntaxHighlighterBase {
     }
     const links = [];
     const code = decodeEntities(
-      source.replace(LINK, (link) => placeholder(links.push(link) - 1)),
+      source.replace(LINK, (_link, start, text) => {
+        const label = text.replace(BARE_AMPERSAND, '&amp;');
+        return placeholder(links.push(`${start}${label}]`) - 1);
+      }),
       { markup: true }
     );
     return inert(highlighted(code, lang)).replace(PLACEHOLDER, (_match, index) => links[index]);

@@ -140,6 +140,26 @@ def test_synopsis_keeps_its_links(_: None) -> None:
     assert '<span class="hljs-title">make_box</span>' in html and 'link:' not in html, html
 
 
+def test_synopsis_links_escape_reference_types_once(_: None) -> None:
+    # MrDocs writes a sink reference in the link text of a deduction guide
+    # as S& immediately before the character reference for the closing >.
+    html = body(convert('[#encoder]\n== encoder\n\n'
+                        '[source,cpp,subs="verbatim,replacements,macros,-callouts"]\n'
+                        '----\n'
+                        'link:#encoder[encoder&lt;S&&gt;](S&) -> '
+                        'link:#encoder[encoder&lt;S&amp;&gt;];\n'
+                        'link:#encoder[encoder&lt;S&#38;&gt;] first;\n'
+                        'link:#encoder[encoder&lt;S&#x26;&gt;] second;\n'
+                        'link:#encoder[encoder&lt;S&&&gt;] third;\n'
+                        '----\n'))
+    assert html.count('<a href="#encoder">encoder&lt;S&amp;&gt;</a>') == 4, html
+    assert '<a href="#encoder">encoder&lt;S&amp;&amp;&gt;</a>' in html, html
+    assert code_text(html) == ['encoder<S&>(S&) -> encoder<S&>;\n'
+                               'encoder<S&> first;\n'
+                               'encoder<S&> second;\n'
+                               'encoder<S&&> third;'], code_text(html)
+
+
 def test_plain_listing_shows_what_it_holds(_: None) -> None:
     # A listing that is code, with no substitution but the special characters, shows a character
     # reference as written: an example that escapes HTML prints &lt;.
@@ -980,6 +1000,7 @@ def test_detail_macros_stay_out_of_the_reference(_: None) -> None:
 CASES: list[Callable[[None], None]] = [
     test_prose_shows_what_mrdocs_read,
     test_synopsis_keeps_its_links,
+    test_synopsis_links_escape_reference_types_once,
     test_plain_listing_shows_what_it_holds,
     test_inline_code_breaks_between_words,
     test_short_inline_code_stays_whole,
