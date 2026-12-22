@@ -464,7 +464,7 @@ rule run ( name : sources + : requirements * : targets * )
 # BOOST_TEST_MODULE=name with - as _ (a hyphen in a macro's replacement would
 # read as a subtraction), and is compiled with exceptions on whatever the
 # build asks for: built without them, a failed BOOST_TEST_REQUIRE of
-# Boost.Test 1.92 never ends the run, and GCC rejects the unguarded try of
+# Boost.Test 1.93 never ends the run, and GCC rejects the unguarded try of
 # unit_test_main.ipp. --log_level=error makes a failure print its case and
 # its check, and --color_output=no keeps out of b2's output and the report's
 # pages the terminal's escape sequences, which Boost.Test writes even to a

@@ -103,6 +103,30 @@ def test_plan_of_one_library(root):
     assert by_id['clang-22']['os'] == 'ubuntu-26.04', by_id['clang-22']
 
 
+def test_wire_conformance_needs_both_libraries(root):
+    jam = ('import webcpp ;\nwebcpp.targets native emscripten wasip2 wasip3 ;\n'
+           'webcpp.run check : pass.cpp ;\n')
+    files = {'pass.cpp': 'int main() {}\n'}
+    harness.add_library(root, 'wire', jam, files)
+    suite = 'libs/wire/test/conformance'
+    (root / suite).mkdir()
+    (root / suite / 'Jamfile').write_text(jam)
+    (root / suite / 'pass.cpp').write_text(files['pass.cpp'])
+    ordinary = ['libs/wire/test', 'libs/wire/example']
+    for lane in planned(root, '--library', 'wire'):
+        assert lane['projects'] == ordinary, lane
+    harness.add_library(root, 'data_formats', jam, files)
+    for name in ('wire', 'data_formats'):
+        lanes = planned(root, '--library', name)
+        assert {lane['id'] for lane in lanes} == set(NATIVE + ['emscripten', 'wasip2', 'wasip3'])
+        for lane in lanes:
+            assert lane['projects'] == [f'libs/{name}/test', f'libs/{name}/example', suite], lane
+    for lane in planned(root):
+        assert lane['projects'].count(suite) == 1, lane
+    for lane in planned(root, '--library', 'demo'):
+        assert suite not in lane['projects'], lane
+
+
 def test_plan_with_no_toolset_configured(root):
     # The plan job's user-config.jam holds the `using boost` line alone, as the Boost action
     # writes it, and b2 then warns on its standard output that it configures a default toolset.
@@ -724,10 +748,10 @@ def test_a_lane_is_named_by_the_compiler_version(root):
                 emscripten.using.splitlines()), emscripten.using
     # Registered once, after what the file holds.
     config = root / 'config.jam'
-    config.write_text('using boost : 1.92 ;')
+    config.write_text('using boost : 1.93 ;')
     matrix.register(lane, config)
     matrix.register(lane, config)
-    assert config.read_text() == 'using boost : 1.92 ;\nusing clang : 21 : clang++ ;\n', (
+    assert config.read_text() == 'using boost : 1.93 ;\nusing clang : 21 : clang++ ;\n', (
         config.read_text())
     command = matrix.lane_command(matrix.replace(lane, projects=('libs/x/test',)), config,
                                   Path('bin/ci/clang-darwin-21.xml'), ['--build-dir=bin/lane'])
@@ -1264,16 +1288,16 @@ def test_asio_browser_lane_receives_chrome(root):
         assert own_lane_entry_of(beast)['chrome'] is True, (lane, platform)
 
 
-def test_cbor_browser_lane_receives_both_browsers(root):
-    harness.add_library(root, 'cbor',
+def test_data_formats_browser_lane_receives_both_browsers(root):
+    harness.add_library(root, 'data_formats',
                         'import webcpp ;\nwebcpp.targets emscripten ;\n'
                         'webcpp.original node ;\n'
                         'webcpp.drive check : pass.cpp : : run.mjs ;\n'
                         'webcpp.lane browser : check : emscripten ;\n',
                         {'pass.cpp': 'int main() {}\n', 'run.mjs': '',
                          'package.json': '{}\n', 'package-lock.json': '{}\n'})
-    entry, = own_lanes(root, '--library', 'cbor')
-    assert entry['id'] == 'emscripten.cbor.browser', entry
+    entry, = own_lanes(root, '--library', 'data_formats')
+    assert entry['id'] == 'emscripten.data_formats.browser', entry
     assert entry['chrome'] and entry['firefox'] and entry['node'], entry
 
 
@@ -1311,7 +1335,7 @@ def test_a_browser_lane_has_the_pinned_chrome(root):
         ('beast', 'applications-chat'),
         ('cobalt', 'browser-workers'), ('cobalt', 'browser-runtime-probes'),
         ('cobalt', 'browser-pages'), ('cobalt', 'browser-worker-pages'),
-        ('cobalt', 'browser-network-counterparts'), ('cbor', 'browser'),
+        ('cobalt', 'browser-network-counterparts'), ('data_formats', 'browser'),
         ('crypto', 'browser'), ('document', 'js'),
         ('trystero', 'interop'), ('webrtc', 'browser'),
         ('webrtc', 'interop')}, matrix.CHROME_LANES
@@ -1356,7 +1380,7 @@ def test_a_firefox_lane_has_the_pinned_firefox(root):
     # says firefox, and its job installs the Firefox that the lane's Playwright pins, which gives
     # FIREFOX: the action's Playwright version is the one the lane's package-lock.json pins. Every
     # such lane meets Chrome too; no other own lane says firefox.
-    expected = {('cbor', 'browser'), ('crypto', 'browser')}
+    expected = {('data_formats', 'browser'), ('crypto', 'browser')}
     assert matrix.FIREFOX_LANES == expected, matrix.FIREFOX_LANES
     assert matrix.FIREFOX_LANES <= matrix.CHROME_LANES
     boost_only(root)
@@ -1687,6 +1711,7 @@ def test_an_unavailable_container_image_fails_without_a_build(root):
 CASES = [
     test_the_targets_are_spelled_once,
     test_plan_of_one_library,
+    test_wire_conformance_needs_both_libraries,
     test_plan_with_no_toolset_configured,
     test_plan_of_every_library,
     test_plan_adds_site_test_only_for_the_whole_superproject_with_the_site_checked_out,
@@ -1721,7 +1746,7 @@ CASES = [
     test_the_jobs_install_the_external_dependencies,
     test_container_availability_does_not_block_other_lanes,
     test_asio_browser_lane_receives_chrome,
-    test_cbor_browser_lane_receives_both_browsers,
+    test_data_formats_browser_lane_receives_both_browsers,
     test_cobalt_browser_lanes_receive_chrome_and_all_profiles,
     test_a_browser_lane_has_the_pinned_chrome,
     test_a_firefox_lane_has_the_pinned_firefox,

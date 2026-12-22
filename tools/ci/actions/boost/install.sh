@@ -5,7 +5,7 @@
 # accompanying file LICENSE_1_0.txt or copy at
 # https://www.boost.org/LICENSE_1_0.txt)
 
-# The steps of tools/ci/actions/boost: Boost 1.92.0's headers and its b2, built from the source
+# The steps of tools/ci/actions/boost: Boost 1.93.0's headers and its b2, built from the source
 # archive and installed in a prefix that the action caches, on Linux, macOS and Windows.
 #
 # Usage, from the superproject's root, with the variables a runner sets (RUNNER_OS, RUNNER_ARCH,
@@ -33,12 +33,12 @@
 # headers lack one of them fails check.
 set -euo pipefail
 
-version=1.92.0
+version=1.93.0
 # The gzip archive, which every runner's tar reads by itself: Windows Server 2022's tar.exe has no
 # bzip2, and hangs on the bzip2 archive.
-archive=boost_1_92_0.tar.gz
+archive=boost_1_93_0.tar.gz
 url="https://archives.boost.io/release/${version}/source/${archive}"
-sha256=c4a3b310ddd2472416e091067166b0713be97c63f38c212c484ada022fd296ce
+sha256=63439228b95bae035ca1c61c3e30fce9d85ffd1adb3ccb759ef99f017b9aa9c2
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # The functions every action shares: digest, mixed, configuration, compiler_identity.
@@ -215,7 +215,7 @@ install() {
     "${b2}" --version
     # Each file installed is a line of b2's output, so only a failure's last lines are shown. The
     # system layout, <prefix>/include/boost, on every runner: Boost's default on Windows is the
-    # versioned layout, which puts the headers in <prefix>/include/boost-1_92/boost.
+    # versioned layout, which puts the headers in <prefix>/include/boost-1_93/boost.
     "${b2}" --prefix="${prefix}" --layout=system --with-headers install \
         > "${work}/headers.log" 2>&1 || { tail -n 50 "${work}/headers.log"; exit 1; }
     # The standard layout, <prefix>/bin/b2 and its build system in <prefix>/share/b2, on every
@@ -273,7 +273,7 @@ configure() {
     {
         printf '# Written by tools/ci/actions/boost: Boost %s, installed in %s.\n' \
             "${version}" "${prefix}"
-        printf 'using boost : 1.92 : <include>"%s/include" <library>"%s/lib" ;\n' \
+        printf 'using boost : 1.93 : <include>"%s/include" <library>"%s/lib" ;\n' \
             "${prefix}" "${prefix}"
         printf 'modules.poke : BOOST_SOURCE : "%s/source" ;\n' "${prefix}"
     } > .local/user-config.jam

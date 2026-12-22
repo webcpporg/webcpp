@@ -77,7 +77,8 @@ for web developers and for AI developers (`CODING-GUIDELINES.md` chapter 16).
 | beast | HTTP and WebSocket applications using native/WASIp3 sockets, browser WebSocket/fetch, WASI host HTTP or supplied streams | native, emscripten, wasip2, wasip3, by backend | a submodule at `libs/beast`; all 53 upstream applications remain in its compatibility matrix |
 | cobalt | Boost.Cobalt coroutine applications with shipped Wasm adaptations and optional corrected SSL | native, emscripten, wasip2, wasip3, by capability | a submodule at `libs/cobalt`; see its feature and application matrices for variants |
 | codecs | one contract for converting bytes and values to text and back, and any data through streams; eight formats (hex, base32, z-base-32, base58, base64, bech32, percent, RFC 7468's armor); header-only, percent over Boost.URL; webcpp's own | native, wasip2, wasip3, emscripten; its own lanes `constant-time` and `fuzz` | a submodule at `libs/codecs`; depends on config and secure, percent also on Boost.URL |
-| cbor | Native CBOR encoding, incremental events and borrowed views, with optional codecs and DOM adapters; webcpp's own | native, emscripten, wasip2, wasip3 | a submodule at `libs/cbor`; core depends on config and Boost headers |
+| data_formats | Bencode, CBOR, MessagePack, BSON, UBJSON and CSV with incremental parsers, views and encoders | native, emscripten, wasip2, wasip3 and the CBOR browser lane | `libs/data_formats` uses config and Boost, with separate Wire, Codecs and DOM targets |
+| wire | shared record schemas, cursors, visitors and streaming contracts | native, emscripten, wasip2, wasip3 | `libs/wire` depends on config and Boost headers. The cross-format tests also use data_formats. |
 | config | webcpp's configuration, which every library includes first: the target, exceptions and webcpp's version, as Boost.Config is Boost's; webcpp's own | native, wasip2, wasip3, emscripten | a submodule at `libs/config` |
 | crypto | AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, P-256, secp256k1, HPKE, the AES block cipher and random_device over C libraries built from source (BearSSL, OpenSSL, libsodium, libsecp256k1, ctaes), and on Emscripten the browser's WebCrypto as the backend `backends::browser`, webcpp's own | native, wasip2, wasip3, emscripten (OpenSSL not on emscripten); its own lanes `c-suites`, `constant-time`, `fuzz`, `sizes`, `asyncify` and `browser` | a submodule at `libs/crypto`; depends on codecs, hash and secure, and `/webcpp/crypto//browser` on asio |
 | hash | hashing and key derivation: Boost.Hash2's algorithms by alias, Keccak-256, BLAKE3, HKDF, PBKDF2, Argon2 and scrypt over C backends (XKCP, BLAKE3, libsodium, BearSSL, OpenSSL, Botan) and a browser backend; a wrapper | native, wasip2, wasip3, emscripten (by backend); its own lane `c-suites` | a submodule at `libs/hash`; depends on config and secure |
@@ -229,10 +230,10 @@ Jamroot is its build configuration, and `libs/<name>` is its repository.
 
 ### Prerequisites
 
-- Boost 1.92 or newer, installed, and, for a library that links a compiled
-  Boost library (Boost.URL, Boost.Charconv, Boost.Locale), Boost's sources of
+- Boost 1.93 or newer, installed, and, for a library that links a compiled
+  Boost library (including Boost.JSON through Boost.Charconv), Boost's sources of
   the same version (below);
-- b2 (B2 5.5.3 measured);
+- b2 (B2 5.6.2 measured);
 - a C++23 compiler (`CODING-GUIDELINES.md` chapter 4 says which of C++23 every lane has);
 - the GCC 15 CI lane uses pinned GCC 15.3, since the Ubuntu runner's GCC 15.2
   has coroutine default-argument regression PR121643. Its action extracts the
@@ -311,7 +312,7 @@ webcpp bundles the toolchains (`CODING-GUIDELINES.md` chapter 16). b2 reads
 
 ```
 using clang ;      # or gcc, or msvc: the native toolset
-using boost : 1.92 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
+using boost : 1.93 : <include>/opt/homebrew/opt/boost/include <library>/opt/homebrew/opt/boost/lib ;
 local wasi-sdk = /path/to/wasi-sdk ;
 modules.poke : WASI_SDK : $(wasi-sdk) ;
 using clang : wasip2 : $(wasi-sdk)/bin/clang++
@@ -362,7 +363,9 @@ cannot read stops the build too, naming the directory.
 **Boost's sources.** A compiled Boost library that a webcpp library needs is
 built from Boost's own sources, for every target, as Boost.JSON's definitions
 are: `/webcpp//boost_url`, `/webcpp//boost_charconv` and `/webcpp//boost_locale`
-(`tools/boost/Jamfile`). An installed Boost has none
+(`tools/boost/Jamfile`). Boost.JSON 1.93 uses Boost.Charconv. The
+`/webcpp//boost_json` target propagates that dependency to consumers.
+An installed Boost has none
 (Homebrew's ships its own `libboost_url` and no `libs/url/src`), so the build
 reads them from `-sBOOST_SOURCE=<dir>` on b2's command line (or `-s
 BOOST_SOURCE=<dir>`), which wins, else `BOOST_SOURCE` as a user-config.jam's
@@ -388,9 +391,10 @@ library owns them. `/webcpp/cobalt//core` is its plain core;
 `/webcpp/cobalt//cobalt` supplies exactly one runner for a user-defined `co_main`.
 Cobalt's targets have one name each: neither Asio nor the Jamroot declares an
 alias to them. Native core and runner
-sources are unchanged Boost 1.92. Wasm implementations are shipped under explicit
+sources are unchanged Boost 1.93. Wasm implementations are shipped under explicit
 WebCPP paths; consumers never run an importer or prepare replacement Boost headers.
-Cobalt does not require an external `BOOST_SOURCE` tree. Boost.URL, Charconv,
+Cobalt requires exactly Boost 1.93.0 headers for its bundled sources.
+It does not require an external `BOOST_SOURCE` tree. Boost.URL, Charconv,
 Locale and Context retain the source requirements above.
 
 Compile the application, core, runner and optional SSL with matching exception,
@@ -420,7 +424,7 @@ build rule. A dry run on this machine is not Windows runtime evidence.
 **Cobalt without exceptions.** A build that uses `/webcpp/cobalt//core` with
 `exception-handling=off` emits a non-fatal configuration warning with
 https://github.com/boostorg/cobalt/issues/287 and recommends enabling exception
-handling. Boost 1.92 with libc++ can abort when a pending task is moved, including
+handling. Boost 1.93 with libc++ can abort when a pending task is moved, including
 moves performed inside Cobalt. This warning describes a runtime risk; it does
 not claim to detect a move or prove a program safe. It appears once per distinct
 Cobalt build configuration in each b2 invocation, including dry runs, and never
@@ -482,6 +486,7 @@ told: `b2 --user-config=.local/user-config.jam ...`.
 | `b2 example` | every library's examples: each is built, run with its `.input` as its standard input when it has one, and its output compared with its `.expected` |
 | `b2 doc` | the index page, `doc/html/index.html`, and every library's page, `libs/<name>/doc/html/index.html` |
 | `b2 doc -sWEBCPP_INDEX=site` | the same, with the index linking each page where the site serves it, `libs/<name>/` (chapter 3) |
+| `b2 libs/wire/test/conformance` | cross-format tests when both Wire and Data Formats are checked out. CI includes them once per shared lane for either library. |
 | `b2 libs/<name>/test` | one library's tests; `libs/<name>/example` and `libs/<name>/doc` likewise |
 | `b2 libs/<name>/test//<test>` | one test, while working on it (`scheduler`) |
 | `b2 libs/<name>/doc//reference` | one library's API reference alone, MrDocs strict |
@@ -948,7 +953,7 @@ ask for it.
 (the Jamroot's region `emscripten-link-optimization`): `-O0` for
 `<optimization>off`, `-O3` for `speed`, `-Os` for `space`, `-O1` for
 `minimal` and `-Og` for `debug`, so `-O3` in a release build and `-O0` in a
-debug one. b2 5.5.3's toolset gives `<optimization>` to the compile alone,
+debug one. b2 5.6.2's toolset gives `<optimization>` to the compile alone,
 and `em++` given no level links at `-O0` (chapter 6), so a release program
 was linked without optimization: Binaryen's wasm-opt never ran on it, and
 Asyncify instrumented it unoptimized, saving whole frames at each
@@ -1766,13 +1771,13 @@ jobs:
     webrtc's `interop`, whose page meets Chrome on emscripten while its native
     run is two native peers, though `CHROME_LANES` names a lane on every
     target, document's `js`, webrtc's `browser`, and the browser lanes of crypto,
-    cbor, asio, beast and cobalt),
+    data_formats, asio, beast and cobalt),
     has its entry's `chrome`, and its job runs the `chrome` action, which
     gives it `CHROME`, a pinned Chrome rather than the image's, which moves
     with the image, so that a red interop lane is never a browser nobody
     chose.
   - An own lane whose driver opens its pages in Firefox too, one of
-    `FIREFOX_LANES` in `tools/ci/matrix.py` (crypto and cbor), has its entry's
+    `FIREFOX_LANES` in `tools/ci/matrix.py` (crypto and data_formats), has its entry's
     `firefox`, and its job runs the `firefox` action, which gives it
     `FIREFOX`, the Firefox build its Playwright pins.
 - **docs:** with MrDocs on Linux x86-64 (it has no build for Linux arm64 or
@@ -1829,8 +1834,8 @@ wrapper each quoted as one word of Jam.
 
 **The actions,** `tools/ci/actions/`, each a script beside its `action.yml`:
 
-- `boost` downloads `boost_1_92_0.tar.gz` from
-  `https://archives.boost.io/release/1.92.0/source/`, checked against the
+- `boost` downloads `boost_1_93_0.tar.gz` from
+  `https://archives.boost.io/release/1.93.0/source/`, checked against the
   SHA-256 it records: the gzip archive, since Windows Server 2022's `tar.exe`
   has no bzip2. It builds b2 with `bootstrap`, and installs Boost's headers
   (`--with-headers`) and that b2 into a prefix cached per image. It keeps
@@ -1841,13 +1846,14 @@ wrapper each quoted as one word of Jam.
   `PATH`, on Linux, macOS and Windows. The headers are installed with
   `--layout=system`, in `<prefix>/include/boost`, and b2 with
   `b2-install-layout=standard`, in `<prefix>/bin`: on Windows, Boost's default
-  is the versioned layout, `<prefix>/include/boost-1_92`, and b2's the
+  is the versioned layout, `<prefix>/include/boost-1_93`, and b2's the
   portable one, which ignores `--bindir` and puts b2 in the prefix itself. A
   prefix that lacks the headers, b2 or the sources after the install fails the
   action before it is cached. It refuses an empty or relative prefix: b2 given
   an empty `--prefix` installs into `/usr/local`. `install.sh source <dir>`
   fills such a tree alone, for a machine whose Boost comes from elsewhere.
-  Every tree it extracts gets the patches of `tools/ci/actions/boost/patches`
+  Boost 1.93 includes the previously patched Hash2 and Cobalt fixes.
+  If patches are present, each extracted tree gets those in `tools/ci/actions/boost/patches`
   first, with `git apply` (`CODING-GUIDELINES.md` chapter 14, the build):
   one that does not apply, or that the archive holds already, fails the
   action naming it, the patches are part of the cache key, and a prefix whose
@@ -1890,7 +1896,7 @@ wrapper each quoted as one word of Jam.
   names `6.0.11 (a0014542110d6078c3a1a7941fa1ddb3a2281f16)`, else fails
   naming both; installs `tools/ci/actions/emsdk/node.sh` as
   `.local/emscripten/node`, the node that the toolset runs a program with,
-  which refuses `--experimental-wasm-threads` without a word (b2 1.92's
+  which refuses `--experimental-wasm-threads` without a word (b2 5.6.2's
   emscripten toolset probes Node with that flag, which Node 24 and newer
   refuse with an error on standard error, in every b2's output); gives the
   later steps `EM_CACHE`, `.local/emscripten-cache` by its resolved path,
@@ -1957,7 +1963,7 @@ wrapper each quoted as one word of Jam.
   Chrome's isolated profile trust store. Test CAs are installed only in disposable
   profiles; no host trust store or certificate-validation bypass is used.
 - `firefox` installs the Firefox build that Playwright 1.59.0 pins
-  (revision 1511, the version crypto and cbor pin in their browser lanes'
+  (revision 1511, the version crypto and data_formats pin in their browser lanes'
   `package-lock.json` files, which `tools/ci/matrix_test.py` checks), from the URL
   Playwright's own installer uses, checked against the SHA-256 recorded for
   each build (Playwright publishes none: each is the digest of the archive
@@ -2218,11 +2224,11 @@ Each of these was measured; each has cost time.
   refuses it.
 - **With `--out-xml`, b2 exits 0 even when a test fails;** the report's exit
   status is the verdict, and the report needs `--dump-tests`.
-- **b2 5.5.3's emscripten toolset links at no level of optimization:** it
+- **b2 5.6.2's emscripten toolset links at no level of optimization:** it
   compiles at the one `<optimization>` names (`-O3` in release), as gcc.jam
   maps it, and gives its link none, which `em++` runs at `-O0`. The Jamroot
   gives the link the compile's level (chapter 4, Targets).
-- **b2 5.5.3's `--command-database` writes nothing,** so the compilation
+- **b2 5.6.2's `--command-database` writes nothing,** so the compilation
   database comes from `tools/lint/compile_commands.py`, which reads b2's dry
   run (`b2 -n -a`).
 - **Every `-s` of the command line and every variable of the environment

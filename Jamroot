@@ -56,7 +56,7 @@ if ! wasi in [ feature.values <target-os> ]
 type.set-generated-target-suffix EXE : <target-os>wasi : wasm ;
 # end::wasi-os[]
 
-# b2 5.5.3's emscripten toolset compiles at the level <optimization> names,
+# b2 5.6.2's emscripten toolset compiles at the level <optimization> names,
 # as gcc.jam maps it (-O0, -O3, -Os, -O1, -Og), and maps <optimization> to
 # no option of its link, which em++ then runs at its default, -O0: a
 # release program, compiled with -O3, was linked without optimization, so
@@ -78,25 +78,31 @@ toolset.flags emscripten.link OPTIONS <optimization>debug : -Og : unchecked ;
 # /boost is the `using boost` of user-config.jam, else the Boost tree that
 # BOOST_ROOT names, else Boost on the compiler's default include path (b2's
 # contrib/boost.jam).
-boost.use-project ;
-
-# The directory that holds boost/version.hpp for /boost//headers, as
-# boost.use-project chose it: the <include> of `using boost`, else its
-# <root>, else BOOST_ROOT, both a Boost tree. Nothing when Boost is left to
-# the compiler's default include path. It is read from the boost module,
-# where use-project keeps it: the /boost project of a tree is loaded only
-# after this Jamroot.
-rule boost-include ( )
+# In a source archive /boost//headers is a generated, non-file target.
+# With b2 5.6.2 it cannot be a link input on Unix. Use the archive as an
+# include tree instead. WebCPP builds its own archives from BOOST_SOURCE.
+rule configure-boost ( )
 {
-    local version = [ modules.peek boost : .initialized ] ;
-    local options = [ modules.peek boost : .boost.$(version) ] ;
+    local version = [ modules.peek boost : .boost_default ] ;
+    local options = [ modules.peek boost : .boost.$(version:E=auto_config) ] ;
     local directory = [ $(options).get <include> ] ;
-    directory ?= [ $(options).get <root> ] ;
-    directory ?= [ modules.peek : BOOST_ROOT ] ;
+    if ! $(directory)
+    {
+        directory = [ $(options).get <root> ] ;
+        # b2 splits environment variables at spaces, including BOOST_ROOT.
+        local tree = [ modules.peek : BOOST_ROOT ] ;
+        directory ?= $(tree:J=" ") ;
+        if $(directory)
+        {
+            boost.init webcpp-headers : <include>$(directory) <library>$(directory)/stage/lib ;
+            version = webcpp-headers ;
+        }
+    }
+    boost.use-project $(version) ;
     return $(directory) ;
 }
 
-.boost-include = [ boost-include ] ;
+.boost-include = [ configure-boost ] ;
 if $(.boost-include)
 {
     path-constant WEBCPP_BOOST_HEADERS : $(.boost-include) ;
@@ -147,14 +153,14 @@ rule boost-version ( directory )
 # boost-unusable prefers them.
 .boost-prefixes = /opt/homebrew/opt/boost /usr/local/opt/boost /opt/local /usr/local /usr ;
 
-# The first of .boost-prefixes that holds Boost 1.92 or newer, and that
-# Boost's version: /opt/homebrew/opt/boost 1.92.0. Nothing when none does.
+# The first of .boost-prefixes that holds Boost 1.93 or newer, and that
+# Boost's version: /opt/homebrew/opt/boost 1.93.0. Nothing when none does.
 rule boost-installed ( )
 {
     for local prefix in $(.boost-prefixes)
     {
         local version = [ boost-version $(prefix)/include ] ;
-        if $(version) && ! [ numbers.less $(version[1]) 109200 ]
+        if $(version) && ! [ numbers.less $(version[1]) 109300 ]
         {
             return $(prefix) $(version[2]) ;
         }
@@ -169,17 +175,17 @@ rule boost-unusable ( properties * )
     local status ;
     if ! $(.boost-include)
     {
-        status = "Boost 1.92 or newer was not found: no `using boost` names its"
+        status = "Boost 1.93 or newer was not found: no `using boost` names its"
             "location, and none is on the compiler's default include path" ;
     }
     else if ! [ path.exists [ path.native $(.boost-include)/boost/version.hpp ] ]
     {
-        status = "Boost 1.92 or newer was not found:"
+        status = "Boost 1.93 or newer was not found:"
             "$(.boost-include)/boost/version.hpp does not exist" ;
     }
-    else if [ numbers.less $(.boost-found[1]) 109200 ]
+    else if [ numbers.less $(.boost-found[1]) 109300 ]
     {
-        status = "Boost 1.92 or newer is required, and Boost $(.boost-found[2])"
+        status = "Boost 1.93 or newer is required, and Boost $(.boost-found[2])"
             "was found in $(.boost-include)" ;
     }
     else
@@ -197,22 +203,22 @@ rule boost-unusable ( properties * )
     if ! $(prefix)
     {
         prefix = /path/to/boost ;
-        advice = "Install Boost 1.92 or newer, and configure it in $(config)"
+        advice = "Install Boost 1.93 or newer, and configure it in $(config)"
             "with this line, where /path/to/boost is where it is installed, in"
             "place of any other `using boost`:" ;
     }
     errors.user-error $(status)
         : $(advice)
-        : "    using boost : 1.92 : <include>$(prefix)/include <library>$(prefix)/lib ;" ;
+        : "    using boost : 1.93 : <include>$(prefix)/include <library>$(prefix)/lib ;" ;
 }
 
 # The configuration check: tools/test/boost_version.cpp compiles only against
-# Boost 1.92 or newer. b2 caches the answer in bin/project-cache.jam by the
+# Boost 1.93 or newer. b2 caches the answer in bin/project-cache.jam by the
 # check's name and the target's properties, so the name holds Boost's
 # directory and the version found there: another Boost is checked again, and
 # so is another version in the same directory (Homebrew points opt/boost at
 # the keg of each version).
-.boost-check-name = "Boost 1.92 or newer" ;
+.boost-check-name = "Boost 1.93 or newer" ;
 if $(.boost-include)
 {
     .boost-found = [ boost-version $(.boost-include) ] ;
@@ -245,7 +251,7 @@ rule boost-check ( properties * )
         if $(.boost-include) && ! $(.boost-found)
             && [ path.exists [ path.native $(.boost-include)/boost/version.hpp ] ]
         {
-            errors.user-error "Boost 1.92 or newer is required, and the version of the"
+            errors.user-error "Boost 1.93 or newer is required, and the version of the"
                 "Boost in $(.boost-include) cannot be read: its boost/version.hpp has no"
                 "line `#define BOOST_VERSION <number>`" ;
         }
@@ -318,7 +324,7 @@ rule gcc-probe ( properties * )
 project /webcpp
   : requirements
       <cxxstd>23
-      # b2 5.5.3's msvc toolset maps <cxxstd> 14, 17, 20 and latest alone to a
+      # b2 5.6.2's msvc toolset maps <cxxstd> 14, 17, 20 and latest alone to a
       # /std: option, so <cxxstd>23 would leave cl at its default, C++14. The
       # option is given here: /std:c++23 is MSVC 14.5's (Visual Studio 2026);
       # 14.3 knows only /std:c++23preview and is not a lane. Only where the
@@ -419,7 +425,10 @@ obj throw_exception : tools/throw_exception.cpp ;
 # <library>/webcpp//boost_json in its main target's usage requirements.
 # Static, and built once per variant: the program's own features, such as
 # <exception-handling>off, reach it, as they reach the handler.
-lib boost_json : tools/boost_json.cpp : <link>static ;
+# Boost.JSON 1.93 also calls Boost.Charconv. Propagate that link dependency
+# to every consumer, including those that never use Charconv directly.
+lib boost_json : tools/boost_json.cpp : <link>static
+  : : <library>/webcpp//boost_charconv ;
 
 # The projects in the directories that pattern matches, each named
 # ./<directory>: b2 takes a directory for the project in it, and a bare doc
@@ -517,7 +526,7 @@ rule boost-source-usable ( properties * )
             "whose boost/version.hpp the build does not read, and a compiled Boost library is"
             "built from the sources of the configured Boost's version. Name Boost's directory"
             "in $(config) with this line, in place of any other `using boost`:"
-            : "    using boost : 1.92 : <include>$(prefix)/include <library>$(prefix)/lib ;" ;
+            : "    using boost : 1.93 : <include>$(prefix)/include <library>$(prefix)/lib ;" ;
     }
     if $(version[1]) != $(.boost-found[1])
     {
@@ -735,6 +744,11 @@ rule site-missing ( targets * : sources * : properties * )
         "checked out, and b2 site builds its pages: git submodule update --init site" ;
 }
 
+# The shared conformance tests need the Wire core and its concrete bindings.
+if [ glob libs/data_formats/build.jam ]
+{
+    .test += [ projects libs/wire/test/conformance ] ;
+}
 alias test : $(.test) ;
 alias example : $(.example) ;
 alias doc : [ projects doc ] $(.doc) ;

@@ -1928,7 +1928,7 @@ def test_jamroot_targets(root: Path) -> None:
                                                       dry.stdout, re.MULTILINE)]
     assert len(copies) == 2 and max(copies) < packed, dry.stdout[-4000:]
     # check-release compiles nothing, so it needs no Boost, as declared-targets needs none.
-    harness.configure(root, harness.without_boost() + 'using boost : 1.92 ;\n')
+    harness.configure(root, harness.without_boost() + 'using boost : 1.93 ;\n')
     harness.expect(harness.run_b2(root, '-d0', 'check-release', env_extra={'BOOST_ROOT': None}),
                    True)
     # A fault fails the target, which prints it: committed, and recorded, since a tree with

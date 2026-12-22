@@ -21,7 +21,7 @@ class CborCorpusTest(unittest.TestCase):
 
     def test_committed_corpus_is_reproducible(self) -> None:
         result = subprocess.run(
-            [sys.executable, "libs/cbor/tools/import_corpus.py", "--check"],
+            [sys.executable, "libs/data_formats/tools/import_corpus.py", "--check"],
             cwd=ROOT, capture_output=True, text=True, check=False, timeout=120,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

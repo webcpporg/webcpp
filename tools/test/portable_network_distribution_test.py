@@ -237,16 +237,16 @@ def test_mismatched_boost_headers_are_rejected_without_b2(root: Path) -> None:
     version = (harness.boost_include() / 'boost/version.hpp').read_text()
     contract = json.loads((stage / 'libs/cobalt/sources.json').read_text())
     assert 'src/native_version.cpp' in contract['profiles']['native']['core']
-    for number in (109100, 109200, 109300):
-        (shadow / 'version.hpp').write_text(version.replace('109200', str(number)))
+    for number in (109200, 109300, 109400):
+        (shadow / 'version.hpp').write_text(version.replace('109300', str(number)))
         for unit in (source, stage / 'libs/cobalt/src/native_version.cpp'):
             result = subprocess.run(command + [str(unit)], env=harness.b2_environment(),
                                     text=True, capture_output=True, timeout=30)
-            if number == 109200:
+            if number == 109300:
                 assert result.returncode == 0, result.stderr
             else:
                 assert result.returncode != 0, 'mismatched Boost headers were accepted'
-                diagnostic = 'webcpp::cobalt requires Boost 1.92.0 headers'
+                diagnostic = 'webcpp::cobalt requires Boost 1.93.0 headers'
                 assert diagnostic in result.stderr, result.stderr
 
 

@@ -11,7 +11,7 @@ digest differs or the download fails; and the
 Boost action's install.sh refuses an empty or relative prefix before it downloads anything, since
 b2 given an empty --prefix installs into /usr/local, installs b2 in <prefix>/bin and the headers
 in <prefix>/include/boost on every runner, Windows's included, where the default layouts would put
-b2 in <prefix> itself and the headers in <prefix>/include/boost-1_92, keeps in <prefix>/source the
+b2 in <prefix> itself and the headers in <prefix>/include/boost-1_93, keeps in <prefix>/source the
 archive's boost/version.hpp and every libs/<library>/src, which configure names in
 user-config.jam, and fails, before the prefix is cached, when the prefix holds no headers, no b2 or
 no sources after the install; it installs the headers with every patch of its patches/ applied,
@@ -212,7 +212,7 @@ def test_boost_refuses_an_empty_or_relative_prefix(scratch: Path) -> None:
         assert CALLED not in result.stderr, (arguments, result.stderr)
     assert not (scratch / '.local').exists()
     # An absolute prefix, a POSIX one or a Windows one with slashes, gets to the download.
-    for prefix in (str(scratch / 'prefix'), 'D:/a/_temp/boost-1.92.0'):
+    for prefix in (str(scratch / 'prefix'), 'D:/a/_temp/boost-1.93.0'):
         result = run(script, 'install', prefix, env=runner)
         assert result.returncode == CALLED_STATUS, (prefix, result.returncode, result.stderr)
         assert CALLED in result.stderr, (prefix, result.stderr)
@@ -221,7 +221,7 @@ def test_boost_refuses_an_empty_or_relative_prefix(scratch: Path) -> None:
 # A stand-in for b2, as bootstrap.sh builds it: --version, the headers' install, and the install
 # of b2 itself from tools/build, where the layout decides where b2 goes. On Windows, Boost's
 # boostcpp.jam defaults to --layout=versioned, which installs the headers in
-# <prefix>/include/boost-1_92/boost, and b2's Jamroot to the portable layout, which puts b2 in
+# <prefix>/include/boost-1_93/boost, and b2's Jamroot to the portable layout, which puts b2 in
 # --prefix and ignores --bindir; the system and standard layouts, the defaults elsewhere, put them
 # in <prefix>/include/boost and --bindir. The stand-in takes Windows's defaults, so that only an
 # install that names both layouts finds the headers and b2 where configure looks for them. It
@@ -229,10 +229,10 @@ def test_boost_refuses_an_empty_or_relative_prefix(scratch: Path) -> None:
 # nothing and succeeds.
 FAKE_B2 = r'''#!/usr/bin/env bash
 set -euo pipefail
-prefix='' bindir='' layout=portable headers=boost-1_92
+prefix='' bindir='' layout=portable headers=boost-1_93
 for argument in "$@"; do
     case "$argument" in
-        --version) echo 'B2 5.5.3 (stand-in)'; exit 0 ;;
+        --version) echo 'B2 5.6.2 (stand-in)'; exit 0 ;;
         --prefix=*) prefix="${argument#--prefix=}" ;;
         --bindir=*) bindir="${argument#--bindir=}" ;;
         --layout=system) headers=. ;;
@@ -280,10 +280,10 @@ def boost_patches(scratch: Path, patch: str = DEFECT_PATCH) -> Path:
 
 
 def boost_archive(scratch: Path) -> Path:
-    """A boost_1_92_0.tar.gz whose bootstrap.sh writes the stand-in b2."""
-    tree = scratch / 'archive/boost_1_92_0'
+    """A boost_1_93_0.tar.gz whose bootstrap.sh writes the stand-in b2."""
+    tree = scratch / 'archive/boost_1_93_0'
     (tree / 'tools/build').mkdir(parents=True)
-    for path, text in (('boost/version.hpp', '#define BOOST_VERSION 109200\n'),
+    for path, text in (('boost/version.hpp', '#define BOOST_VERSION 109300\n'),
                        ('boost/defect.hpp', DEFECT),
                        ('libs/url/src/url.cpp', '// url\n'),
                        ('libs/url/src/detail/pattern.hpp', '// pattern\n'),
@@ -304,9 +304,9 @@ def boost_archive(scratch: Path) -> Path:
     bootstrap = tree / 'bootstrap.sh'
     bootstrap.write_text('#!/bin/sh\ncp b2.in b2 && chmod +x b2\n')
     bootstrap.chmod(0o755)
-    archive = scratch / 'boost_1_92_0.tar.gz'
+    archive = scratch / 'boost_1_93_0.tar.gz'
     with tarfile.open(archive, 'w:gz') as tar:
-        tar.add(tree, arcname='boost_1_92_0')
+        tar.add(tree, arcname='boost_1_93_0')
     return archive
 
 
@@ -320,7 +320,7 @@ def boost_install_tree(scratch: Path) -> tuple[Path, dict[str, str]]:
     (scratch / 'tools/ci/download.sh').write_text(
         '#!/bin/sh\n'
         'case "$1" in\n'
-        '    https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.gz) ;;\n'
+        '    https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.gz) ;;\n'
         '    *) echo "download.sh: not the archive: $1" >&2; exit 1 ;;\n'
         'esac\n'
         f'cp "{archive}" "$3"\n')
@@ -383,7 +383,7 @@ def pinned_sha256() -> str:
 def expect_marker(tree: Path) -> None:
     """Asserts that tree's marker names the version and the archive's SHA-256."""
     text = (tree / MARKER).read_text()
-    assert 'version=1.92.0\n' in text and f'sha256={pinned_sha256()}\n' in text, text
+    assert 'version=1.93.0\n' in text and f'sha256={pinned_sha256()}\n' in text, text
 
 
 def test_boost_keeps_the_sources_of_its_compiled_libraries(scratch: Path) -> None:
@@ -397,6 +397,7 @@ def test_boost_keeps_the_sources_of_its_compiled_libraries(scratch: Path) -> Non
                             text=True, check=False, cwd=scratch, env={**os.environ, **runner})
     assert result.returncode == 0, (result.returncode, result.stderr)
     config = (scratch / '.local/user-config.jam').read_text()
+    assert f'using boost : 1.93 : <include>"{prefix}/include"' in config, config
     assert f'modules.poke : BOOST_SOURCE : "{prefix}/source" ;\n' in config, config
 
 
@@ -407,16 +408,24 @@ def test_boost_configure_refuses_a_cached_prefix_with_stale_sources(scratch: Pat
     prefix = scratch / 'prefix'
     result = run(script, 'install', prefix, env=runner)
     assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
-    for stale in ((prefix / 'source' / MARKER), (prefix / 'source/libs/cobalt/src'),
-                  (prefix / 'source/libs/context/src')):
-        kept = scratch / 'kept'
-        shutil.move(stale, kept)
+
+    def refused(stale: Path) -> None:
         result = subprocess.run(['bash', str(script), 'configure', str(prefix)],
                                 capture_output=True, text=True, check=False, cwd=scratch,
                                 env={**os.environ, **runner})
         assert result.returncode == 1, (stale, result.returncode, result.stderr)
         assert 'holds no Boost headers, no b2 or no sources' in result.stderr, result.stderr
+
+    marker = prefix / 'source' / MARKER
+    for stale in (marker, prefix / 'source/libs/charconv/src', prefix / 'source/libs/cobalt/src',
+                  prefix / 'source/libs/context/src'):
+        kept = scratch / 'kept'
+        shutil.move(stale, kept)
+        refused(stale)
         shutil.move(kept, stale)
+    # A prefix left over from another archive still holds all the expected directories.
+    marker.write_text(marker.read_text().replace(pinned_sha256(), '0' * 64))
+    refused(marker)
 
 
 def test_boost_source_fills_a_directory_alone(scratch: Path) -> None:
@@ -448,7 +457,7 @@ def test_boost_source_refuses_a_directory_it_did_not_write(scratch: Path) -> Non
     script = boost_tree(scratch)
     for name, files in (('mine', ['keep.txt']),
                         ('include', ['boost/version.hpp', 'boost/url.hpp', 'zlib.h']),
-                        ('boost_1_92_0', ['boost/version.hpp', 'boost/url.hpp', 'b2',
+                        ('boost_1_93_0', ['boost/version.hpp', 'boost/url.hpp', 'b2',
                                           'libs/url/doc/index.html', 'libs/url/src/url.cpp']),
                         ('unmarked', ['boost/version.hpp', 'libs/url/src/url.cpp'])):
         directory = scratch / name
@@ -467,15 +476,15 @@ def test_boost_source_refuses_a_directory_it_did_not_write(scratch: Path) -> Non
 def broken_archive(scratch: Path, how: str) -> None:
     """Replaces the stand-in archive with one that cannot be read, or one without
     boost/version.hpp, so that source fails after it made its temporary directories."""
-    archive = scratch / 'boost_1_92_0.tar.gz'
+    archive = scratch / 'boost_1_93_0.tar.gz'
     if how == 'unreadable':
         archive.write_bytes(b'not a gzip archive\n')
         return
-    tree = scratch / 'broken/boost_1_92_0'
+    tree = scratch / 'broken/boost_1_93_0'
     (tree / 'libs/url/src').mkdir(parents=True)
     (tree / 'libs/url/src/url.cpp').write_text('// url\n')
     with tarfile.open(archive, 'w:gz') as tar:
-        tar.add(tree, arcname='boost_1_92_0')
+        tar.add(tree, arcname='boost_1_93_0')
 
 
 def test_boost_source_that_fails_leaves_the_tree_and_no_files(scratch: Path) -> None:
@@ -544,7 +553,7 @@ def test_boost_key_changes_with_the_patches(scratch: Path) -> None:
         output.write_text('')
         result = run(script, 'key', env=runner)
         assert result.returncode == 0 and not result.stderr, (result.returncode, result.stderr)
-        keys.append(re.search(r'^key=(.+)$', output.read_text(), re.MULTILINE))
+        keys.append(re.search(r'^key=(boost-1\.93\.0-.+)$', output.read_text(), re.MULTILINE))
     assert all(keys) and len({key.group(1) for key in keys if key}) == 3, keys
 
 
@@ -557,16 +566,16 @@ def test_boost_fails_on_a_patch_that_does_not_apply(scratch: Path) -> None:
     outside = DEFECT_PATCH.replace('boost/defect.hpp', 'libs/url/src/url.cpp')
     stale = DEFECT_PATCH.replace(' int f()\n {\n-int f()', ' int g()\n {\n-int g()')
     for patch, archive, expected in (
-            (DEFECT_PATCH, FIXED, f'Boost 1.92.0 holds the change of {name} already: '
+            (DEFECT_PATCH, FIXED, f'Boost 1.93.0 holds the change of {name} already: '
              'remove the patch'),
-            (stale, DEFECT, f'{name} does not apply to Boost 1.92.0: update it, or remove it'),
+            (stale, DEFECT, f'{name} does not apply to Boost 1.93.0: update it, or remove it'),
             (outside, DEFECT, f'{name} patches a file outside boost/, the headers')):
         shutil.rmtree(scratch / 'tools/ci/actions/boost/patches', ignore_errors=True)
         boost_patches(scratch, patch)
-        tree = scratch / 'archive/boost_1_92_0'
+        tree = scratch / 'archive/boost_1_93_0'
         (tree / 'boost/defect.hpp').write_text(archive)
-        with tarfile.open(scratch / 'boost_1_92_0.tar.gz', 'w:gz') as tar:
-            tar.add(tree, arcname='boost_1_92_0')
+        with tarfile.open(scratch / 'boost_1_93_0.tar.gz', 'w:gz') as tar:
+            tar.add(tree, arcname='boost_1_93_0')
         prefix = scratch / 'prefix'
         result = run(script, 'install', prefix, env=runner)
         assert result.returncode == 1, (expected, result.returncode, result.stdout,

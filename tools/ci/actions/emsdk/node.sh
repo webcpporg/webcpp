@@ -9,7 +9,7 @@
 # .local/emscripten/node and named by tools/ci/emsdk.jam: the node on PATH, which refuses
 # --experimental-wasm-threads without a word.
 #
-# b2 1.92's emscripten toolset (tools/emscripten.jam) probes `node --version
+# b2 5.6.2's emscripten toolset (tools/emscripten.jam) probes `node --version
 # --experimental-wasm-threads` when it is configured, and passes the flag to node when the probe
 # succeeds. Node 24 and newer no longer know the flag and print "node: bad option:
 # --experimental-wasm-threads" on standard error, into the output of every b2 that configures the

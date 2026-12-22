@@ -241,7 +241,7 @@ A test's helpers that are shared between tests go in `webcpp::test`
   once per program, such as Asio's JavaScript imports and Cobalt entry point
   (chapter 15). B2 supplies those units; users do not copy them into applications.
   The Jamroot sets `<cxxstd>23`, `<warnings>extra` and `<warnings-as-errors>on`,
-  and gives MSVC its `/std:c++23` itself: b2 5.5.3's msvc toolset maps
+  and gives MSVC its `/std:c++23` itself: b2 5.6.2's msvc toolset maps
   `<cxxstd>` 14, 17, 20 and `latest` alone to an option. webcpp was C++20 until
   the owner's decision of 2026-12-16, taken when the design of a library of
   cryptographic data structures needed what C++23 gave ranges
@@ -1345,9 +1345,11 @@ site's own decisions follow in the next sections.
   and nothing else registers it: its test, example and doc directories join
   the aggregates by themselves.
   Source: `AGENTS.md` (webcpp).
-- **Boost 1.92 or newer is required, and the Jamroot refuses an older or
+- **Boost 1.93 or newer is required, and the Jamroot refuses an older or
   unreadable Boost before it compiles anything, printing the `using boost`
-  line to add.** (reason not recorded)
+  line to add.** Installed headers enforce the same minimum in
+  `<webcpp/config.hpp>`. The 1.93 release also fixes the upstream block size
+  passed to deallocation by Boost.JSON's `monotonic_resource`.
   Source: `organization/openspec/specs/organization/spec.md` (proposals).
 - **The compiled Boost libraries a library needs, Boost.URL, Boost.Charconv,
   Boost.Locale without ICU and Boost.Cobalt, are built by webcpp from Boost's
@@ -1361,33 +1363,13 @@ site's own decisions follow in the next sections.
   (Homebrew's has no `libs/url/src`).
   Source: `organization/openspec/changes/archive/2026-10-07-genesis/design.md`
   (proposals).
-- **The Boost that the CI provisions, `tools/ci/actions/boost`, is patched in
-  one place: each file of `tools/ci/actions/boost/patches` is a `git apply`
-  patch of Boost's headers, against the archive's root, that `install.sh`
-  applies to every tree it extracts, before anything is installed or kept
-  from it, for every job, MSVC lanes, docs and lint included.** A patch
-  corrects a Boost defect that blocks a lane until a Boost release fixes it,
-  and its opening paragraph names the upstream change. It is removed, never
-  skipped: one that no longer applies, or that the archive already holds,
-  fails `install.sh` naming it, and a cached prefix whose headers lack one is
-  refused. Library-specific corrections stay with their library (Cobalt's
-  `upstream/` bundles, applied by its maintainer import into shipped sources),
-  and a user's build with their own Boost gets no patch: the defect stays
-  theirs until the release. The first is
-  `hash2-mul128-msvc-arm64.patch`, Boost 1.92.0's `mul128.hpp` that MSVC for
-  ARM64 rejects (C2601) wherever `boost/hash2/xxh3.hpp` is included, fixed
-  upstream by https://github.com/boostorg/hash2/pull/49; the owner approved
-  carrying it on 2026-11-22. The second is
-  `cobalt-coroutine-align-msvc.patch`, Boost 1.92.0's Cobalt, whose promises'
-  `operator new` places a coroutine frame 8 bytes off a 16-byte boundary on
-  MSVC, where release builds fault on aligned SSE stores into it (hash's
-  `async_cobalt` on MSVC 14.3 x64): it aligns every coroutine allocation of
-  Cobalt to 16 on MSVC alone, every size, offset and alignment elsewhere
-  staying Boost 1.92.0's, after upstream's fix
-  https://github.com/boostorg/cobalt/commit/d67080b, whose form also changes
-  the layout off MSVC; it is carried under the owner's standing instruction of
-  2026-11-18, pending his confirmation. Cobalt's own bundles carry neither:
-  native Cobalt reads the configured Boost's headers.
+- **Use the verified upstream Boost archive in CI.** Boost 1.93.0 includes
+  the fixes for [Hash2 on MSVC ARM64](https://github.com/boostorg/hash2/pull/49)
+  and [Cobalt coroutine alignment](https://github.com/boostorg/cobalt/commit/d67080b).
+  Neither local patch is needed. If a future release needs a temporary
+  approved correction, `tools/ci/actions/boost/install.sh` applies it to each
+  extracted tree and refuses a stale or already applied patch. Retire a
+  patch as soon as the minimum version carries the fix.
   Source: `tools/ci/actions/boost/install.sh` (webcpp).
 - **Boost.JSON's definitions and Boost.Test's header-only framework are
   objects of webcpp's own build, `/webcpp//boost_json` and
@@ -1443,7 +1425,7 @@ site's own decisions follow in the next sections.
   page, and Emscripten's shared libraries are experimental.
   Source: `AGENTS.md` (webcpp).
 - **On emscripten a program links at the level of optimization it compiles
-  at: `-O3` in a release build, `-O0` in a debug one.** b2 5.5.3's emscripten
+  at: `-O3` in a release build, `-O0` in a debug one.** b2 5.6.2's emscripten
   toolset gives `<optimization>` to the compile alone, and `em++` given no
   level links at `-O0`: a release program was linked without optimization,
   Binaryen's wasm-opt never ran on it, and Asyncify instrumented it
@@ -1484,8 +1466,8 @@ site's own decisions follow in the next sections.
   Source: `AGENTS.md` (webcpp);
   `organization/openspec/changes/archive/2026-10-07-genesis/design.md`
   (proposals).
-- **Every tool has one pinned version: Boost 1.92.0 and the b2 it bootstraps
-  (B2 5.5.3), wasi-sdk 34, wasmtime 50.0.1, wit-bindgen 0.62.0 with the WASI
+- **Every tool has one pinned version: Boost 1.93.0 and the b2 it bootstraps
+  (B2 5.6.2), wasi-sdk 34, wasmtime 50.0.1, wit-bindgen 0.62.0 with the WASI
   WIT of the crates `wasip2` 1.0.4 and `wasip3` 0.9.0, Emscripten 6.0.11,
   MrDocs 2026.9.29 and Node 26.7.0.** The lint takes clang-format and
   clang-tidy from the pinned wasi-sdk so that every machine and the CI lint
@@ -1541,7 +1523,7 @@ site's own decisions follow in the next sections.
 - **Unit tests use Boost.Core's lightweight_test, and Boost.Test is kept for a
   test that needs it, natively only.** lightweight_test was measured to
   compile and report correctly with `-fno-exceptions -fno-rtti` and on
-  wasm32-wasip2 under wasmtime, where Boost.Test 1.92 does not compile.
+  wasm32-wasip2 under wasmtime, where Boost.Test 1.93 does not compile.
   Source:
   `organization/openspec/changes/archive/2026-10-07-genesis/reference/research/BOOST_REGRESSION_MATRIX.md`
   (proposals).
@@ -2174,7 +2156,7 @@ is read before anything else of webcpp.
   0.1.0).** It is written as `BOOST_LIB_VERSION` is.
   Source: `include/webcpp/version.hpp`, `doc/version.adoc` (libs/config).
 - **The version has three numbers, and its tag is `webcpp-0.1.0`.** Boost's
-  tags have three numbers (`boost-1.92.0`).
+  tags have three numbers (`boost-1.93.0`).
   Source:
   `libraries/config/openspec/changes/archive/2026-10-09-genesis/design.md`
   (proposals).
@@ -2420,7 +2402,7 @@ re-tested; webcpp's asynchronous libraries are to be built on it.
   (libs/xactor).
 - **`asio_driver` and Boost.Asio's headers are declared only under
   `#ifndef __wasi__`, each include marked
-  `// lint-world: posts handlers only`.** Boost.Asio 1.92 does not compile for
+  `// lint-world: posts handlers only`.** Boost.Asio 1.93 does not compile for
   wasm32-wasip2 or wasm32-wasip3 with wasi-sdk 34 (no `ESHUTDOWN`, no
   `::pause`, and a `signal.h` that stops with `#error`). The driver posts
   handlers and makes no I/O object, so it reaches no clock, file or socket.
@@ -3977,7 +3959,7 @@ and `idn-email`.
   memory resource throws, and idna raises nothing of its own (guarantee 2).
   Source: `libraries/idna/openspec/specs/idna/spec.md` (proposals).
 - **A `noexcept` function reads a `result` it has checked with
-  `unsafe_value()`, never with `operator*`.** Boost 1.92's `operator*`
+  `unsafe_value()`, never with `operator*`.** Boost 1.93's `operator*`
   calls `value()`, which throws, and clang-tidy's `bugprone-exception-escape`
   then fails the function.
   Source: `AGENTS.md` (libs/idna).
@@ -4437,7 +4419,7 @@ in proposals is given relative to `libraries/lexical/openspec/`.
 
 **URIs and IRIs.**
 
-- **`uri` and `uri-reference` are Boost.URL 1.92's `parse_uri` and
+- **`uri` and `uri-reference` are Boost.URL 1.93's `parse_uri` and
   `parse_uri_reference`, which lexical composes and never modifies, patches or
   copies; where Boost.URL is more liberal than RFC 3986, lexical guards it and
   offers the fix upstream.** The owner ruled lexical faithful to RFC 3986, the
@@ -4689,7 +4671,7 @@ in proposals is given relative to `libraries/lexical/openspec/`.
 
 **Dependencies and targets.**
 
-- **lexical depends on Boost.URL and Boost.System (Boost 1.92 or newer),
+- **lexical depends on Boost.URL and Boost.System (Boost 1.93 or newer),
   Boost's headers, webcpp::config and webcpp::idna, and on no regex library
   and no JSON library, which include boundaries enforce.** `is_regex` is
   lexical's own validator, and JSON is the tests' alone (`/webcpp//boost_json`
@@ -7882,7 +7864,7 @@ Asio's first library-main CI and the final joint candidate remain separate gates
   forbidden. Browser runtime isolation remains a host requirement.
   Source: `genesis/specs/asio/spec.md`, Build (proposals).
 - **The library uses Boost.Asio's native types and a checked, shipped backend
-  derived from Boost 1.92 on Emscripten and WASIp2/P3; WASI supports guest TCP/UDP
+  derived from Boost 1.93 on Emscripten and WASIp2/P3; WASI supports guest TCP/UDP
   and optional source-built TLS.** A library
   may declare only the targets its actual APIs support. Beast's portable
   messages and WASI host HTTP do not require guest sockets. xactor's existing
@@ -8091,7 +8073,7 @@ Asio's first library-main CI and the final joint candidate remain separate gates
   (proposals).
 - **Published binary sizes are release builds, which the superproject links
   at `-O3` as it compiles them, and `webcpp.size-table` records every guide
-  example in both variants.** b2 1.92's emscripten toolset passes no
+  example in both variants.** b2 5.6.2's emscripten toolset passes no
   optimization level to the link, which the Jamroot's region
   `emscripten-link-optimization` adds (#18); in release Asyncify's program
   is about twice JSPI's (asio's timers, 988,047 bytes against 489,216 of
@@ -8139,7 +8121,7 @@ Asio's first library-main CI and the final joint candidate remain separate gates
 - **`/webcpp/cobalt//core` follows the consumer's exception setting, and
   without exceptions b2 prints a non-fatal warning that names Cobalt's issue
   287.** The owner asked on 2026-10-14 to remove the blanket refusal; in Boost
-  1.92 moving a pending task calls `std::make_exception_ptr`, which aborts
+  1.93 moving a pending task calls `std::make_exception_ptr`, which aborts
   with libc++ and `-fno-exceptions`, so the warning states a run-time risk and
   claims no safety.
   Source: `genesis/reference/STATUS.md` (proposals); `AGENTS.md`, chapter 1
@@ -8147,7 +8129,7 @@ Asio's first library-main CI and the final joint candidate remain separate gates
 - **The shipped Wasm Cobalt promises supply `unhandled_exception` for main
   and thread when exceptions are disabled; native promises remain Boost's.**
   The Wasm hooks use `std::terminate` for the unreachable exception path,
-  retaining strict diagnostics and worker/join tests. Boost 1.92 omits those
+  retaining strict diagnostics and worker/join tests. Boost 1.93 omits those
   hooks natively: MSVC rejects no-exceptions `co_main`, and a compile-failure
   witness is paired with an exceptions-enabled control and a missing-member
   witness. Other no-exceptions consumers remain enabled without a general
@@ -8359,7 +8341,7 @@ D15/D16 now distinguish WASIp3 sockets and guest TLS from the browser adapters.
 The closure record distinguishes the baseline CI from validation of later changes.
 
 - **Asio runs on WASIp3 (`clang-wasip3`) through its shipped backend, derived
-  from Boost 1.92's scheduler and select reactor with explicit platform
+  from Boost 1.93's scheduler and select reactor with explicit platform
   adaptations.** The installed Boost tree remains untouched. Maintainer import
   generation checks the pinned inputs and records the generated hashes;
   consumers compile the shipped headers and runtime sources directly. The
@@ -8536,11 +8518,11 @@ The closure record distinguishes the baseline CI from validation of later change
   must never fall back to plaintext, and an unbound lambda in their place
   would lose cancellation.
   Source: `docs/superpowers/plans/2026-10-16-cobalt-ssl.md` (superproject).
-- **The shipped Wasm Cobalt composition promise connects its cancellation
-  source to the handler's slot; native composition retains Boost's behavior.**
-  Reproduced: a composed read's cancellation hung, because Boost 1.92's
-  composition promise did not attach to the received handler's slot.
-  The corrected Wasm sources also supply the
+- **Boost.Cobalt 1.93 connects a composed operation's cancellation source
+  to the handler's slot on native and Wasm targets.** This fixes the
+  composed read that hung with Boost 1.92. The upstream release also fixes
+  the IPv6 UDP protocol. Keep both regression tests and retire the patches.
+  The Wasm sources still supply the
   required main/thread promise exception hooks in no-exceptions builds;
   worker/join tests and the native upstream-limitation probes keep those
   contracts distinct. Native SSL uses its separately corrected transfer path
@@ -8594,7 +8576,7 @@ coverage limitations are tracked in chapter 19.
 The owner approved independent Cobalt ownership and the coordinated source contract
 on 2026-11-06. `libs/cobalt` owns core, runner, optional SSL, tests, examples and
 Diataxis/MrDocs documentation. Native coroutine/plain I/O types and core/runner
-sources are Boost 1.92. Wasm uses checked-in sources over the same WebCPP Asio
+sources are Boost 1.93. Wasm uses checked-in sources over the same WebCPP Asio
 backend as Beast. Consumer builds require no patches or replacement Boost headers.
 
 The corrected native SSL stream is an explicit owner-approved identity exception,
@@ -8645,7 +8627,7 @@ facilities separately; a successful compile never proves runtime parity.
   identities beside `webcpp.beast`. As with Asio's TLS category, preserving
   error comparisons is a bounded compatibility departure from chapter 4;
   it does not authorize renumbering or merging categories.
-- Portable HTTP messages, parsers and serializers reuse Boost.Beast 1.92.
+- Portable HTTP messages, parsers and serializers reuse Boost.Beast 1.93.
   `http.hpp` remains independent of a socket reactor. Byte-stream algorithms
   are explicit `http/read.hpp` and `http/write.hpp` includes.
 - Native and WASIp2/P3 guest sockets use webcpp::asio. Guest TLS is optional and
@@ -8874,24 +8856,36 @@ trystero on it (built, trystero's branch `webrtc-backend`, in its
   completion into a message to itself.** The two meet at the executor.
   Source: `libraries/webrtc/openspec/changes/genesis/design.md` D17 (proposals).
 
-### cbor (native CBOR encoding, events and borrowed views; own)
+### Wire and Data Formats
 
-webcpp::cbor implements the accepted CBOR design with its own header-only
-C++23 wire engine, without an external CBOR backend. The repository is
-`webcpporg/cbor`, the submodule `libs/cbor`. Its accepted specification and
-reference implementation are recorded in `webcpporg/proposals` at `7f701bec`,
-`libraries/cbor/openspec/changes/genesis/reference/`. The guide is
-`libs/cbor/doc/guide.adoc`; it states the detailed contracts below.
+`libs/wire` supplies record schemas, name resolution, key order, streaming
+contracts, projection and typed input in `webcpp::wire`. Keep the core
+independent of concrete formats, Codecs, document models and runtimes.
+Exercise common behavior in `libs/wire/test/conformance` with both
+libraries present. Keep the core tests usable on their own.
 
-- **Dependency boundaries.** The core target `/webcpp/cbor//cbor` depends on
-  config and Boost headers. `/webcpp/cbor//codecs`, `//boost_json` and
-  `//document` add whole-value integration explicitly. The core convenience
-  header imports no codec or DOM adapter; no JSON DOM is an intermediate for
-  the wire implementation.
-- **Namespace ownership.** Common wire types, diagnostics, options, encoder,
-  parser and cursor live in `webcpp::cbor`. View types, traversal, indexing
-  and factories live in `webcpp::cbor::views`; adapters in
-  `webcpp::cbor::adapters`. Neither namespace is re-exported at the root.
+`libs/data_formats` owns Bencode, CBOR, MessagePack, BSON, UBJSON and CSV.
+Each component owns its grammar, limits, framing, views and error codes.
+Use one resumable recognizer for a component's parsing paths. Share
+contracts through Wire while keeping each format's optimized operations.
+Keep the base header free of component imports. Choose the format target
+first and opt into whole-value conversions through its `_codecs` target.
+A refused preflight leaves the destination unchanged. After dispatch,
+`decode_into` can leave partial output. Preserve the allocator and test
+retry on that same destination.
+
+The CBOR guide lives in `libs/data_formats/doc/cbor/guide.adoc`.
+
+- **Dependency boundaries.** The target `/webcpp/data_formats//cbor`
+  needs Config and Boost headers. Add `cbor_wire` for Wire bindings,
+  `cbor_codecs` for conversions, `cbor_boost_json` or `cbor_document`
+  for the corresponding DOM adapter. The native engine works without
+  a DOM or a third-party CBOR implementation.
+- **Namespace ownership.** Include `<webcpp/data_formats/cbor.hpp>`
+  for the native API in `webcpp::data_formats::cbor`. Its `views`
+  and `adapters` namespaces remain distinct. Include `parser.hpp`
+  explicitly when a client of `cursor.hpp` also uses the parser.
+  The component macro is `WEBCPP_DATA_FORMATS_CBOR_NO_EXCEPTIONS`.
 - **Bounded storage.** Core processing uses explicit limits, bounded state
   and caller-supplied storage, without recursive descent or hidden heap
   allocation. Descriptors borrow immutable source bytes; callers preserve
@@ -8923,21 +8917,18 @@ reference implementation are recorded in `webcpporg/proposals` at `7f701bec`,
   81 from the CBOR WG RFC 8949 Appendix A directory, 135 from its good/bad
   files and 122 from QCBOR's malformed-input header. Their original bytes,
   upstream commits, licenses and policy differences are retained under
-  `test/external/` and in `research/corpus-manifest.json`. This approved data
+  `test/cbor/external/` and in `test/cbor/corpus-manifest.json`. This approved data
   snapshot is an exception to chapter 10's source-submodule layout, as the
   specification explicitly requires an offline imported corpus. It supplies
   no runtime implementation. `tools/import_corpus.py` alone regenerates its
   derived manifest and C++ corpus; neither is edited manually.
-- **Verification.** The ordinary B2 suite has 18 runtime executables, four
-  standalone fuzz entry compiles, four configuration test declarations and
-  three examples, plus independent header compilation. Tests exercise all
-  binary16 bit patterns, malformed inputs, transport partitions, allocation,
-  limits and exact DOM mappings. Four LibFuzzer surfaces cover readers,
-  semantics, encoder states and DOM bridges. Sanitizer findings make the
-  verification commands fail; the public-command regressions are in
-  `tools/test/cbor_runners_test.py` (superproject). Finite fuzz runs are not
-  exhaustive coverage, and the manifest identifies exactly which upstream
-  cases are imported.
+- **Verification.** Under `libs/data_formats/tools`, use
+  `import_corpus.py --check` for the 338 fixtures, `verify_cbor.py`
+  for native checks and `fuzz_cbor.py` for readers, semantics, encoders,
+  DOM bridges and Wire. The command regressions in
+  `tools/test/cbor_runners_test.py` require sanitizer diagnostics to
+  fail the run even if the child process exits successfully. Keep the
+  Emscripten browser lane active in both Chrome and Firefox.
 
 ## 16. Roadmap
 
@@ -9021,7 +9012,7 @@ What webcpp does not have yet, and the chapters that mention it:
   (`/webcpp/cobalt//core`). Boost.Locale requires exceptions. Boost.Cobalt
   follows the consumer's exception setting with a non-fatal warning when
   disabled (AGENTS.md chapter 1). This is not a guarantee that all of Cobalt
-  works without exceptions: in Boost 1.92, moving a pending task calls
+  works without exceptions: in Boost 1.93, moving a pending task calls
   std::make_exception_ptr, which aborts with libc++ and -fno-exceptions, even
   when the application uses as_result. Eager promises and timer cancellation
   handled as values are covered by tools/test/boost_libraries_test.py.
@@ -10887,7 +10878,7 @@ draft revives a library the owner shelved on 2026-10-12.
   header-only.
   Source: `libraries/json_schema/openspec/changes/genesis/design.md` D4
   (proposals).
-- **`pattern` and `patternProperties` run on Boost.Regex 1.92, header-only,
+- **`pattern` and `patternProperties` run on Boost.Regex 1.93, header-only,
   through webcpp::lexical's ECMA-262 translator behind json_schema's unchanged
   regex policy, with a step budget that turns a runaway search into an error,
   and the appended `errc::unsupported_regex = 21` for a pattern the engine

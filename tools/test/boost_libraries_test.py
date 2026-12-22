@@ -78,7 +78,7 @@ def add_urls(root: Path, jamfile: str = URLS_JAMFILE) -> None:
 
 def fake_sources(directory: Path, version: int, with_url: bool = True) -> Path:
     """Writes in directory a tree of Boost's sources that is only a version.hpp defining version,
-    such as 109100, and, with_url, one source of Boost.URL; returns it."""
+    such as 109200, and, with_url, one source of Boost.URL; returns it."""
     (directory / 'boost').mkdir(parents=True)
     (directory / 'boost/version.hpp').write_text(f'#define BOOST_VERSION {version}\n')
     if with_url:
@@ -125,11 +125,13 @@ def test_without_the_library_a_program_does_not_link(root: Path) -> None:
 def test_missing_sources_are_refused_naming_the_fix(root: Path) -> None:
     harness.without_boost_source(root)
     add_urls(root)
-    result = harness.run_b2(root, 'libs/urls/test')
-    harness.expect(result, False,
-                   "Boost's sources, which a compiled Boost library of /webcpp is built from, "
-                   'were not found: no -sBOOST_SOURCE=<dir> was given',
-                   'install.sh source .local/boost-source')
+    # Boost.JSON 1.93 formats floating-point numbers through the compiled Boost.Charconv.
+    for target in ('libs/urls/test', 'libs/demo/test//parses_json'):
+        result = harness.run_b2(root, target)
+        harness.expect(result, False,
+                       "Boost's sources, which a compiled Boost library of /webcpp is built from, "
+                       'were not found: no -sBOOST_SOURCE=<dir> was given',
+                       'install.sh source .local/boost-source')
     harness.expect(harness.run_b2(root, 'libs/demo/test//pass'), True)
 
 
@@ -144,17 +146,17 @@ def with_sources_of(directory: Path, *libraries: str) -> Path:
 
 def test_sources_of_another_version_are_refused(root: Path) -> None:
     # Each library's alias checks the tree's version, whose sources are otherwise all there.
-    sources = with_sources_of(fake_sources(root / 'old sources', 109100), 'charconv', 'locale')
+    sources = with_sources_of(fake_sources(root / 'old sources', 109200), 'charconv', 'locale')
     add_urls(root)
     harness.add_library(root, 'numbers', CHARCONV_JAMFILE, {'charconv.cpp': CHARCONV_SOURCE})
     add_locales(root)
     for library in ('urls', 'numbers', 'locales'):
         result = harness.run_b2(root, f'-sBOOST_SOURCE={sources}', f'libs/{library}/test')
-        harness.expect(result, False, "holds Boost 1.91.0's sources", 'is 1.92.0')
+        harness.expect(result, False, "holds Boost 1.92.0's sources", 'is 1.93.0')
 
 
 def test_a_tree_without_the_library_s_sources_is_refused(root: Path) -> None:
-    sources = fake_sources(root / 'no url', 109200, with_url=False)
+    sources = fake_sources(root / 'no url', 109300, with_url=False)
     add_urls(root)
     harness.add_library(root, 'numbers', CHARCONV_JAMFILE, {'charconv.cpp': CHARCONV_SOURCE})
     add_locales(root)
@@ -209,8 +211,8 @@ def test_the_command_line_wins(root: Path) -> None:
     # Over .local/boost-source and over user-config.jam's BOOST_SOURCE, which b2 reads after the
     # command line and which would replace its -s value; a missing tree is named as given there.
     harness.without_boost_source(root)
-    fake_sources(root / '.local/boost-source', 109100)
-    poked = fake_sources(root / 'poked sources', 109100)
+    fake_sources(root / '.local/boost-source', 109200)
+    poked = fake_sources(root / 'poked sources', 109200)
     harness.configure(root, harness.user_config(root).read_text()
                       + f'modules.poke : BOOST_SOURCE : "{poked}" ;\n')
     add_urls(root)
@@ -243,9 +245,10 @@ def test_boost_on_the_default_include_path_is_refused_naming_the_fix(root: Path)
     flagged = f'{words} <cxxflags>"-isystem{include.group(1)}" ;'
     harness.configure(root, harness.USING_BOOST.sub('', text.replace(native.group(0), flagged)))
     add_urls(root)
-    harness.expect(harness.run_b2(root, 'libs/urls/test'), False,
-                   "the configured Boost's version is unknown",
-                   'using boost : 1.92 : <include>')
+    for target in ('libs/urls/test', 'libs/demo/test//parses_json'):
+        harness.expect(harness.run_b2(root, target), False,
+                       "the configured Boost's version is unknown",
+                       'using boost : 1.93 : <include>')
     harness.expect(harness.run_b2(root, 'libs/demo/test//pass'), True)
 
 
@@ -393,7 +396,7 @@ CODEPAGES_JAMFILE = ('import webcpp ;\n'
 
 # Shift_JIS, a multibyte charset, which each platform's iconv must know (macOS's libiconv, the
 # tables of wasi-libc's and of Emscripten's musl). converts proves that iconv is there, with
-# ISO-8859-1, which Boost.Locale 1.92 too converts only through iconv (or ICU); this one, that a
+# ISO-8859-1, which Boost.Locale 1.93 too converts only through iconv (or ICU); this one, that a
 # charset beyond Latin-1 converts.
 CODEPAGES_SOURCE = r'''#include <boost/locale.hpp>
 
@@ -603,16 +606,11 @@ webcpp::cobalt::promise<int> exercise(webcpp::asio::io_context& ctx) {
         timer.async_wait(webcpp::cobalt::use_op));
     if (error != webcpp::asio::error::operation_aborted)
         co_return 2;
-#ifdef WEBCPP_TARGET_NATIVE
-    // Native composition cancellation is a separately reproduced upstream limitation.
-    co_return 42;
-#else
     timer.expires_after(std::chrono::hours(1));
     auto pending = wait_composed(timer);
     webcpp::asio::post(ctx, [&pending] { pending.cancel(); });
     auto composed_error = co_await pending;
     co_return composed_error == webcpp::asio::error::operation_aborted ? 42 : 4;
-#endif
 }
 
 int main() {
@@ -635,7 +633,7 @@ def test_cobalt_consumes_shipped_sources_without_external_boost_source(root: Pat
     harness.expect(harness.run_b2(root, '-a', '-j4', target), True)
     assert len(list((root / 'bin').rglob('libnative-core.a'))) == 1
     # An unrelated source-tree option does not replace the shipped Cobalt inventory.
-    for supplied in (root / 'missing source', fake_sources(root / 'old source', 109100)):
+    for supplied in (root / 'missing source', fake_sources(root / 'old source', 109200)):
         result = harness.run_b2(root, '-a', '-n', '-d+2', f'-sBOOST_SOURCE={supplied}', target)
         harness.expect(result, True)
         assert 'src/native/channel.cpp' in result.stdout, result.stdout[-4000:]
@@ -727,7 +725,7 @@ def test_msvc_commands_preserve_native_header_identity(root: Path) -> None:
     libraries = root / 'Boost libraries with spaces'
     libraries.mkdir()
     config = harness.USING_BOOST.sub('', config) + \
-        f'using boost : 1.92 : <include>"{headers}" <library>"{libraries}" ;\n'
+        f'using boost : 1.93 : <include>"{headers}" <library>"{libraries}" ;\n'
     harness.configure(root, config + f'\nusing msvc : 14.5 : "{sys.executable}"'
                       ' : <setup> <rewrite-setup-scripts>off ;\n')
     jamroot = root / 'Jamroot'
@@ -776,6 +774,7 @@ def test_msvc_commands_preserve_native_header_identity(root: Path) -> None:
         words = shlex.split(command)
         assert not any('boost-asio-windows' in word or 'boost-cobalt-common' in word
                        for word in words), command
+        assert '/std:c++23' in words, command
         assert '/external:W0' in words, command
         assert '/external:anglebrackets' not in words, command
 

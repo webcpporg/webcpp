@@ -17,7 +17,7 @@
 #
 # Every job checks out webcpporg/webcpp with its submodules, then, for a library, the library's
 # commit into libs/<library> in place of its submodule; it runs from the superproject's root,
-# with the b2 and the Boost 1.92.0 of tools/ci/actions/boost. Jobs:
+# with the b2 and the Boost 1.93.0 of tools/ci/actions/boost. Jobs:
 #
 #   plan        runs b2 declared-targets and writes the matrix of lanes (tools/ci/matrix.py):
 #               a lane per compiler for each target the library declares. The CI never lists a
@@ -709,7 +709,7 @@ jobs:
 
       - uses: ./tools/ci/actions/emsdk
 
-      # CBOR's command regressions execute native LibFuzzer, ASan and UBSan.
+      # The Data Formats CBOR command regressions execute native LibFuzzer, ASan and UBSan.
       - name: Install native sanitizer runtimes
         run: |
           bash tools/ci/apt-install.sh libclang-rt-18-dev

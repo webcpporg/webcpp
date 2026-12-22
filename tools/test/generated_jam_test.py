@@ -196,7 +196,7 @@ def test_no_target_of_it_checks_boost(root: Path) -> None:
             for target in (CHECK, LANE, UPDATE):
                 result = harness.run_b2(root, '-a', target, env_extra=env_extra)
                 harness.expect(result, True)
-                assert 'Boost 1.92 or newer' not in result.stdout, (
+                assert 'Boost 1.93 or newer' not in result.stdout, (
                     jamfile, target, result.stdout[-4000:])
     assert (test / 'generated/words.txt').read_text() == WORDS
 
@@ -217,11 +217,11 @@ def test_a_lane_of_programs_still_checks_boost(root: Path) -> None:
                                       f'webcpp.lane programs : program{targets} ;\n')
         harness.configure(root, text)
         result = harness.run_b2(root, '-a', f'{LIBRARY}/test//programs')
-        harness.expect(result, True, 'Boost 1.92 or newer', '**passed**')
+        harness.expect(result, True, 'Boost 1.93 or newer', '**passed**')
         harness.configure(root, harness.without_boost())
         result = harness.run_b2(root, '-a', f'{LIBRARY}/test//programs',
                                 env_extra={'BOOST_ROOT': None})
-        harness.expect(result, False, 'Boost 1.92 or newer was not found')
+        harness.expect(result, False, 'Boost 1.93 or newer was not found')
 
 
 def test_a_wrong_declaration_is_refused(root: Path) -> None:

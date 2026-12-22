@@ -30,11 +30,11 @@ INSTALLED_LONG_AGO = 1_600_000_000
 
 def using_boost(prefix):
     """The user-config line that configures the Boost installed in prefix."""
-    return f'using boost : 1.92 : <include>"{prefix}/include" <library>"{prefix}/lib" ;\n'
+    return f'using boost : 1.93 : <include>"{prefix}/include" <library>"{prefix}/lib" ;\n'
 
 
 def fake_boost(prefix, version):
-    """Writes in prefix a Boost that is only a version.hpp defining version, such as 108000.
+    """Writes in prefix a Boost that is only a version.hpp defining version, such as 109200.
 
     The header is dated 2020, as an installed package's headers keep their own dates: older
     than anything a build wrote. Returns the user-config line that configures it.
@@ -53,8 +53,8 @@ def fake_boost(prefix, version):
 
 
 def old_boost(root):
-    """Writes a fake Boost 1.80, and returns the user-config line that configures it."""
-    return fake_boost(root / 'old boost', 108000)
+    """Writes a fake Boost 1.92, and returns the user-config line that configures it."""
+    return fake_boost(root / 'old boost', 109200)
 
 
 def search_list(output):
@@ -73,14 +73,31 @@ def test_boost_found_and_fixture_builds(root):
         result.stdout[-4000:])
 
 
+def test_boost_source_tree_as_headers(root):
+    # A Boost archive exports a generated /boost//headers target. A Unix
+    # link cannot consume that non-file target. Only its includes are needed.
+    tree = root / 'boost source'
+    fake_boost(tree, 109300)
+    headers = tree / 'include'
+    (headers / 'Jamroot').write_text('EXIT "unexpected Boost project load" : 1 ;\n')
+    harness.add_library(root, 'archive', 'import testing ;\nrun uses_boost.cpp ;\n',
+                        {'uses_boost.cpp': '#include <boost/version.hpp>\n'
+                                           'int main() { return BOOST_VERSION != 109300; }\n'})
+    for config, env in (('', {'BOOST_ROOT': str(headers)}),
+                        (f'using boost : 1.93 : <root>"{headers}" ;\n', {'BOOST_ROOT': None})):
+        harness.configure(root, harness.without_boost() + config)
+        result = harness.run_b2(root, '-a', 'libs/archive/test', env_extra=env)
+        harness.expect(result, True, '**passed**', 'Boost 1.93 or newer')
+
+
 def test_no_boost_configured_names_the_fix(root):
     # No `using boost`, then one that names no location: either leaves Boost to the
     # compiler's default include path, where it is not.
-    for config in (harness.without_boost(), harness.without_boost() + 'using boost : 1.92 ;\n'):
+    for config in (harness.without_boost(), harness.without_boost() + 'using boost : 1.93 ;\n'):
         harness.configure(root, config)
         result = harness.run_b2(root, 'libs/demo/test', env_extra={'BOOST_ROOT': None})
-        harness.expect(result, False, 'Boost 1.92 or newer was not found',
-                       'no `using boost` names its location', 'using boost : 1.92 : <include>')
+        harness.expect(result, False, 'Boost 1.93 or newer was not found',
+                       'no `using boost` names its location', 'using boost : 1.93 : <include>')
         # The build stops at the configuration check, before a wall of missing-header errors.
         assert 'lightweight_test.hpp' not in result.stdout, result.stdout[-4000:]
 
@@ -88,8 +105,8 @@ def test_no_boost_configured_names_the_fix(root):
 def test_old_boost_is_refused(root):
     harness.configure(root, harness.without_boost() + old_boost(root))
     result = harness.run_b2(root, 'libs/demo/test')
-    harness.expect(result, False, 'Boost 1.92 or newer is required', 'Boost 1.80.0 was found in',
-                   'using boost : 1.92 : <include>')
+    harness.expect(result, False, 'Boost 1.93 or newer is required', 'Boost 1.92.0 was found in',
+                   'using boost : 1.93 : <include>')
     assert 'lightweight_test.hpp' not in result.stdout, result.stdout[-4000:]
 
 
@@ -98,20 +115,20 @@ def test_a_changed_boost_is_checked_again(root):
     # Boost, even one older than that object, must reuse neither.
     harness.expect(harness.run_b2(root, 'libs/demo/test'), True, '**passed**')
     harness.configure(root, harness.without_boost() + old_boost(root))
-    harness.expect(harness.run_b2(root, 'libs/demo/test'), False, 'Boost 1.80.0 was found in')
+    harness.expect(harness.run_b2(root, 'libs/demo/test'), False, 'Boost 1.92.0 was found in')
 
 
 def test_a_boost_changed_in_place_is_checked_again(root):
     # Homebrew points opt/boost at another keg: the same directory holds another version.
     keg = root / 'opt boost'
+    fake_boost(root / 'boost 1.93', 109300)
     fake_boost(root / 'boost 1.92', 109200)
-    fake_boost(root / 'boost 1.80', 108000)
-    keg.symlink_to(root / 'boost 1.92')
+    keg.symlink_to(root / 'boost 1.93')
     harness.configure(root, harness.without_boost() + using_boost(keg))
     harness.expect(harness.run_b2(root, 'libs/demo'), True)
     keg.unlink()
-    keg.symlink_to(root / 'boost 1.80')
-    harness.expect(harness.run_b2(root, 'libs/demo'), False, 'Boost 1.80.0 was found in')
+    keg.symlink_to(root / 'boost 1.92')
+    harness.expect(harness.run_b2(root, 'libs/demo'), False, 'Boost 1.92.0 was found in')
 
 
 def test_an_unreadable_version_is_refused(root):
@@ -119,7 +136,7 @@ def test_an_unreadable_version_is_refused(root):
     # read stops the build, even one that compiles: a version changed in place would reuse the
     # answer. The Jamroot reads `#define BOOST_VERSION <number>`, as every Boost writes it.
     boost = root / 'boost unread'
-    harness.configure(root, harness.without_boost() + fake_boost(boost, 109200))
+    harness.configure(root, harness.without_boost() + fake_boost(boost, 109300))
     header = boost / 'include/boost/version.hpp'
     header.write_text(header.read_text().replace('#define BOOST_VERSION ',
                                                  '#  define BOOST_VERSION '))
@@ -134,7 +151,7 @@ def test_boost_warnings_are_not_ours(root):
     # build treats Boost's headers as system ones, so -Werror does not fail on them. Only
     # Boost's: a header whose include path merely starts with "boost" still warns.
     boost = root / 'boost that warns'
-    harness.configure(root, harness.without_boost() + fake_boost(boost, 109200))
+    harness.configure(root, harness.without_boost() + fake_boost(boost, 109300))
     warns = 'inline int warns(int unused) { return 0; }\n'
     (boost / 'include/boost/warns.hpp').write_text(warns)
     harness.add_library(root, 'warns',
@@ -155,7 +172,7 @@ def test_configured_boost_is_searched_first(root):
     # one; Apple clang, for one, searches /usr/local/include before any -isystem directory.
     # So the configured directory comes first among those searched for #include <...>.
     boost = root / 'configured boost'
-    harness.configure(root, harness.without_boost() + fake_boost(boost, 109200))
+    harness.configure(root, harness.without_boost() + fake_boost(boost, 109300))
     harness.add_library(root, 'order',
                         'import testing ;\ncompile uses_boost.cpp : <cxxflags>-v ;\n',
                         {'uses_boost.cpp': '#include <boost/version.hpp>\n'})
@@ -212,7 +229,7 @@ def test_a_gcc_other_than_15_is_not_probed(root):
     # The probe guards GCC 15 alone: another GCC goes on to Boost's check, which the fake fails.
     fake_gcc(root, '14.2.0')
     result = harness.run_b2(root, 'toolset=gcc-15', 'libs/demo/test')
-    harness.expect(result, False, 'Boost 1.92.0 was found in')
+    harness.expect(result, False, 'Boost 1.93.0 was found in')
     assert 'PR121643' not in result.stdout, result.stdout[-4000:]
 
 
@@ -293,6 +310,7 @@ def test_third_party_refuses_a_name_it_does_not_have(root):
 
 CASES = [
     test_boost_found_and_fixture_builds,
+    test_boost_source_tree_as_headers,
     test_no_boost_configured_names_the_fix,
     test_old_boost_is_refused,
     test_a_changed_boost_is_checked_again,

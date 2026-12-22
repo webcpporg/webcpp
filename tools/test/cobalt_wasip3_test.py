@@ -54,11 +54,11 @@ def test_modified_maintainer_input_is_refused(root: Path) -> None:
     endpoint.write_text(endpoint.read_text() + '\n// Different upstream input.\n')
     result = subprocess.run(
         [sys.executable, str(harness.ROOT / 'libs/cobalt/upstream/sync.py'),
-         '--boost-include', str(harness.released_cobalt_headers(root / 'released Boost')),
+         '--boost-include', str(harness.boost_include()),
          '--boost-source', str(source), '--check'],
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
     harness.expect(result, False,
-                   'upstream file differs from pinned Cobalt 1.92: libs/cobalt/src/io/endpoint.cpp')
+                   'upstream file differs from pinned Cobalt 1.93: libs/cobalt/src/io/endpoint.cpp')
 
 
 CASES = [test_archive_and_consumer_share_shipped_headers, test_modified_maintainer_input_is_refused]

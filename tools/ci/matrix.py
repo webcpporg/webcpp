@@ -183,7 +183,7 @@ EXTERNAL_VARIABLES: tuple[str, ...] = ()
 # The own lanes whose driver meets a browser, (library, lane), which the CI's chrome action gives
 # its pinned chrome-headless-shell, as CHROME: trystero's interop, natively and on emscripten, and
 # document's js, whose examples Playwright runs in Chrome, crypto's browser, whose oracle,
-# audio worklet and throughput pages Playwright opens, cbor's browser comparison, and the browser
+# audio worklet and throughput pages Playwright opens, Data Formats' CBOR checks, and the browser
 # and chat applications whose fixture connects Chrome to native or WASI servers.
 CHROME_LANES = {('asio', 'browser'), ('asio', 'browser-workers'),
                 ('asio', 'browser-worker-exceptions'), ('asio', 'browser-concurrency-hint'),
@@ -191,15 +191,15 @@ CHROME_LANES = {('asio', 'browser'), ('asio', 'browser-workers'),
                 ('beast', 'applications-chat'),
                 ('cobalt', 'browser-workers'), ('cobalt', 'browser-runtime-probes'),
                 ('cobalt', 'browser-pages'), ('cobalt', 'browser-worker-pages'),
-                ('cobalt', 'browser-network-counterparts'), ('cbor', 'browser'),
+                ('cobalt', 'browser-network-counterparts'), ('data_formats', 'browser'),
                 ('crypto', 'browser'),
                 ('document', 'js'), ('trystero', 'interop'),
                 ('webrtc', 'browser'), ('webrtc', 'interop')}
 
 # The own lanes whose driver opens its pages in Firefox too, (library, lane), which the CI's
-# firefox action gives the Firefox build their Playwright pins, as FIREFOX. The crypto and CBOR
+# firefox action gives the Firefox build their Playwright pins, as FIREFOX. The crypto and Data Formats
 # browser lanes run their checks and measurements in both engines.
-FIREFOX_LANES = {('cbor', 'browser'), ('crypto', 'browser')}
+FIREFOX_LANES = {('data_formats', 'browser'), ('crypto', 'browser')}
 
 # The packages an own lane needs from the runner's apt, by (library, lane, target): an own lane
 # runs on its runner, never in the container, so they come with its entry ("apt"), which the
@@ -464,6 +464,13 @@ def plan(pairs: list[tuple[str, str]], library: str | None) -> list[Lane]:
         if libraries:
             projects = tuple(f'libs/{name}/{part}' for name in libraries
                              for part in ('test', 'example'))
+            # The cross-format suite uses both libraries. Keep Wire independently buildable
+            # before the second export and run this suite once when either changes.
+            suite = 'libs/wire/test/conformance'
+            if (('wire' in libraries or 'data_formats' in libraries)
+                    and (ROOT / suite / 'Jamfile').is_file()
+                    and (ROOT / 'libs/data_formats/build.jam').is_file()):
+                projects += (suite,)
             external = any(needs_external(name) for name in libraries)
             lanes.append(replace(lane, projects=projects, external=external))
     if library is None and SITE_JAMFILE.is_file():

@@ -265,7 +265,7 @@ def compile_line(result: subprocess.CompletedProcess, source: str) -> str:
 
 
 def test_a_link_is_optimized_as_its_compile(root):
-    # b2 5.5.3's emscripten toolset compiles at the level <optimization> names and links with
+    # b2 5.6.2's emscripten toolset compiles at the level <optimization> names and links with
     # none, which em++ takes for -O0: a release program, compiled with -O3, was linked without
     # optimization, so binaryen never optimized it, and Asyncify instrumented it unoptimized. The
     # Jamroot gives the link its compile's level, for every value of <optimization>, before a
