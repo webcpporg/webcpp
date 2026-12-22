@@ -398,6 +398,27 @@ def test_mrdocs_is_found_or_named(root):
                    '-sMRDOCS=/nowhere/mrdocs', 'is not a file')
 
 
+def test_reference_selects_mrdocs_by_target(root):
+    prepare(root)
+    add_browser_demo(root)
+    native = 'libs/demo/doc//reference'
+    browser = 'libs/browser_demo/doc//reference'
+    # A native reference never needs the Emscripten tool, and vice versa.
+    missing = '-sMRDOCS_EMSCRIPTEN=/nowhere/mrdocs'
+    harness.expect(harness.run_b2(root, missing, native), True)
+    harness.expect(harness.run_b2(root, missing, browser), False, missing, 'is not a file')
+    tool = root / 'browser generator'
+    tool.symlink_to(harness.mrdocs_root() / 'bin/mrdocs')
+    selected = f'-sMRDOCS_EMSCRIPTEN={tool}'
+    harness.expect(harness.run_b2(root, '-sMRDOCS=/nowhere/mrdocs', selected, browser), True)
+    # A failed generator must fail the build even when the default one would succeed.
+    tool.unlink()
+    tool.write_text('#!/bin/sh\nexit 43\n')
+    tool.chmod(0o755)
+    harness.expect(harness.run_b2(root, '-a', selected, browser), False,
+                   'MrDocs failed with status 43')
+
+
 def test_clang_is_given(root):
     prepare(root)
     clang = shutil.which('clang++')
@@ -1194,6 +1215,7 @@ CASES = [
     test_reference_needs_its_page,
     test_doc_builds_at_once_share_the_packages,
     test_mrdocs_is_found_or_named,
+    test_reference_selects_mrdocs_by_target,
     test_clang_is_given,
     test_library_settings_only_present_the_reference,
     test_doc_check_and_rendered_check_run,

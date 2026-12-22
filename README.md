@@ -258,6 +258,12 @@ says. The Node packages are installed by `npm ci` on first use, once per
 `package-lock.json`, under `tools/doc/.node-modules/`, and linked at
 `tools/doc/node_modules`, so that doc builds at once share them.
 
+For references that parse headers for Emscripten, use
+`-sMRDOCS_EMSCRIPTEN=<path>` to select a separate executable. CI builds
+[MrDocs with a correction for repeated template deduction](tools/ci/mrdocs-emscripten/README.md)
+for those references. Native references keep the official distribution.
+A missing or failing executable stops the build.
+
 The build is strict: a public symbol without a Doc Comment, a template
 parameter without `@tparam`, a `detail` symbol without a brief, and a Doc
 Comment's `@see "<title>"` that names no section of its library's page each

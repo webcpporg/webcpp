@@ -85,7 +85,8 @@
 #   library's own git tracks, such as the dependencies its build.jam declares.
 #
 # MrDocs is -sMRDOCS=<path>, else .local/mrdocs/bin/mrdocs, else mrdocs on
-# PATH; clang++, which reads the headers for doc_comments.py, is
+# PATH. For an Emscripten reference, -sMRDOCS_EMSCRIPTEN=<path> overrides
+# that selection. clang++, which reads the headers for doc_comments.py, is
 # -sCLANG=<path>, else clang++ on PATH; a path given may hold a space. When
 # one is not there, the build stops, naming it and where it was looked for.
 # Node runs Asciidoctor.js, which tools/node/install.py installs with npm ci
@@ -391,8 +392,16 @@ local rule given ( variable )
 }
 
 # MrDocs: -sMRDOCS=<path>, else .local/mrdocs/bin/mrdocs, else on PATH.
-local rule mrdocs ( )
+local rule mrdocs ( emsdk ? )
 {
+    if $(emsdk)
+    {
+        local browser-tool = [ given MRDOCS_EMSCRIPTEN ] ;
+        if $(browser-tool)
+        {
+            return $(browser-tool) ;
+        }
+    }
     local tool = [ given MRDOCS ] ;
     local installed = [ path.native $(.root)/.local/mrdocs/bin/mrdocs ] ;
     if ! $(tool) && [ CHECK_IF_FILE $(installed) ]
@@ -428,7 +437,8 @@ local rule clang ( )
 
 rule write-reference ( targets * : sources * : properties * )
 {
-    MRDOCS on $(targets) = [ mrdocs ] ;
+    local emsdk = [ feature.get-values <webcpp-emsdk> : $(properties) ] ;
+    MRDOCS on $(targets) = [ mrdocs $(emsdk) ] ;
     CLANG on $(targets) = [ clang ] ;
     PYTHON on $(targets) = $(.python) ;
     SCRIPT on $(targets) = [ path.native $(.here)/reference.py ] ;
@@ -436,7 +446,7 @@ rule write-reference ( targets * : sources * : properties * )
     LIBRARY on $(targets) = [ feature.get-values <webcpp-doc-page> : $(properties) ] ;
     STD on $(targets) = [ feature.get-values <cxxstd> : $(properties) ] ;
     INCLUDES on $(targets) = [ feature.get-values <include> : $(properties) ] ;
-    EMSDK on $(targets) = [ feature.get-values <webcpp-emsdk> : $(properties) ] ;
+    EMSDK on $(targets) = $(emsdk) ;
     DEFINES on $(targets) = [ feature.get-values <define> : $(properties) ] ;
 }
 

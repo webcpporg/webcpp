@@ -548,6 +548,14 @@ jobs:
           if [ "$EXTERNAL" = true ]; then
             request=(webcpp-require-external=on "${request[@]}")
           fi
+          # The upstream observer changes deduction guides while parsing Emscripten's libc++.
+          # Only jobs that need an Emscripten reference build the corrected tool. Each reference
+          # selects its generator in B2 before the first invocation.
+          if [ -z "$LIBRARY" ] || grep -Fq '/webcpp//emscripten-reference' "libs/$LIBRARY/doc/Jamfile"; then
+            generator="$RUNNER_TEMP/mrdocs-emscripten"
+            bash tools/ci/mrdocs-emscripten/build.sh "$generator"
+            request=("-sMRDOCS_EMSCRIPTEN=$generator/bin/mrdocs" "${request[@]}")
+          fi
           env -u CPATH -u CPLUS_INCLUDE_PATH -u C_INCLUDE_PATH \
             b2 --user-config=.local/user-config.jam -a -sCLANG=/usr/bin/clang++-18 \
             toolset=clang-18 "${request[@]}"

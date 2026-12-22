@@ -82,6 +82,7 @@ None.
 [#webcpp-0-1-0-tools-and-build]
 == Tools and build
 
+* Added `-sMRDOCS_EMSCRIPTEN` to select a separate generator for Emscripten API references.
 * *Breaking change:* Changed every library to require {cpp}23 and Boost 1.93 or newer. Cobalt requires the matching 1.93.0 release.
 * Changed Boost.JSON builds to link Boost.Charconv from the matching Boost sources.
 * Removed the `msvc-14.3` lane; MSVC 14.5 remains and compiles with `/std:c++23`.
