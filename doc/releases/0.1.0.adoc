@@ -7,6 +7,9 @@
 [#webcpp-0-1-0]
 = webcpp 0.1.0
 
+In preparation: no tag names this version yet, and its libraries' entries
+are their changelogs' "Unreleased" sections.
+
 [#webcpp-0-1-0-new-libraries]
 == New Libraries
 
@@ -381,5 +384,4 @@ to refuse a function's default outside hash2, xkcp, blake3 and sodium.
 [#webcpp-0-1-0-compilers-tested]
 == Compilers tested
 
-* GCC 15
-* Emscripten 6.0.11 (node)
+None.
