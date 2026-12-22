@@ -196,9 +196,8 @@ CHROME_LANES = {('asio', 'browser'), ('asio', 'browser-workers'),
                 ('document', 'js'), ('trystero', 'interop'),
                 ('webrtc', 'browser'), ('webrtc', 'interop')}
 
-# The own lanes whose driver opens its pages in Firefox too, (library, lane), which the CI's
-# firefox action gives the Firefox build their Playwright pins, as FIREFOX. The crypto and Data Formats
-# browser lanes run their checks and measurements in both engines.
+# Each of these (library, lane) pairs also opens its pages in Firefox.
+# The firefox action sets FIREFOX to the build each lane's Playwright pins.
 FIREFOX_LANES = {('data_formats', 'browser'), ('crypto', 'browser')}
 
 # The packages an own lane needs from the runner's apt, by (library, lane, target): an own lane
