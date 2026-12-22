@@ -23,7 +23,7 @@ f7161ef446665b405d0f272d6a57dbec59a15ef1c69b7773f61355cf5cca11e6  sources.tsv
 bb4934ad9c4d0c7f726e30ff5fce9e445ab05176717e4144cc37292b03d303f8  ubuntu.tsv
 dacd81d24d47a676df6a741384fbe972564630403fd9a67f09c6b6ff790af39d  llvm-23.1.8.tsv
 80e77cfd1e1e291389e535c168f74f1ecf481b63e981fb254a04f43d2f740f55  observer.cmake
-d5601497fd151e50a2132a9d285e8ec144d6d44adcedc49f2128c8a9437a67cd  launch.sh
+ce80dfe21f20b45e0aaae9bf9b320afdbff0d9c46a472d16010659e7a31cc5a3  launch.sh
 PINS
 
 # Keep every build product outside the checkout. Only the final installation

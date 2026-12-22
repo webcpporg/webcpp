@@ -57,7 +57,8 @@ paths as the Linux study. Both 120-command inventories and the generated
 observer must match the reviewed digests. Only the corrected tool is
 compiled. The script records its SHA-256 and verifies both runtime
 libraries and the inventory of 2,243 support files. The
-[launcher](launch.sh) sets the library path for its process tree only.
+[launcher](launch.sh) sets the library path and a 32 MiB stack limit only for
+its process tree. The host and the build container use the same limit.
 
 The [checks](verify.py) exercise single and repeated deduction on native
 and freestanding Emscripten targets. Both targets must reject a real

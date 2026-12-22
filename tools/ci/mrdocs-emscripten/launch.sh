@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Copyright (c) 2026 WebCpp.org
 #
 # Distributed under the Boost Software License, Version 1.0. (See
@@ -19,4 +19,6 @@ for required in "$lib/libLLVM.so.23.1" "$lib/libz3.so.4" "$bin/mrdocs.bin"; do
         exit 2
     fi
 done
+# Use the same 32 MiB stack as the Linux reference checks, including on the host.
+ulimit -S -s 32768
 LD_LIBRARY_PATH="$lib" exec "$bin/mrdocs.bin" "$@"
