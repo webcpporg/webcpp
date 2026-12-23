@@ -262,7 +262,8 @@ def test_mrdocs_for_linked_pages(root):
     assert selected('') == 'true'
     assert selected('browser_demo') == 'true'
     assert selected('demo') == 'false'
-    (other / 'Jamfile').write_text('webcpp.reference other ; # <library>/webcpp//emscripten-reference\n')
+    (other / 'Jamfile').write_text(
+        'webcpp.reference other ; # <library>/webcpp//emscripten-reference\n')
     (other / 'other.adoc').write_text('link:{webcpp-libs}/demo/{webcpp-page}#quick-start[demo]\n')
     link = 'link:{webcpp-libs}/browser_demo/{webcpp-page}#browser_demo-hello[browser_demo]'
     with (native / 'doc/demo.adoc').open('a') as page:
