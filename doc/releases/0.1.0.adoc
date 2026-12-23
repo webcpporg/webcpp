@@ -7,9 +7,6 @@
 [#webcpp-0-1-0]
 = webcpp 0.1.0
 
-In preparation: no tag names this version yet, and its libraries' entries
-are their changelogs' "Unreleased" sections.
-
 [#webcpp-0-1-0-new-libraries]
 == New Libraries
 
@@ -386,4 +383,12 @@ to refuse a function's default outside hash2, xkcp, blake3 and sodium.
 [#webcpp-0-1-0-compilers-tested]
 == Compilers tested
 
-None.
+* GCC 14 (container, no network)
+* GCC 15
+* Clang 18 (libstdc{plus}{plus}, container, no network)
+* Clang 22 (libstdc{plus}{plus})
+* Apple Clang (macOS 26)
+* MSVC 14.5 (Visual Studio 2026)
+* Emscripten 6.0.11 (node)
+* wasm32-wasip2 (wasi-sdk 34, wasmtime 50.0.1)
+* wasm32-wasip3 (wasi-sdk 34, wasmtime 50.0.1)
