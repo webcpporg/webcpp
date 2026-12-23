@@ -572,7 +572,7 @@ def test_whats_new_skeleton(directory: Path) -> None:
     assert '- **alpha**: alpha, a library, from R.\n' in text, text
     assert '- Added `b2 dist`, which packages a release, for C++20.\n' in text, text
     assert '<!-- At most five highlights' in text and '{' not in text and 'link:' not in text
-    assert 'https://webcpporg.github.io/webcpp/#webcpp-0-1-0' in text
+    assert 'https://webcpp.org/docs/#webcpp-0-1-0' in text
     try:
         run_whats_new(tree.root, V010)
     except release.Failure as failure:
@@ -593,6 +593,7 @@ def test_whats_new_lists_updated_libraries(directory: Path) -> None:
                      scratch.notes_text('0.2.0', updated=(('alpha', 'unreleased'),)))
     run_whats_new(tree.root, V020)
     text = (tree.root / 'doc/releases/0.2.0.whats-new.md').read_text(encoding='utf-8')
+    assert 'https://webcpp.org/docs/#webcpp-0-2-0' in text
     assert ('- **alpha**: **Breaking change:** removed `x`; use `y`. Fixed a crash '
             '([#3](https://github.com/webcpporg/alpha/issues/3)). Added `z`.\n') in text, text
     assert 'Updated the page' not in text

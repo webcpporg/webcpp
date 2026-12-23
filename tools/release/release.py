@@ -520,7 +520,7 @@ HTML = re.compile(r'<[A-Za-z/!?]|-->')
 
 def whats_new_closing(version: Version) -> str:
     """The paragraph that ends the version's What's new."""
-    return (f'Release notes: https://webcpporg.github.io/webcpp/#webcpp-{version.anchor}. '
+    return (f'Release notes: https://webcpp.org/docs/#webcpp-{version.anchor}. '
             f'Checksum:\n`webcpp-{version.name}.tar.gz.txt`.')
 
 

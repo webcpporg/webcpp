@@ -82,6 +82,7 @@ None.
 * Fixed source archives rejecting the XKCP build dependency and the Crypto and Hash text indexes.
 * Added `-sMRDOCS_EMSCRIPTEN` to select a separate generator for Emscripten API references.
 * *Breaking change:* Changed every library to require {cpp}23 and Boost 1.93 or newer. Cobalt requires the matching 1.93.0 release.
+* Fixed release announcements linking to the home page instead of the release notes.
 * Changed Boost.JSON builds to link Boost.Charconv from the matching Boost sources.
 * Removed the `msvc-14.3` lane; MSVC 14.5 remains and compiles with `/std:c++23`.
 * Changed the Apple Clang lane to the `macos-26` runner, Apple Clang 21 of Xcode 26.6: Apple Clang 17 of `macos-15` has no `std::ranges::iota`.
