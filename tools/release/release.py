@@ -54,7 +54,8 @@ dist writes webcpp-<a.b.c>.tar.gz into the directory --out names, and webcpp-<a.
 sha256sum line: the files the superproject's HEAD records and those each library's HEAD records,
 and the pinned source submodules site and third_party/libs/<name>, with their upstream licences,
 read from git's objects and never from the working tree, and the pages the doc build writes,
-doc/html/index.html for the index and for each library, all under webcpp-<a.b.c>/, no path with a
+doc/html/index.html for the index and for each library, plus the installed Crypto and Hash
+text indexes. All files are under webcpp-<a.b.c>/, with no path containing a
 part that starts with a dot. It refuses, naming each fault, a change HEAD does not record (named
 alone, as check names it), a version other than version.hpp's, a library that is no checkout of its
 own, not checked out, no submodule at HEAD or at another commit than HEAD records, a source
@@ -809,9 +810,9 @@ def hidden(path: str) -> bool:
 
 
 def pages(current: list[str]) -> list[str]:
-    """The pages the documentation's build writes, each the one file its doc/html holds
-    (tools/doc/doc.jam's install html): the index's, and each library's."""
-    return ['doc/html/index.html'] + [f'libs/{name}/doc/html/index.html' for name in current]
+    """The guide and library pages, including the text indexes installed by Crypto and Hash."""
+    return (['doc/html/index.html'] + [f'libs/{name}/doc/html/index.html' for name in current] +
+            [f'libs/{name}/doc/html/llms.txt' for name in current if name in ('crypto', 'hash')])
 
 
 def repositories(root: Path, names: list[str]) -> list[tuple[str, Path]]:
@@ -898,21 +899,17 @@ def link_refusal(path: str, target: bytes) -> str | None:
     return None
 
 
-def omitted_openssl_submodules(root: Path, sources: dict[str, str]) -> dict[str, str]:
-    """Unused gitlinks reviewed for exactly the recorded OpenSSL source pin."""
-    return nested_source_policy(root, sources, 'openssl', 'omitted_submodules')
-
-
 def repository_refusals(root: Path, names: list[str]) -> list[str]:
-    """What the superproject's tree and those of the libraries names hold that the archive cannot:
-    an unsupported root or nested submodule; a link that link_refusal refuses. The unused nested
-    dependencies of nativejson-benchmark and those reviewed for OpenSSL's exact source pin are
-    intentionally omitted (CODING-GUIDELINES.md chapter 10)."""
+    """Refuse unsupported gitlinks and invalid links in the source archive.
+
+    WebCPP builds the selected XKCP sources directly. It needs no upstream build system.
+    Omit that gitlink and the unused transport dependencies only at their reviewed pins.
+    """
     refusals = []
     sources = source_submodules(root)
-    openssl_omissions = omitted_openssl_submodules(root, sources)
-    transport_omissions = nested_source_policy(
-        root, sources, 'libdatachannel', 'omitted_submodules')
+    omissions = {f'third_party/libs/{library}/': nested_source_policy(
+        root, sources, library, 'omitted_submodules')
+        for library in ('libdatachannel', 'openssl', 'xkcp')}
     for base, directory in repositories(root, names):
         files, submodules = blobs(directory)
         for path in submodules:
@@ -923,11 +920,7 @@ def repository_refusals(root: Path, names: list[str]) -> list[str]:
                 continue
             if sources.get(base + path) == submodules[path]:
                 continue
-            if base == 'third_party/libs/libdatachannel/' and \
-                    transport_omissions.get(path) == submodules[path]:
-                continue
-            if base == 'third_party/libs/openssl/' and \
-                    openssl_omissions.get(path) == submodules[path]:
+            if omissions.get(base, {}).get(path) == submodules[path]:
                 continue
             owner = base.rstrip('/') or 'the superproject outside libs/'
             refusals.append(f'{base}{path} is a submodule of {owner}, which dist does not archive')
@@ -942,17 +935,24 @@ def repository_refusals(root: Path, names: list[str]) -> list[str]:
 
 
 def page_refusals(root: Path, current: list[str]) -> list[str]:
-    """Each page not built, and each other file under a doc/html, which no build writes there and
-    which a releaser's tree may hold where another's does not."""
+    """Check each installed file and refuse other outputs, even beside an expected index."""
     refusals = []
-    for page in pages(current):
-        if not (root / page).is_file():
+    expected = set(pages(current))
+    for page in sorted(expected):
+        file = root / page
+        if file.is_symlink() or file.parent.is_symlink() or not file.is_file():
             refusals.append(f'{page} is not built: b2 dist builds every page first')
-        built = (root / page).parent
+        elif file.name == 'llms.txt':
+            source = (file.parent.parent / file.name).relative_to(root).as_posix()
+            if read_bytes(root, page) != read_bytes(root, source):
+                refusals.append(f'{page} differs from {source}: rebuild the documentation')
+    for built in sorted({(root / page).parent for page in expected}):
+        if built.is_symlink():
+            continue
         strays = sorted(file.relative_to(root).as_posix() for file in built.rglob('*')
                         if not file.is_dir() or file.is_symlink())
         refusals += [f'{path} is no page the doc build writes: remove it' for path in strays
-                     if path != page]
+                     if path not in expected]
     return refusals
 
 

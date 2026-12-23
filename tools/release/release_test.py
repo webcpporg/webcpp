@@ -1309,6 +1309,73 @@ def test_dist_refuses_nested_source_submodules(directory: Path) -> None:
             in output, output
 
 
+def test_dist_checks_xkcp_build_dependency(directory: Path) -> None:
+    tree = scratch.make_tree(directory)
+    project = 'third_party/libs/xkcp'
+    checkout = source_submodule(tree, project)
+    nested = 'support/XKCBuild'
+    build = scratch.git(checkout, 'rev-parse', 'HEAD').strip()
+    scratch.git(checkout, 'update-index', '--add', '--cacheinfo', f'160000,{build},{nested}')
+    scratch.git(checkout, 'commit', '-q', '-m', 'The upstream build system')
+    scratch.git(tree.root, 'add', project)
+    revision = scratch.git(checkout, 'rev-parse', 'HEAD').strip()
+
+    def pin(parent: str, path: str, child: str) -> None:
+        policy = {'commit': parent, 'omitted_submodules': {path: child}}
+        tree.commit_file('tools/xkcp/pin.json', json.dumps(policy))
+
+    for number, change in enumerate(((build, nested, build), (revision, 'other', build),
+                                     (revision, nested, revision))):
+        pin(*change)
+        refused = directory / f'refused-{number}'
+        result = dist_cli(tree.root, refused)
+        assert result.returncode == 1 and not refused.exists(), result
+        assert f'{project}/{nested} is a submodule' in result.stderr + result.stdout, result
+
+    pin(revision, nested, build)
+    out = directory / 'out'
+    result = dist_cli(tree.root, out)
+    assert result.returncode == 0, result.stdout + result.stderr
+    with tarfile.open(out / 'webcpp-0.1.0.tar.gz') as archive:
+        prefix = f'webcpp-0.1.0/{project}/'
+        assert member_bytes(archive, archive.getmember(prefix + 'LICENSE')) == \
+            b'Upstream licence\n'
+        assert member_bytes(archive, archive.getmember(prefix + 'data/source.txt')) == \
+            b'third_party/libs/xkcp: pinned source\n'
+        assert not any(path.startswith(prefix + nested) for path in archive.getnames())
+
+
+def test_dist_checks_installed_text_indexes(directory: Path) -> None:
+    tree = scratch.make_tree(directory)
+    for name in ('crypto', 'hash'):
+        tree.add_library(name)
+        tree.change(name, 'doc/llms.txt', f'{name} index\n')
+        scratch.write(tree.library(name) / 'doc/html/llms.txt', f'{name} index\n')
+    out = directory / 'out'
+    result = dist_cli(tree.root, out)
+    assert result.returncode == 0, result.stdout + result.stderr
+    with tarfile.open(out / 'webcpp-0.1.0.tar.gz') as archive:
+        for name in ('crypto', 'hash'):
+            page = f'webcpp-0.1.0/libs/{name}/doc/html/llms.txt'
+            assert member_bytes(archive, archive.getmember(page)) == f'{name} index\n'.encode()
+
+    page = tree.library('hash') / 'doc/html/llms.txt'
+    for case in ('stale', 'missing', 'symlink', 'unrelated'):
+        page.unlink(missing_ok=True)
+        if case == 'stale':
+            scratch.write(page, 'wrong text\n')
+        elif case == 'symlink':
+            page.symlink_to('../llms.txt')
+        elif case == 'unrelated':
+            scratch.write(page, 'hash index\n')
+            scratch.write(tree.library('alpha') / 'doc/html/llms.txt', 'unrelated\n')
+        refused = directory / case
+        result = dist_cli(tree.root, refused)
+        assert result.returncode == 1 and not refused.exists(), result
+        name = 'alpha' if case == 'unrelated' else 'hash'
+        assert f'libs/{name}/doc/html/llms.txt' in result.stderr + result.stdout, result
+
+
 def openssl_source_submodule(tree: scratch.Tree) -> tuple[Path, dict[str, str]]:
     """An OpenSSL source pin whose reviewed, unused nested repositories stay uninitialized."""
     checkout = source_submodule(tree, 'third_party/libs/openssl')
@@ -2050,6 +2117,8 @@ CASES: list[Callable[[Path], None]] = [
     test_dist_bundles_pinned_source_submodules,
     test_dist_refuses_source_submodules_not_as_recorded,
     test_dist_refuses_nested_source_submodules,
+    test_dist_checks_xkcp_build_dependency,
+    test_dist_checks_installed_text_indexes,
     test_dist_bundles_openssl_without_reviewed_unused_dependencies,
     test_dist_refuses_unreviewed_openssl_nested_dependencies,
     test_dist_bundles_required_transport_sources,

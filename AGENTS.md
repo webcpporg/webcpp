@@ -2161,8 +2161,11 @@ are included at the exact gitlinks recorded in `tools/libdatachannel/pin.json`.
 The policy applies only when its parent commit matches the root's source pin.
 Each included checkout must be clean and at its recorded commit; initialize
 libdatachannel recursively before packaging. `dist` never initializes sources.
-Unused nativejson-benchmark submodules and the exact optional OpenSSL and
-libdatachannel gitlinks listed in their pin files are omitted. A changed or
+The Crypto and Hash guides install a text index alongside each HTML page.
+The archive includes both text indexes after checking the installed copies
+against their sources. Other unexpected files in doc/html block packaging.
+Unused nativejson-benchmark submodules and the exact optional OpenSSL,
+libdatachannel and XKCP gitlinks listed in their pin files are omitted. A changed or
 unknown nested gitlink is refused, never silently skipped. Source builders
 validate the distributed paths, file modes and content hashes before executing
 upstream build code, so an unpacked archive needs no Git metadata.

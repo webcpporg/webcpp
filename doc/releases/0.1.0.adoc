@@ -51,7 +51,7 @@ Pratt-parsing engine for {cpp}23, with a decimal calculator built on it,
 from R.
 * link:{library-pages}secure/{library-page}[secure]: the side-channel and
 secret-in-memory primitives of crypto, hash and the codecs for {cpp}23: a
-DIT timing guard, erase_secret, secret<N>, constant_time_equal, declassify and
+DIT timing guard, erase_secret, the secret class template, constant_time_equal, declassify and
 constant-time blocks, with no algorithm, from R.
 * link:{library-pages}trystero/{library-page}[trystero]: a port of
 Trystero 0.26.0, serverless WebRTC rooms wire-compatible with the original,
@@ -82,6 +82,7 @@ None.
 [#webcpp-0-1-0-tools-and-build]
 == Tools and build
 
+* Fixed source archives rejecting the XKCP build dependency and the Crypto and Hash text indexes.
 * Added `-sMRDOCS_EMSCRIPTEN` to select a separate generator for Emscripten API references.
 * *Breaking change:* Changed every library to require {cpp}23 and Boost 1.93 or newer. Cobalt requires the matching 1.93.0 release.
 * Changed Boost.JSON builds to link Boost.Charconv from the matching Boost sources.
