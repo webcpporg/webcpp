@@ -5,6 +5,14 @@ Keep the published MrDocs 2026.9.29 for native references. Select the
 executable before starting the generator. A failed invocation must fail
 the documentation job.
 
+For an individual library, run
+`python3 tools/ci/matrix.py emscripten-reference "$LIBRARY"` from the
+superproject. A result of `true` means the job needs this build. The
+rendered link check also builds the pages linked directly from the
+requested page. For example, Crypto links to Asio and Pratt links to
+Trystero. The collection build passes an empty library name and builds
+every page.
+
 Run from the superproject on an Ubuntu 24.04 x86-64 runner with Docker.
 Use a new absolute directory outside the checkout.
 

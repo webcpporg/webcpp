@@ -243,6 +243,41 @@ def test_whether_a_library_declares_emscripten(root):
     assert 'libs/nothing declares no target, or is no library' in result.stderr, result.stderr
 
 
+def test_mrdocs_for_linked_pages(root):
+    # The rendered page check reads the converted pages of its direct links.
+    # A linked index does not run its own rendered page check.
+    native = root / 'libs/demo'
+    browser = root / 'libs/browser_demo'
+    shutil.copytree(harness.FIXTURES / 'browser_demo', browser, ignore=harness.built)
+    other = root / 'libs/other/doc'
+    other.mkdir(parents=True)
+    for directory in (native, browser, other.parent):
+        subprocess.run(['git', 'init', '-q', '-b', 'main'], cwd=directory, check=True)
+
+    def selected(name):
+        result = run(root, 'emscripten-reference', name)
+        assert result.returncode == 0, result.stderr
+        return result.stdout.strip()
+
+    assert selected('') == 'true'
+    assert selected('browser_demo') == 'true'
+    assert selected('demo') == 'false'
+    (other / 'Jamfile').write_text('webcpp.reference other ; # <library>/webcpp//emscripten-reference\n')
+    (other / 'other.adoc').write_text('link:{webcpp-libs}/demo/{webcpp-page}#quick-start[demo]\n')
+    link = 'link:{webcpp-libs}/browser_demo/{webcpp-page}#browser_demo-hello[browser_demo]'
+    with (native / 'doc/demo.adoc').open('a') as page:
+        page.write(f'\n{link}\n')
+    assert selected('demo') == 'true'
+    assert selected('other') == 'false'
+    # A broken dependency or reader must fail the job, never select the native tool.
+    (browser / 'doc/Jamfile').unlink()
+    result = run(root, 'emscripten-reference', 'demo')
+    assert result.returncode != 0 and 'browser_demo' in result.stderr, result
+    (root / 'tools/doc/doc-check.py').unlink()
+    result = run(root, 'emscripten-reference', 'demo')
+    assert result.returncode != 0 and 'doc-check.py' in result.stderr, result
+
+
 def test_the_docs_and_lint_jobs_install_emsdk_when_a_library_declares_emscripten(_):
     # The plan job writes has-emscripten, from matrix.py declares emscripten; the docs job and
     # the lint job need it, install emsdk without its system libraries, which they never link,
@@ -254,6 +289,7 @@ def test_the_docs_and_lint_jobs_install_emsdk_when_a_library_declares_emscripten
     plan = jobs['plan']
     assert 'has-emscripten: ${{ steps.plan.outputs.has-emscripten }}' in plan, plan
     assert 'python3 tools/ci/matrix.py declares emscripten' in plan, plan
+    assert 'python3 tools/ci/matrix.py emscripten-reference "$LIBRARY"' in jobs['docs']
     for name in ('docs', 'lint'):
         job = jobs[name]
         assert re.search(r'^    needs: plan$', job, re.MULTILINE), (name, job)
@@ -1726,6 +1762,7 @@ CASES = [
     test_site_test_runs_b2_on_the_site_s_test_alone_its_exit_status_the_verdict,
     test_plan_of_a_library_on_emscripten,
     test_whether_a_library_declares_emscripten,
+    test_mrdocs_for_linked_pages,
     test_the_docs_and_lint_jobs_install_emsdk_when_a_library_declares_emscripten,
     test_a_target_without_a_lane_fails,
     test_an_unknown_library_fails,

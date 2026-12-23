@@ -11,6 +11,7 @@ Usage: matrix.py plan [--library NAME] [--user-config FILE]
        matrix.py own-lanes [--library NAME] [--user-config FILE]
        matrix.py declares TARGET [--library NAME] [--user-config FILE]
        matrix.py external [--library NAME]
+       matrix.py emscripten-reference LIBRARY
        matrix.py lint-packages
        matrix.py lane LANE [--user-config FILE] [--out-dir DIR] [-- B2-ARGUMENT ...]
        matrix.py own-lane OWN-LANE [--user-config FILE] [--out-dir DIR] [-- B2-ARGUMENT ...]
@@ -65,6 +66,9 @@ build.jam or Jamfiles use (/webcpp/<name>), at any depth, is; else false. Withou
 says whether any library of libs/ does. The plan job writes the first as external, on which the
 docs job installs those libraries, a page parsing its library's headers and those it uses, and the
 second as lint-external, on which the lint job, which analyses every library, installs them.
+
+emscripten-reference prints true for a collection build (the empty library name) or when the
+requested page or any page it links directly requires the Emscripten reference generator.
 
 lint-packages prints, on one line, sorted, every package of OWN_LANE_PACKAGES once: the lint job
 installs them, since the lint analyses every own lane's programs natively and needs their headers.
@@ -494,6 +498,35 @@ def used(library: str) -> set[str]:
             continue
     return {name for name in names
             if name != library and (ROOT / 'libs' / name / 'build.jam').is_file()}
+
+
+def needs_emscripten_reference(library: str) -> bool:
+    """Whether the docs job builds an Emscripten reference, including linked pages."""
+    if not library:
+        return True  # The collection builds every page.
+    if not re.fullmatch(r'[a-z][a-z0-9_]*', library):
+        raise Failure(f'invalid library name: {library!r}', 2)
+    # Match linked-pages in tools/doc/doc.jam. Each direct link needs the
+    # other page's index.html, without running that page's own link check.
+    command = [sys.executable, str(ROOT / 'tools/doc/doc-check.py'), '--linked-libraries',
+               '--repository', str(ROOT / 'libs' / library), '--library', library]
+    try:
+        links = subprocess.run(command, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as error:
+        raise Failure(f'doc-check.py could not list links for {library}: {error.stderr}') from error
+    except OSError as error:
+        raise Failure(f'cannot run doc-check.py: {error}') from error
+    for name in [library, *links.stdout.splitlines()]:
+        if not re.fullmatch(r'[a-z][a-z0-9_]*', name):
+            raise Failure(f'invalid linked library name: {name!r}')
+        path = ROOT / 'libs' / name / 'doc/Jamfile'
+        try:
+            declarations = re.sub(r'#.*', '', path.read_text(encoding='utf-8'))
+        except OSError as error:
+            raise Failure(f'cannot read {path}: {error.strerror}') from error
+        if '<library>/webcpp//emscripten-reference' in declarations.split():
+            return True
+    return False
 
 
 def needs_external(library: str) -> bool:
@@ -1014,6 +1047,10 @@ def main(arguments: list[str]) -> int:
         'external', help='print true when some library needs a library webcpp does not build')
     externals.add_argument('--library', help='the library the CI runs for, which must exist')
 
+    references = commands.add_parser(
+        'emscripten-reference', help='print true when the docs job needs MrDocs for Emscripten')
+    references.add_argument('library', help='the requested library, empty for the collection')
+
     commands.add_parser('lint-packages',
                         help="print the apt packages the own lanes' programs need, for the lint")
     running = commands.add_parser(
@@ -1062,6 +1099,9 @@ def main(arguments: list[str]) -> int:
             return 0
         if options.command == 'external':
             print('true' if has_external(options.library) else 'false')
+            return 0
+        if options.command == 'emscripten-reference':
+            print('true' if needs_emscripten_reference(options.library) else 'false')
             return 0
         if options.command == 'lint-packages':
             print(' '.join(lint_packages()))
